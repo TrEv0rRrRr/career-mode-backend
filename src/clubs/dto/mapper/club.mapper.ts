@@ -22,6 +22,8 @@ export class ClubMapper {
       manager: club.managerClubs[0]?.manager.name ?? null,
       stadium: club.stadium.name,
       league: club.competition.name,
+      primaryColor: club.primaryColor,
+      secondaryColor: club.secondaryColor,
     };
   }
 

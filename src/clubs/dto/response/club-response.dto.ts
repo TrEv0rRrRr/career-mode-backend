@@ -101,11 +101,13 @@ export class ClubResponseDto {
   manager!: string | null;
   stadium!: string;
   league!: string;
+  primaryColor!: string;
+  secondaryColor!: string;
 }
 
 export type ClubSummary = Omit<
   ClubResponseDto,
-  'manager' | 'stadium' | 'league'
+  'manager' | 'stadium' | 'league' | 'primaryColor' | 'secondaryColor'
 >;
 
 export class ClubPlayersResponseDto {
