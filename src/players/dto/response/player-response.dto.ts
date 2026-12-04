@@ -117,13 +117,15 @@ export type PlayerNationalTeam = {
 export class PlayerResponseDto {
   id!: number;
   name!: string;
-  birthDate!: Date;
+  face!: string | null;
   nationality!: string;
+  birthDate!: Date;
   preferredFoot!: PreferredFoot;
   overall!: number;
   height!: number;
   weight!: number;
-  face!: string | null;
+  currentClub!: string | null;
+  currentNationalTeam!: string | null;
 }
 
 export class PlayerPositionsResponseDto {

@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { SignPlayerDto } from '../clubs/dto/players/sign-player.dto.ts';
 import { PrismaService } from '../prisma/prisma.service.ts';
 import { CreatePlayerDto } from './dto/player/create-player.dto.ts';
@@ -8,8 +9,21 @@ import { UpdatePlayerPositionDto } from './dto/positions/update-player-position.
 
 const playerInclude = {
   playerPositions: true,
-  playerClubs: true,
+  playerClubs: {
+    include: {
+      club: true,
+    },
+  },
+  playerNationalTeams: {
+    include: {
+      nationalTeam: true,
+    },
+  },
 } as const;
+
+export type PlayerWithRelations = Prisma.PlayerGetPayload<{
+  include: typeof playerInclude;
+}>;
 
 @Injectable()
 export class PlayersRepository {
