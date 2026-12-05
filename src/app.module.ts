@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { CareerModule } from './careers/careers.module.ts';
 import { ClubsModule } from './clubs/clubs.module.ts';
 import { CompetitionsModule } from './competitions/competitions.module.ts';
+import { ImagesModule } from './images/images.module.ts';
 import { KnockoutRoundModule } from './knockout-round/knockout-round.module.ts';
 import { ManagersModule } from './managers/managers.module.ts';
 import { MatchesModule } from './matches/matches.module.ts';
@@ -28,6 +29,7 @@ import { TransfersModule } from './transfers/transfers.module.ts';
     MatchesModule,
     KnockoutRoundModule,
     NationalTeamsModule,
+    ImagesModule,
   ],
 })
 export class AppModule {}
