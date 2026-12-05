@@ -19,7 +19,13 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 import type { Express } from 'express';
 
-import { ApiOperation, ApiQuery, ApiResponse } from '@nestjs/swagger';
+import {
+  ApiBody,
+  ApiConsumes,
+  ApiOperation,
+  ApiQuery,
+  ApiResponse,
+} from '@nestjs/swagger';
 import { ImageEntityType } from '@prisma/client';
 import type { Multer } from 'multer';
 import { ImageQueryDto } from './dto/image-query.dto.ts';
@@ -210,6 +216,19 @@ export class ImagesController {
     description: 'Select the entity type',
   })
   @UseInterceptors(FileInterceptor('file'))
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        file: {
+          type: 'string',
+          format: 'binary',
+        },
+      },
+      required: ['file'],
+    },
+  })
   uploadImage(
     @Param('entityId', ParseIntPipe) entityId: number,
     @UploadedFile(
