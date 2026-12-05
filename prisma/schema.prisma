@@ -76,6 +76,15 @@ enum Confederation {
   OFC
 }
 
+enum ImageEntityType {
+  PLAYER
+  CLUB
+  NATIONAL_TEAM
+  COMPETITION
+  STADIUM
+  MANAGER
+}
+
 // TABLAS SIN FK
 model Player {
   id            Int           @id @default(autoincrement())
@@ -156,6 +165,18 @@ model Position {
 }
 
 // TABLAS CON FK
+model Image {
+  id         Int             @id @default(autoincrement())
+  entityType ImageEntityType
+  entityId   Int
+  url        String
+  storageKey String?
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
+
+  @@unique([entityType, entityId])
+}
+
 model Match {
   id                   Int              @id @default(autoincrement())
   date                 DateTime         @db.Date
