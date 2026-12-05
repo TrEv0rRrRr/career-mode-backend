@@ -1,7 +1,8 @@
+import { Injectable } from '@nestjs/common';
 import { ImageEntityType } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service.ts';
-import { UpdateImageDto } from './dto/update-image.dto.ts';
 
+@Injectable()
 export class ImagesRepository {
   constructor(private prisma: PrismaService) {}
 
@@ -35,7 +36,8 @@ export class ImagesRepository {
   updateEntityImage(
     entityId: number,
     entityType: ImageEntityType,
-    data: UpdateImageDto,
+    url: string,
+    storageKey: string,
   ) {
     return this.prisma.image.update({
       where: {
@@ -44,7 +46,10 @@ export class ImagesRepository {
           entityType,
         },
       },
-      data,
+      data: {
+        url,
+        storageKey,
+      },
     });
   }
 
