@@ -47,6 +47,22 @@ export class StorageService {
     };
   }
 
+  async uploadBuffer(buffer: Buffer, contentType: string, storageKey: string) {
+    await this.s3.send(
+      new PutObjectCommand({
+        Bucket: this.bucketName,
+        Key: storageKey,
+        Body: buffer,
+        ContentType: contentType,
+      }),
+    );
+
+    return {
+      url: `${this.publicUrl}/${storageKey}`,
+      storageKey,
+    };
+  }
+
   async deleteFile(storageKey: string): Promise<void> {
     await this.s3.send(
       new DeleteObjectCommand({
