@@ -4,6 +4,7 @@ import {
   Injectable,
 } from '@nestjs/common';
 import { ImageEntityType } from '@prisma/client';
+import { randomUUID } from 'crypto';
 import { ClubsService } from '../clubs/clubs.service.ts';
 import { CompetitionsService } from '../competitions/competitions.service.ts';
 import { ManagersService } from '../managers/managers.service.ts';
@@ -12,12 +13,14 @@ import { PlayersService } from '../players/players.service.ts';
 import { StadiumsService } from '../stadiums/stadiums.service.ts';
 import { UpdateImageDto } from './dto/update-image.dto.ts';
 import { ImageNotFoundException } from './exceptions/image-not-found.exception.ts';
+import { StorageService } from './external-services/storage.service.ts';
 import { ImagesRepository } from './images.repository.ts';
 
 @Injectable()
 export class ImagesService {
   constructor(
     private repo: ImagesRepository,
+    private storageService: StorageService,
     private playersService: PlayersService,
     private clubsService: ClubsService,
     private nationalTeamsService: NationalTeamsService,
@@ -56,8 +59,7 @@ export class ImagesService {
   async uploadImage(
     entityId: number,
     entityType: ImageEntityType,
-    url: string,
-    storageKey: string,
+    file: Express.Multer.File,
   ) {
     const entityImage = await this.repo.findEntityImage(entityId, entityType);
 
@@ -67,7 +69,24 @@ export class ImagesService {
       );
     }
 
-    return this.repo.uploadImage(entityId, entityType, url, storageKey);
+    const storageKey = `${entityType.toLowerCase()}/${entityId}/${randomUUID()}`;
+
+    const uploadedImage = await this.storageService.uploadFile(
+      file,
+      storageKey,
+    );
+
+    try {
+      return await this.repo.uploadImage(
+        entityId,
+        entityType,
+        uploadedImage.url,
+        uploadedImage.storageKey,
+      );
+    } catch (error) {
+      await this.storageService.deleteFile(storageKey);
+      throw error;
+    }
   }
 
   async updateEntityImage(

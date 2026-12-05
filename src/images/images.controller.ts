@@ -1,9 +1,14 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import {
   Body,
   Controller,
   Delete,
+  FileTypeValidator,
   Get,
+  HttpStatus,
+  MaxFileSizeValidator,
   Param,
+  ParseFilePipe,
   ParseIntPipe,
   Patch,
   Put,
@@ -13,7 +18,9 @@ import {
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import type { Express } from 'express';
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+
+import { ApiOperation, ApiQuery, ApiResponse } from '@nestjs/swagger';
+import { ImageEntityType } from '@prisma/client';
 import type { Multer } from 'multer';
 import { ImageQueryDto } from './dto/image-query.dto.ts';
 import { UpdateImageDto } from './dto/update-image.dto.ts';
@@ -24,6 +31,25 @@ export class ImagesController {
   constructor(private readonly imagesService: ImagesService) {}
 
   @Get('/players/:playerId')
+  @ApiOperation({ summary: "Get a player's image" })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Gets the image',
+  })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: 'Player not found',
+  })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: 'Unsupported image entity type',
+  })
+  @ApiQuery({
+    name: 'entityType',
+    required: true,
+    enum: ImageEntityType,
+    description: 'Select the entity type',
+  })
   getPlayerImage(
     @Param('playerId', ParseIntPipe) playerId: number,
     @Query() query: ImageQueryDto,
@@ -32,6 +58,25 @@ export class ImagesController {
   }
 
   @Get('/clubs/:clubId')
+  @ApiOperation({ summary: "Get a club's image" })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Gets the image',
+  })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: 'Club not found',
+  })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: 'Unsupported image entity type',
+  })
+  @ApiQuery({
+    name: 'entityType',
+    required: true,
+    enum: ImageEntityType,
+    description: 'Select the entity type',
+  })
   getClubImage(
     @Param('clubId', ParseIntPipe) clubId: number,
     @Query() query: ImageQueryDto,
@@ -40,6 +85,25 @@ export class ImagesController {
   }
 
   @Get('/national-teams/:nationalTeamId')
+  @ApiOperation({ summary: "Get a nt's image" })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Gets the image',
+  })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: 'NT not found',
+  })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: 'Unsupported image entity type',
+  })
+  @ApiQuery({
+    name: 'entityType',
+    required: true,
+    enum: ImageEntityType,
+    description: 'Select the entity type',
+  })
   getNationalTeamImage(
     @Param('nationalTeamId', ParseIntPipe) nationalTeamId: number,
     @Query() query: ImageQueryDto,
@@ -48,6 +112,25 @@ export class ImagesController {
   }
 
   @Get('/competitions/:competitionId')
+  @ApiOperation({ summary: "Get a competition's image" })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Gets the image',
+  })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: 'Competition not found',
+  })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: 'Unsupported image entity type',
+  })
+  @ApiQuery({
+    name: 'entityType',
+    required: true,
+    enum: ImageEntityType,
+    description: 'Select the entity type',
+  })
   getCompetitionImage(
     @Param('competitionId', ParseIntPipe) competitionId: number,
     @Query() query: ImageQueryDto,
@@ -56,6 +139,25 @@ export class ImagesController {
   }
 
   @Get('/managers/:managerId')
+  @ApiOperation({ summary: "Get a manager's image" })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Gets the image',
+  })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: 'Manager not found',
+  })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: 'Unsupported image entity type',
+  })
+  @ApiQuery({
+    name: 'entityType',
+    required: true,
+    enum: ImageEntityType,
+    description: 'Select the entity type',
+  })
   getManagerImage(
     @Param('managerId', ParseIntPipe) managerId: number,
     @Query() query: ImageQueryDto,
@@ -64,6 +166,25 @@ export class ImagesController {
   }
 
   @Get('/stadiums/:stadiumId')
+  @ApiOperation({ summary: "Get a stadium's image" })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Gets the image',
+  })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: 'Stadium not found',
+  })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: 'Unsupported image entity type',
+  })
+  @ApiQuery({
+    name: 'entityType',
+    required: true,
+    enum: ImageEntityType,
+    description: 'Select the entity type',
+  })
   getStadiumImage(
     @Param('stadiumId', ParseIntPipe) stadiumId: number,
     @Query() query: ImageQueryDto,
@@ -72,17 +193,57 @@ export class ImagesController {
   }
 
   @Put('/:entityId/upload')
+  @ApiOperation({ summary: 'Upload an image' })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Image uploaded',
+  })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description:
+      'This entity already has an image, use the update endpoint instead',
+  })
+  @ApiQuery({
+    name: 'entityType',
+    required: true,
+    enum: ImageEntityType,
+    description: 'Select the entity type',
+  })
   @UseInterceptors(FileInterceptor('file'))
   uploadImage(
-    @UploadedFile() file: Express.Multer.File,
+    @Param('entityId', ParseIntPipe) entityId: number,
+    @UploadedFile(
+      new ParseFilePipe({
+        validators: [
+          new MaxFileSizeValidator({ maxSize: 5 * 1024 * 1024 }),
+          new FileTypeValidator({
+            fileType: /^image\/(jpeg|png|webp)$/,
+          }),
+        ],
+      }),
+    )
+    file: Express.Multer.File,
     @Query() query: ImageQueryDto,
   ) {
-    console.log(file.originalname);
-    console.log(file.mimetype);
-    console.log(file.size);
+    return this.imagesService.uploadImage(entityId, query.entityType, file);
   }
 
   @Patch('/update/:entityId')
+  @ApiOperation({ summary: 'Update the metadata of an image' })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Image uploaded',
+  })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: 'Image not found',
+  })
+  @ApiQuery({
+    name: 'entityType',
+    required: true,
+    enum: ImageEntityType,
+    description: 'Select the entity type',
+  })
   updateImage(
     @Param('entityId', ParseIntPipe) entityId: number,
     @Query() query: ImageQueryDto,
@@ -96,6 +257,21 @@ export class ImagesController {
   }
 
   @Delete('/delete/:entityId')
+  @ApiOperation({ summary: 'Delete an image' })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Image deleted',
+  })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: 'Image not found',
+  })
+  @ApiQuery({
+    name: 'entityType',
+    required: true,
+    enum: ImageEntityType,
+    description: 'Select the entity type',
+  })
   deleteImage(
     @Param('entityId', ParseIntPipe) entityId: number,
     @Query() query: ImageQueryDto,
