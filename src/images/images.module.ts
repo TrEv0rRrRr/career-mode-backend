@@ -6,6 +6,7 @@ import { NationalTeamsModule } from '../national-teams/national-teams.module.ts'
 import { PlayersModule } from '../players/players.module.ts';
 import { PrismaModule } from '../prisma/prisma.module.ts';
 import { StadiumsModule } from '../stadiums/stadiums.module.ts';
+import { StorageService } from './external-services/storage.service.ts';
 import { ImagesController } from './images.controller.ts';
 import { ImagesRepository } from './images.repository.ts';
 import { ImagesService } from './images.service.ts';
@@ -21,7 +22,7 @@ import { ImagesService } from './images.service.ts';
     StadiumsModule,
   ],
   controllers: [ImagesController],
-  providers: [ImagesService, ImagesRepository],
+  providers: [ImagesService, ImagesRepository, StorageService],
   exports: [ImagesService],
 })
 export class ImagesModule {}
