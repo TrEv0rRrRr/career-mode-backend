@@ -167,14 +167,15 @@ model Position {
 // TABLAS CON FK
 model Image {
   id         Int             @id @default(autoincrement())
-  entityType ImageEntityType
-  entityId   Int
+  entityType ImageEntityType @map("entity_type")
+  entityId   Int             @map("entity_id")
   url        String
-  storageKey String?
-  createdAt  DateTime        @default(now())
-  updatedAt  DateTime        @updatedAt
+  storageKey String?         @map("storage_key")
+  createdAt  DateTime        @default(now()) @map("created_at")
+  updatedAt  DateTime        @updatedAt @map("updated_at")
 
   @@unique([entityType, entityId])
+  @@map("image")
 }
 
 model Match {
