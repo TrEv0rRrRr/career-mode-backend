@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
 import { CareerModule } from './careers/careers.module.ts';
 import { ClubsModule } from './clubs/clubs.module.ts';
 import { CompetitionsModule } from './competitions/competitions.module.ts';
@@ -30,6 +31,10 @@ import { TransfersModule } from './transfers/transfers.module.ts';
     KnockoutRoundModule,
     NationalTeamsModule,
     ImagesModule,
+    ConfigModule.forRoot({
+      isGlobal: true,
+      envFilePath: `.env.${process.env.NODE_ENV || 'development'}`,
+    }),
   ],
 })
 export class AppModule {}
