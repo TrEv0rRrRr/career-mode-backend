@@ -68,14 +68,15 @@ export class ImagesService {
     entityType: ImageEntityType,
     file: Express.Multer.File,
   ) {
-    const entityImage = await this.repo.findEntityImage(entityId, entityType);
+    const entityImage = await this.findEntityImage(entityId, entityType);
 
     const storageKey = `${entityType.toLowerCase()}/${entityId}/${randomUUID()}`;
 
-    await this.validateImage(file.buffer);
+    const contentType = await this.validateImage(file.buffer);
 
     const uploadedImage = await this.storageService.uploadFile(
       file,
+      contentType,
       storageKey,
     );
 
@@ -89,7 +90,17 @@ export class ImagesService {
         uploadedImage.storageKey,
       );
     } catch (error) {
-      await this.storageService.deleteFile(storageKey);
+      try {
+        await this.storageService.deleteFile(storageKey);
+      } catch (cleanupError) {
+        this.logger.error(
+          `Failed to clean up new image: ${storageKey}`,
+          cleanupError instanceof Error
+            ? cleanupError.stack
+            : String(cleanupError),
+        );
+      }
+
       throw error;
     }
 
@@ -116,9 +127,7 @@ export class ImagesService {
 
     if (!entityImage) throw new ImageNotFoundException();
 
-    const { buffer } = await this.downloadImage(data.url);
-
-    const contentType = await this.validateImage(buffer);
+    const { buffer, contentType } = await this.downloadImage(data.url);
 
     const storageKey = `${entityType.toLowerCase()}/${entityId}/${randomUUID()}`;
 
@@ -138,7 +147,17 @@ export class ImagesService {
         uploadedImage.storageKey,
       );
     } catch (error) {
-      await this.storageService.deleteFile(storageKey);
+      try {
+        await this.storageService.deleteFile(storageKey);
+      } catch (cleanupError) {
+        this.logger.error(
+          `Failed to clean up new image: ${storageKey}`,
+          cleanupError instanceof Error
+            ? cleanupError.stack
+            : String(cleanupError),
+        );
+      }
+
       throw error;
     }
 
@@ -359,21 +378,48 @@ export class ImagesService {
     )
       throw new BadRequestException('URL destination is not allowed');
 
-    const addresses: LookupAddress[] = isIP(hostname)
-      ? [{ address: hostname, family: isIP(hostname) }]
-      : await lookup(hostname, {
-          all: true,
-          verbatim: true,
-        });
+    let addresses: LookupAddress[];
+
+    try {
+      addresses = isIP(hostname)
+        ? [{ address: hostname, family: isIP(hostname) }]
+        : await lookup(hostname, {
+            all: true,
+            verbatim: true,
+          });
+    } catch {
+      throw new BadRequestException('Unable to resolve image URL');
+    }
 
     if (
       addresses.length === 0 ||
-      addresses.some(
-        ({ address }) => ipaddr.process(address).range() !== 'unicast',
-      )
+      addresses.some(({ address }) => !this.isPublicIp(address))
     )
       throw new BadRequestException('URL destination is not allowed');
 
     return { url, addresses };
+  }
+
+  /**
+   * Checks whether an IP address is allowed as a public image URL destination.
+   * IPv4 addresses must be unicast; IPv6 addresses must also fall within the
+   * global unicast range.
+   *
+   * @private
+   * @param {string} address - IP address to check.
+   * @returns {boolean} Whether the address is an allowed public IP.
+   */
+  private isPublicIp(address: string): boolean {
+    try {
+      const parsedAddress = ipaddr.process(address);
+
+      if (parsedAddress.range() !== 'unicast') return false;
+
+      if (parsedAddress.kind() === 'ipv4') return true;
+
+      return parsedAddress.match(ipaddr.parseCIDR('2000::/3'));
+    } catch {
+      return false;
+    }
   }
 }
