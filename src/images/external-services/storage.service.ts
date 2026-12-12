@@ -17,7 +17,9 @@ export class StorageService {
 
     this.bucketName = this.configService.getOrThrow<string>('R2_BUCKET_NAME');
 
-    this.publicUrl = this.configService.getOrThrow<string>('R2_PUBLIC_URL');
+    this.publicUrl = this.configService
+      .getOrThrow<string>('R2_PUBLIC_URL')
+      .replace(/\/+$/, '');
 
     this.s3 = new S3Client({
       region: 'auto',
@@ -31,13 +33,17 @@ export class StorageService {
     });
   }
 
-  async uploadFile(file: Express.Multer.File, storageKey: string) {
+  async uploadFile(
+    file: Express.Multer.File,
+    contentType: string,
+    storageKey: string,
+  ) {
     await this.s3.send(
       new PutObjectCommand({
         Bucket: this.bucketName,
         Key: storageKey,
         Body: file.buffer,
-        ContentType: file.mimetype,
+        ContentType: contentType,
       }),
     );
 
