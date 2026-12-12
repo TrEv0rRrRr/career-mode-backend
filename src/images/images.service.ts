@@ -6,6 +6,12 @@ import {
 } from '@nestjs/common';
 import { ImageEntityType } from '@prisma/client';
 import { randomUUID } from 'crypto';
+import { fileTypeFromBuffer } from 'file-type';
+import * as ipaddr from 'ipaddr.js';
+import { LookupAddress } from 'node:dns';
+import { lookup } from 'node:dns/promises';
+import { isIP } from 'node:net';
+import { Agent, fetch as undiciFetch } from 'undici';
 import { ClubsService } from '../clubs/clubs.service.ts';
 import { CompetitionsService } from '../competitions/competitions.service.ts';
 import { ManagersService } from '../managers/managers.service.ts';
@@ -16,7 +22,6 @@ import { UpdateImageDto } from './dto/update-image.dto.ts';
 import { ImageNotFoundException } from './exceptions/image-not-found.exception.ts';
 import { StorageService } from './external-services/storage.service.ts';
 import { ImagesRepository } from './images.repository.ts';
-
 @Injectable()
 export class ImagesService {
   constructor(
@@ -31,6 +36,10 @@ export class ImagesService {
   ) {}
 
   private readonly logger = new Logger(ImagesService.name);
+
+  private readonly fileMaxSize = 5 * 1024 * 1024;
+
+  private readonly signalLimit = 10_000;
 
   async findEntityImage(entityId: number, entityType: ImageEntityType) {
     switch (entityType) {
@@ -74,6 +83,8 @@ export class ImagesService {
 
     const storageKey = `${entityType.toLowerCase()}/${entityId}/${randomUUID()}`;
 
+    await this.validateImage(file.buffer);
+
     const uploadedImage = await this.storageService.uploadFile(
       file,
       storageKey,
@@ -101,7 +112,9 @@ export class ImagesService {
 
     if (!entityImage) throw new ImageNotFoundException();
 
-    const { buffer, contentType } = await this.downloadImage(data.url);
+    const { buffer } = await this.downloadImage(data.url);
+
+    const contentType = await this.validateImage(buffer);
 
     const storageKey = `${entityType.toLowerCase()}/${entityId}/${randomUUID()}`;
 
@@ -149,46 +162,214 @@ export class ImagesService {
     return { message: 'Image deleted successfully' };
   }
 
-  private async downloadImage(url: string) {
-    let parsedUrl: URL;
+  /**
+   * Downloads an image from a valid HTTPS URL and validates its format and size.
+   *
+   * @author Trevor
+   * @private
+   * @async
+   * @param {string} url - The HTTPS URL of the image to download.
+   * @returns {Promise<{ buffer: Buffer, contentType: string }>} The downloaded image buffer and content type.
+   * @throws {BadRequestException} When the URL is invalid, the download fails, or the image is unsupported or too large.
+   */
+  private async downloadImage(
+    url: string,
+  ): Promise<{ buffer: Buffer; contentType: string }> {
+    const { url: validatedUrl, addresses } =
+      await this.validateExternalUrl(url);
+
+    const expectedHostname = validatedUrl.hostname
+      .toLowerCase()
+      .replace(/\.$/, '');
+
+    const dispatcher = new Agent({
+      connect: {
+        lookup: (hostname, options, callback) => {
+          if (hostname.toLowerCase().replace(/\.$/, '') !== expectedHostname) {
+            const error = Object.assign(new Error('Unexpected hostname'), {
+              code: 'ENOTFOUND',
+            });
+
+            return callback(error, '');
+          }
+
+          const candidates = addresses.filter(
+            (address) => !options.family || address.family === options.family,
+          );
+
+          if (candidates.length === 0) {
+            const error = Object.assign(
+              new Error('No validated IP available'),
+              { code: 'ENOTFOUND' },
+            );
+
+            return callback(error, '');
+          }
+
+          if (options.all) return callback(null, candidates);
+
+          const selected = candidates[0];
+
+          return callback(null, selected.address, selected.family);
+        },
+      },
+    });
 
     try {
-      parsedUrl = new URL(url);
+      const response = await undiciFetch(validatedUrl, {
+        dispatcher,
+        redirect: 'error',
+        signal: AbortSignal.timeout(this.signalLimit),
+      });
+
+      if (!response.ok)
+        throw new BadRequestException('Could not download the image');
+
+      const contentType = response.headers.get('content-type');
+      const mimeType = contentType?.split(';')[0].trim().toLowerCase();
+
+      if (
+        !mimeType ||
+        !['image/jpeg', 'image/png', 'image/webp'].includes(mimeType)
+      ) {
+        await response.body?.cancel();
+
+        throw new BadRequestException('Unsupported image format');
+      }
+
+      const reader = response.body?.getReader();
+
+      if (!reader) throw new BadRequestException('Could not read image');
+
+      const chunks: Buffer[] = [];
+      let totalSize = 0;
+      let completed = false;
+
+      try {
+        while (true) {
+          const { done, value } =
+            (await reader.read()) as ReadableStreamReadResult<Uint8Array>;
+
+          if (done) {
+            completed = true;
+            break;
+          }
+
+          totalSize += value.length;
+
+          if (totalSize > this.fileMaxSize)
+            throw new BadRequestException(
+              'Image exceeds the maximum allowed size',
+            );
+
+          chunks.push(Buffer.from(value));
+        }
+      } finally {
+        if (!completed) await reader.cancel().catch(() => {});
+
+        reader.releaseLock();
+      }
+
+      const buffer = Buffer.concat(chunks);
+
+      if (buffer.length === 0)
+        throw new BadRequestException('Image cannot be empty');
+
+      const detectedMimeType = await this.validateImage(buffer);
+
+      return { buffer, contentType: detectedMimeType };
+    } catch (error) {
+      if (error instanceof BadRequestException) throw error;
+
+      throw new BadRequestException('Could not download the image');
+    } finally {
+      await dispatcher.close();
+    }
+  }
+
+  /**
+   * Validates that an uploaded file is a supported image format.
+   *
+   *
+   * @async
+   * @param {Buffer} buffer - The uploaded file to validate.
+   * @returns {Promise<string>} Resolves when the image format is valid.
+   * @throws {BadRequestException} When the file format cannot be detected or is unsupported.
+   */
+  private async validateImage(buffer: Buffer): Promise<string> {
+    // analyze the file's bytes
+    const result = await fileTypeFromBuffer(buffer);
+
+    // check whether the detected format is allowed and reject it if it doesn't meet the requirements
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+
+    if (!result || !allowedTypes.includes(result.mime))
+      throw new BadRequestException('Invalid image format');
+
+    return result.mime;
+  }
+
+  /**
+   * Validates an external image URL and resolves its DNS addresses.
+   *
+   * Only HTTPS URLs without credentials or custom ports are allowed.
+   * Local, internal, private, reserved, and non-unicast destinations are rejected.
+   *
+   * @private
+   * @async
+   * @param {string} value - External image URL to validate.
+   * @returns {Promise<{ url: URL, addresses: LookupAddress[] }>}
+   * The normalized URL and its resolved DNS addresses.
+   * @throws {BadRequestException} If the URL is invalid or its destination is not allowed.
+   * @throws {Error} If DNS resolution fails.
+   */
+  private async validateExternalUrl(
+    value: string,
+  ): Promise<{ url: URL; addresses: LookupAddress[] }> {
+    let url: URL;
+
+    try {
+      url = new URL(value);
     } catch {
       throw new BadRequestException('Invalid image URL');
     }
 
-    if (parsedUrl.protocol !== 'https:') {
-      throw new BadRequestException('Only HTTPS URLs are allowed');
-    }
+    if (
+      url.protocol !== 'https:' ||
+      url.username ||
+      url.password ||
+      (url.port && url.port !== '443')
+    )
+      throw new BadRequestException('Invalid image URL');
 
-    let response: Response;
+    const hostname = url.hostname
+      .toLowerCase()
+      .replace(/^\[|\]$/g, '')
+      .replace(/\.$/, '');
 
-    try {
-      response = await fetch(parsedUrl, {
-        redirect: 'error',
-        signal: AbortSignal.timeout(10_000),
-      });
-    } catch {
-      throw new BadRequestException('Could not download the image');
-    }
+    if (
+      hostname === 'localhost' ||
+      hostname.endsWith('.localhost') ||
+      hostname.endsWith('.local') ||
+      hostname.endsWith('.internal')
+    )
+      throw new BadRequestException('URL destination is not allowed');
 
-    if (!response.ok) {
-      throw new BadRequestException('Could not download the image');
-    }
+    const addresses: LookupAddress[] = isIP(hostname)
+      ? [{ address: hostname, family: isIP(hostname) }]
+      : await lookup(hostname, {
+          all: true,
+          verbatim: true,
+        });
 
-    const contentType = response.headers.get('content-type');
+    if (
+      addresses.length === 0 ||
+      addresses.some(
+        ({ address }) => ipaddr.process(address).range() !== 'unicast',
+      )
+    )
+      throw new BadRequestException('URL destination is not allowed');
 
-    if (!contentType || !/^image\/(jpeg|png|webp)$/i.test(contentType)) {
-      throw new BadRequestException('Unsupported image format');
-    }
-
-    const buffer = Buffer.from(await response.arrayBuffer());
-
-    if (buffer.length === 0 || buffer.length > 5 * 1024 * 1024) {
-      throw new BadRequestException('Image must be between 1 byte and 5 MB');
-    }
-
-    return { buffer, contentType };
+    return { url, addresses };
   }
 }
