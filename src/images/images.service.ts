@@ -1,13 +1,8 @@
-import {
-  BadRequestException,
-  ConflictException,
-  Injectable,
-  Logger,
-} from '@nestjs/common';
-import { ImageEntityType } from '@prisma/client';
+import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import { Image, ImageEntityType } from '@prisma/client';
 import { randomUUID } from 'crypto';
 import { fileTypeFromBuffer } from 'file-type';
-import * as ipaddr from 'ipaddr.js';
+import ipaddr from 'ipaddr.js';
 import { LookupAddress } from 'node:dns';
 import { lookup } from 'node:dns/promises';
 import { isIP } from 'node:net';
@@ -75,11 +70,6 @@ export class ImagesService {
   ) {
     const entityImage = await this.repo.findEntityImage(entityId, entityType);
 
-    if (entityImage)
-      throw new ConflictException(
-        'This entity already has an image, use the update endpoint instead',
-      );
-
     const storageKey = `${entityType.toLowerCase()}/${entityId}/${randomUUID()}`;
 
     await this.validateImage(file.buffer);
@@ -89,8 +79,10 @@ export class ImagesService {
       storageKey,
     );
 
+    let savedImage: Image;
+
     try {
-      return await this.repo.uploadImage(
+      savedImage = await this.repo.upsertImage(
         entityId,
         entityType,
         uploadedImage.url,
@@ -100,6 +92,11 @@ export class ImagesService {
       await this.storageService.deleteFile(storageKey);
       throw error;
     }
+
+    if (entityImage)
+      await this.storageService.deleteFile(entityImage.storageKey);
+
+    return savedImage;
   }
 
   async updateEntityImage(

@@ -17,16 +17,26 @@ export class ImagesRepository {
     });
   }
 
-  uploadImage(
+  upsertImage(
     entityId: number,
     entityType: ImageEntityType,
     url: string,
     storageKey: string,
   ) {
-    return this.prisma.image.create({
-      data: {
+    return this.prisma.image.upsert({
+      where: {
+        entityType_entityId: {
+          entityId,
+          entityType,
+        },
+      },
+      create: {
         entityId,
         entityType,
+        url,
+        storageKey,
+      },
+      update: {
         url,
         storageKey,
       },
