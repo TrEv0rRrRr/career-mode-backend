@@ -163,16 +163,13 @@ export class ImagesController {
     );
   }
 
-  @Put('/:entityId/upload')
-  @ApiOperation({ summary: 'Upload an image' })
+  @Put('/:entityId/create-or-update')
+  @ApiOperation({
+    summary: 'Upload an image or update an entity image if already exists one',
+  })
   @ApiResponse({
     status: HttpStatus.OK,
     description: 'Image uploaded',
-  })
-  @ApiResponse({
-    status: HttpStatus.BAD_REQUEST,
-    description:
-      'This entity already has an image, use the update endpoint instead',
   })
   @ApiQuery({
     name: 'entityType',
@@ -200,7 +197,7 @@ export class ImagesController {
       required: ['file'],
     },
   })
-  uploadImage(
+  createOrUpdateImage(
     @Param('entityId', ParseIntPipe) entityId: number,
     @UploadedFile(
       new ParseFilePipe({
@@ -215,7 +212,11 @@ export class ImagesController {
     file: Express.Multer.File,
     @Query() query: ImageQueryDto,
   ) {
-    return this.imagesService.uploadImage(entityId, query.entityType, file);
+    return this.imagesService.createOrUpdateImage(
+      entityId,
+      query.entityType,
+      file,
+    );
   }
 
   @Patch('/update/:entityId')
