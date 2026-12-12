@@ -43,22 +43,22 @@ export class ImagesService {
 
   async findEntityImage(entityId: number, entityType: ImageEntityType) {
     switch (entityType) {
-      case ImageEntityType.PLAYER:
+      case ImageEntityType.PLAYERS:
         await this.playersService.findPlayerById(entityId);
         break;
-      case ImageEntityType.CLUB:
+      case ImageEntityType.CLUBS:
         await this.clubsService.findClubById(entityId);
         break;
-      case ImageEntityType.NATIONAL_TEAM:
+      case ImageEntityType.NATIONAL_TEAMS:
         await this.nationalTeamsService.findNationalTeamById(entityId);
         break;
-      case ImageEntityType.COMPETITION:
+      case ImageEntityType.COMPETITIONS:
         await this.competitionsService.findCompetitionById(entityId);
         break;
-      case ImageEntityType.MANAGER:
+      case ImageEntityType.MANAGERS:
         await this.managersService.findManagerById(entityId);
         break;
-      case ImageEntityType.STADIUM:
+      case ImageEntityType.STADIUMS:
         await this.stadiumsService.findStadiumById(entityId);
         break;
       default:
@@ -75,11 +75,10 @@ export class ImagesService {
   ) {
     const entityImage = await this.repo.findEntityImage(entityId, entityType);
 
-    if (entityImage) {
+    if (entityImage)
       throw new ConflictException(
         'This entity already has an image, use the update endpoint instead',
       );
-    }
 
     const storageKey = `${entityType.toLowerCase()}/${entityId}/${randomUUID()}`;
 

@@ -51,7 +51,10 @@ export class ImagesController {
     description: 'Unsupported image entity type',
   })
   getPlayerImage(@Param('playerId', ParseIntPipe) playerId: number) {
-    return this.imagesService.findEntityImage(playerId, ImageEntityType.PLAYER);
+    return this.imagesService.findEntityImage(
+      playerId,
+      ImageEntityType.PLAYERS,
+    );
   }
 
   @Get('/clubs/:clubId')
@@ -69,7 +72,7 @@ export class ImagesController {
     description: 'Unsupported image entity type',
   })
   getClubImage(@Param('clubId', ParseIntPipe) clubId: number) {
-    return this.imagesService.findEntityImage(clubId, ImageEntityType.CLUB);
+    return this.imagesService.findEntityImage(clubId, ImageEntityType.CLUBS);
   }
 
   @Get('/national-teams/:nationalTeamId')
@@ -91,7 +94,7 @@ export class ImagesController {
   ) {
     return this.imagesService.findEntityImage(
       nationalTeamId,
-      ImageEntityType.NATIONAL_TEAM,
+      ImageEntityType.NATIONAL_TEAMS,
     );
   }
 
@@ -114,7 +117,7 @@ export class ImagesController {
   ) {
     return this.imagesService.findEntityImage(
       competitionId,
-      ImageEntityType.COMPETITION,
+      ImageEntityType.COMPETITIONS,
     );
   }
 
@@ -135,7 +138,7 @@ export class ImagesController {
   getManagerImage(@Param('managerId', ParseIntPipe) managerId: number) {
     return this.imagesService.findEntityImage(
       managerId,
-      ImageEntityType.MANAGER,
+      ImageEntityType.MANAGERS,
     );
   }
 
@@ -156,7 +159,7 @@ export class ImagesController {
   getStadiumImage(@Param('stadiumId', ParseIntPipe) stadiumId: number) {
     return this.imagesService.findEntityImage(
       stadiumId,
-      ImageEntityType.STADIUM,
+      ImageEntityType.STADIUMS,
     );
   }
 
