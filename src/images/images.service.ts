@@ -135,7 +135,7 @@ export class ImagesService {
     }
 
     try {
-      await this.storageService.deleteFile(entityImage.storageKey!);
+      await this.storageService.deleteFile(entityImage.storageKey);
     } catch (error) {
       this.logger.error(
         `Could not delete previous image: ${entityImage.storageKey}`,
@@ -153,7 +153,7 @@ export class ImagesService {
 
     await this.repo.deleteImage(entityId, entityType);
 
-    await this.storageService.deleteFile(entityImage.storageKey!);
+    await this.storageService.deleteFile(entityImage.storageKey);
 
     return { message: 'Image deleted successfully' };
   }
