@@ -63,7 +63,7 @@ export class ImagesService {
     return this.repo.findEntityImage(entityId, entityType);
   }
 
-  async uploadImage(
+  async createOrUpdateImage(
     entityId: number,
     entityType: ImageEntityType,
     file: Express.Multer.File,
