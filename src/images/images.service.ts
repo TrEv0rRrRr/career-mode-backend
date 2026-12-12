@@ -93,8 +93,16 @@ export class ImagesService {
       throw error;
     }
 
-    if (entityImage)
-      await this.storageService.deleteFile(entityImage.storageKey);
+    if (entityImage) {
+      try {
+        await this.storageService.deleteFile(entityImage.storageKey);
+      } catch (error) {
+        this.logger.error(
+          `Failed to delete previous image: ${entityImage.storageKey}`,
+          error,
+        );
+      }
+    }
 
     return savedImage;
   }
@@ -151,9 +159,9 @@ export class ImagesService {
 
     if (!entityImage) throw new ImageNotFoundException();
 
-    await this.repo.deleteImage(entityId, entityType);
-
     await this.storageService.deleteFile(entityImage.storageKey);
+
+    await this.repo.deleteImage(entityId, entityType);
 
     return { message: 'Image deleted successfully' };
   }
