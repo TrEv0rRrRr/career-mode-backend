@@ -170,7 +170,7 @@ model Image {
   entityType ImageEntityType @map("entity_type")
   entityId   Int             @map("entity_id")
   url        String
-  storageKey String?         @map("storage_key")
+  storageKey String          @map("storage_key")
   createdAt  DateTime        @default(now()) @map("created_at")
   updatedAt  DateTime        @updatedAt @map("updated_at")
 
