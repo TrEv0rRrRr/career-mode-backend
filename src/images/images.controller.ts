@@ -50,17 +50,8 @@ export class ImagesController {
     status: HttpStatus.BAD_REQUEST,
     description: 'Unsupported image entity type',
   })
-  @ApiQuery({
-    name: 'entityType',
-    required: true,
-    enum: ImageEntityType,
-    description: 'Select the entity type',
-  })
-  getPlayerImage(
-    @Param('playerId', ParseIntPipe) playerId: number,
-    @Query() query: ImageQueryDto,
-  ) {
-    return this.imagesService.findEntityImage(playerId, query.entityType);
+  getPlayerImage(@Param('playerId', ParseIntPipe) playerId: number) {
+    return this.imagesService.findEntityImage(playerId, ImageEntityType.PLAYER);
   }
 
   @Get('/clubs/:clubId')
@@ -77,17 +68,8 @@ export class ImagesController {
     status: HttpStatus.BAD_REQUEST,
     description: 'Unsupported image entity type',
   })
-  @ApiQuery({
-    name: 'entityType',
-    required: true,
-    enum: ImageEntityType,
-    description: 'Select the entity type',
-  })
-  getClubImage(
-    @Param('clubId', ParseIntPipe) clubId: number,
-    @Query() query: ImageQueryDto,
-  ) {
-    return this.imagesService.findEntityImage(clubId, query.entityType);
+  getClubImage(@Param('clubId', ParseIntPipe) clubId: number) {
+    return this.imagesService.findEntityImage(clubId, ImageEntityType.CLUB);
   }
 
   @Get('/national-teams/:nationalTeamId')
@@ -104,17 +86,13 @@ export class ImagesController {
     status: HttpStatus.BAD_REQUEST,
     description: 'Unsupported image entity type',
   })
-  @ApiQuery({
-    name: 'entityType',
-    required: true,
-    enum: ImageEntityType,
-    description: 'Select the entity type',
-  })
   getNationalTeamImage(
     @Param('nationalTeamId', ParseIntPipe) nationalTeamId: number,
-    @Query() query: ImageQueryDto,
   ) {
-    return this.imagesService.findEntityImage(nationalTeamId, query.entityType);
+    return this.imagesService.findEntityImage(
+      nationalTeamId,
+      ImageEntityType.NATIONAL_TEAM,
+    );
   }
 
   @Get('/competitions/:competitionId')
@@ -131,17 +109,13 @@ export class ImagesController {
     status: HttpStatus.BAD_REQUEST,
     description: 'Unsupported image entity type',
   })
-  @ApiQuery({
-    name: 'entityType',
-    required: true,
-    enum: ImageEntityType,
-    description: 'Select the entity type',
-  })
   getCompetitionImage(
     @Param('competitionId', ParseIntPipe) competitionId: number,
-    @Query() query: ImageQueryDto,
   ) {
-    return this.imagesService.findEntityImage(competitionId, query.entityType);
+    return this.imagesService.findEntityImage(
+      competitionId,
+      ImageEntityType.COMPETITION,
+    );
   }
 
   @Get('/managers/:managerId')
@@ -158,17 +132,11 @@ export class ImagesController {
     status: HttpStatus.BAD_REQUEST,
     description: 'Unsupported image entity type',
   })
-  @ApiQuery({
-    name: 'entityType',
-    required: true,
-    enum: ImageEntityType,
-    description: 'Select the entity type',
-  })
-  getManagerImage(
-    @Param('managerId', ParseIntPipe) managerId: number,
-    @Query() query: ImageQueryDto,
-  ) {
-    return this.imagesService.findEntityImage(managerId, query.entityType);
+  getManagerImage(@Param('managerId', ParseIntPipe) managerId: number) {
+    return this.imagesService.findEntityImage(
+      managerId,
+      ImageEntityType.MANAGER,
+    );
   }
 
   @Get('/stadiums/:stadiumId')
@@ -185,17 +153,11 @@ export class ImagesController {
     status: HttpStatus.BAD_REQUEST,
     description: 'Unsupported image entity type',
   })
-  @ApiQuery({
-    name: 'entityType',
-    required: true,
-    enum: ImageEntityType,
-    description: 'Select the entity type',
-  })
-  getStadiumImage(
-    @Param('stadiumId', ParseIntPipe) stadiumId: number,
-    @Query() query: ImageQueryDto,
-  ) {
-    return this.imagesService.findEntityImage(stadiumId, query.entityType);
+  getStadiumImage(@Param('stadiumId', ParseIntPipe) stadiumId: number) {
+    return this.imagesService.findEntityImage(
+      stadiumId,
+      ImageEntityType.STADIUM,
+    );
   }
 
   @Put('/:entityId/upload')
