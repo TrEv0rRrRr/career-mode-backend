@@ -11,50 +11,51 @@ export class CareersService {
     private clubsService: ClubsService,
   ) {}
 
-  findCurrentCareer() {
-    return this.repo.findCurrentCareer();
+  findCurrentCareer(userId: number) {
+    return this.repo.findCurrentCareer(userId);
   }
 
-  async findCurrentCareerByClubId(clubId: number) {
+  async findCurrentCareerByClubId(clubId: number, userId: number) {
     await this.clubsService.findClubById(clubId);
 
-    return this.repo.findCurrentCareerByClubId(clubId);
+    return this.repo.findCurrentCareerByClubId(clubId, userId);
   }
 
-  findCareers() {
-    return this.repo.findAll();
+  findCareers(userId: number) {
+    return this.repo.findAll(userId);
   }
 
-  async findCareerById(id: number) {
-    const career = await this.repo.findById(id);
+  async findCareerById(id: number, userId: number) {
+    const career = await this.repo.findById(id, userId);
 
     if (!career) throw new CareerNotFoundException();
 
     return career;
   }
 
-  async createCareer(data: CreateCareerDto) {
+  async createCareer(data: CreateCareerDto, userId: number) {
     await this.clubsService.findClubById(data.clubId);
 
-    return this.repo.create(data);
+    return this.repo.create(data, userId);
   }
 
-  async completeCurrentCareer() {
-    const currentCareer = await this.findCurrentCareer();
+  async completeCurrentCareer(userId: number) {
+    const currentCareer = await this.findCurrentCareer(userId);
 
     if (!currentCareer) throw new CareerNotFoundException();
 
-    return this.repo.completeCurrentCareer(currentCareer.id);
+    return this.repo.completeCurrentCareer(currentCareer.id, userId);
   }
 
-  async completeCareer(careerId: number) {
-    await this.findCareerById(careerId);
-    return this.repo.completeCareer(careerId);
+  async completeCareer(careerId: number, userId: number) {
+    await this.findCareerById(careerId, userId);
+
+    return this.repo.completeCareer(careerId, userId);
   }
 
-  async deleteCareer(id: number) {
-    await this.findCareerById(id);
+  async deleteCareer(id: number, userId: number) {
+    await this.findCareerById(id, userId);
 
-    return this.repo.delete(id);
+    return this.repo.delete(id, userId);
   }
 }

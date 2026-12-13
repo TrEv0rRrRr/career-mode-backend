@@ -8,12 +8,17 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Req,
+  UseGuards,
 } from '@nestjs/common';
 import { ApiOperation, ApiResponse } from '@nestjs/swagger';
+import type { Request } from 'express';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.ts';
 import { CareersService } from './careers.service.ts';
 import { CreateCareerDto } from './dto/create-career.dto.ts';
 
 @Controller('careers')
+@UseGuards(JwtAuthGuard)
 export class CareersController {
   constructor(private readonly careersService: CareersService) {}
 
@@ -25,8 +30,8 @@ export class CareersController {
     status: HttpStatus.OK,
     description: 'Gets the careers',
   })
-  getAllCareers() {
-    return this.careersService.findCareers();
+  getAllCareers(@Req() req: Request) {
+    return this.careersService.findCareers(req.user!.userId);
   }
 
   @Get(':id')
@@ -39,8 +44,8 @@ export class CareersController {
     status: HttpStatus.NOT_FOUND,
     description: 'Career not found',
   })
-  getCareerById(@Param('id', ParseIntPipe) id: number) {
-    return this.careersService.findCareerById(id);
+  getCareerById(@Req() req: Request, @Param('id', ParseIntPipe) id: number) {
+    return this.careersService.findCareerById(id, req.user!.userId);
   }
 
   @Get('/current')
@@ -53,8 +58,8 @@ export class CareersController {
     status: HttpStatus.NOT_FOUND,
     description: 'Career not found',
   })
-  getCurrentCareer() {
-    return this.careersService.findCurrentCareer();
+  getCurrentCareer(@Req() req: Request) {
+    return this.careersService.findCurrentCareer(req.user!.userId);
   }
 
   @Get('/current/club/:clubId')
@@ -67,8 +72,14 @@ export class CareersController {
     status: HttpStatus.NOT_FOUND,
     description: 'Career not found',
   })
-  getCurrentCareerByClubId(@Param('clubId', ParseIntPipe) clubId: number) {
-    return this.careersService.findCurrentCareerByClubId(clubId);
+  getCurrentCareerByClubId(
+    @Req() req: Request,
+    @Param('clubId', ParseIntPipe) clubId: number,
+  ) {
+    return this.careersService.findCurrentCareerByClubId(
+      clubId,
+      req.user!.userId,
+    );
   }
 
   @Patch('/current/complete')
@@ -81,8 +92,8 @@ export class CareersController {
     status: HttpStatus.NOT_FOUND,
     description: 'Career not found',
   })
-  completeCurrentCareer() {
-    return this.careersService.completeCurrentCareer();
+  completeCurrentCareer(@Req() req: Request) {
+    return this.careersService.completeCurrentCareer(req.user!.userId);
   }
 
   @Patch(':careerId/complete')
@@ -95,8 +106,11 @@ export class CareersController {
     status: HttpStatus.NOT_FOUND,
     description: 'Career not found',
   })
-  completeCareer(@Param('careerId', ParseIntPipe) careerId: number) {
-    return this.careersService.completeCareer(careerId);
+  completeCareer(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
+  ) {
+    return this.careersService.completeCareer(careerId, req.user!.userId);
   }
 
   @Post()
@@ -105,8 +119,8 @@ export class CareersController {
     status: HttpStatus.CREATED,
     description: 'Career created!',
   })
-  createCareer(@Body() createCareerDto: CreateCareerDto) {
-    return this.careersService.createCareer(createCareerDto);
+  createCareer(@Req() req: Request, @Body() createCareerDto: CreateCareerDto) {
+    return this.careersService.createCareer(createCareerDto, req.user!.userId);
   }
 
   @Delete(':id')
@@ -119,7 +133,7 @@ export class CareersController {
     status: HttpStatus.NOT_FOUND,
     description: 'Career not found',
   })
-  deleteCareer(@Param('id', ParseIntPipe) id: number) {
-    return this.careersService.deleteCareer(id);
+  deleteCareer(@Req() req: Request, @Param('id', ParseIntPipe) id: number) {
+    return this.careersService.deleteCareer(id, req.user!.userId);
   }
 }

@@ -6,46 +6,60 @@ import { CreateCareerDto } from './dto/create-career.dto.ts';
 export class CareersRepository {
   constructor(private prisma: PrismaService) {}
 
-  findCurrentCareer() {
+  findCurrentCareer(userId: number) {
     return this.prisma.career.findFirst({
       where: {
+        userId,
         completed: false,
       },
     });
   }
 
-  findCurrentCareerByClubId(clubId: number) {
+  findCurrentCareerByClubId(clubId: number, userId: number) {
     return this.prisma.career.findFirst({
       where: {
         clubId,
+        userId,
         completed: false,
       },
     });
   }
 
-  findById(id: number) {
-    return this.prisma.career.findUnique({ where: { id } });
+  findById(id: number, userId: number) {
+    return this.prisma.career.findFirst({
+      where: {
+        id,
+        userId,
+      },
+    });
   }
 
-  findAll() {
-    return this.prisma.career.findMany();
+  findAll(userId: number) {
+    return this.prisma.career.findMany({
+      where: {
+        userId,
+      },
+    });
   }
 
-  create(data: CreateCareerDto) {
+  create(data: CreateCareerDto, userId: number) {
     return this.prisma.career.create({
       data: {
         ...data,
         startDate: new Date(),
         endDate: null,
         completed: false,
+        userId,
       },
     });
   }
 
-  completeCurrentCareer(careerId: number) {
-    return this.prisma.career.update({
+  completeCurrentCareer(careerId: number, userId: number) {
+    return this.prisma.career.updateMany({
       where: {
         id: careerId,
+        userId,
+        completed: false,
       },
       data: {
         endDate: new Date(),
@@ -54,10 +68,12 @@ export class CareersRepository {
     });
   }
 
-  completeCareer(careerId: number) {
-    return this.prisma.career.update({
+  completeCareer(careerId: number, userId: number) {
+    return this.prisma.career.updateMany({
       where: {
         id: careerId,
+        userId,
+        completed: false,
       },
       data: {
         endDate: new Date(),
@@ -66,7 +82,12 @@ export class CareersRepository {
     });
   }
 
-  delete(id: number) {
-    return this.prisma.career.delete({ where: { id } });
+  delete(id: number, userId: number) {
+    return this.prisma.career.deleteMany({
+      where: {
+        id,
+        userId,
+      },
+    });
   }
 }
