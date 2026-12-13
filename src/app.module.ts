@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { AuthModule } from './auth/auth.module.ts';
 import { CareerModule } from './careers/careers.module.ts';
 import { ClubsModule } from './clubs/clubs.module.ts';
 import { CompetitionsModule } from './competitions/competitions.module.ts';
@@ -14,6 +15,7 @@ import { PrismaModule } from './prisma/prisma.module.ts';
 import { SeasonsModule } from './seasons/seasons.module.ts';
 import { StadiumsModule } from './stadiums/stadiums.module.ts';
 import { TransfersModule } from './transfers/transfers.module.ts';
+import { UsersModule } from './users/users.module.ts';
 
 @Module({
   imports: [
@@ -35,6 +37,8 @@ import { TransfersModule } from './transfers/transfers.module.ts';
       isGlobal: true,
       envFilePath: `.env.${process.env.NODE_ENV || 'development'}`,
     }),
+    AuthModule,
+    UsersModule,
   ],
 })
 export class AppModule {}
