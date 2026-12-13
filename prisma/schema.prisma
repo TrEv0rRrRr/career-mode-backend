@@ -85,6 +85,17 @@ enum ImageEntityType {
   MANAGERS
 }
 
+enum UserRole {
+  ADMIN
+  USER
+}
+
+enum PlayerPositionLearningProgress {
+  STARTING
+  IN_PROGRESS
+  COMPLETED
+}
+
 // TABLAS SIN FK
 model Player {
   id            Int           @id @default(autoincrement())
@@ -93,16 +104,19 @@ model Player {
   nationality   String
   preferredFoot PreferredFoot @map("preferred_foot")
   overall       Int
+  potential     Int
   height        Decimal       @db.Decimal(3, 2)
   weight        Int
   face          String?
 
-  matchPlayerStats    MatchPlayerStats[]
-  transfers           Transfer[]
-  playerSeasonStats   PlayerSeasonStats[]
-  playerClubs         PlayerClub[]
-  playerPositions     PlayerPosition[]
-  playerNationalTeams PlayerNationalTeam[]
+  matchPlayerStats      MatchPlayerStats[]
+  transfers             Transfer[]
+  playerSeasonStats     PlayerSeasonStats[]
+  playerClubs           PlayerClub[]
+  playerPositions       PlayerPosition[]
+  playerNationalTeams   PlayerNationalTeam[]
+  careerPlayers         CareerPlayer[]
+  careerPlayerPositions CareerPlayerPosition[]
 
   @@map("player")
 }
@@ -159,12 +173,25 @@ model Position {
   code String @unique
   name String
 
-  playerPositions PlayerPosition[]
+  playerPositions       PlayerPosition[]
+  careerPlayerPositions CareerPlayerPosition[]
 
   @@map("position")
 }
 
 // TABLAS CON FK
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  role         UserRole @default(USER)
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  careers Career[]
+
+  @@map("user")
+}
+
 model Image {
   id         Int             @id @default(autoincrement())
   entityType ImageEntityType @map("entity_type")
@@ -274,14 +301,22 @@ model Season {
 
 model Career {
   id          Int       @id @default(autoincrement())
+  userId      Int       @map("user_id")
   managerName String    @map("manager_name")
   clubId      Int       @map("club_id")
   startDate   DateTime  @map("start_date") @db.Date
   endDate     DateTime? @map("end_date") @db.Date
   completed   Boolean
 
-  club    Club     @relation(fields: [clubId], references: [id])
-  seasons Season[]
+  club                  Club                   @relation(fields: [clubId], references: [id])
+  seasons               Season[]
+  user                  User                   @relation(fields: [userId], references: [id])
+  managerNationalTeams  ManagerNationalTeam[]
+  managerClubs          ManagerClub[]
+  playerNationalTeams   PlayerNationalTeam[]
+  playerClubs           PlayerClub[]
+  careerPlayers         CareerPlayer[]
+  careerPlayerPositions CareerPlayerPosition[]
 
   @@map("career")
 }
@@ -539,14 +574,16 @@ model PlayerClub {
   id           Int       @id @default(autoincrement())
   playerId     Int       @map("player_id")
   clubId       Int       @map("club_id")
+  careerId     Int       @map("career_id")
   jerseyNumber Int       @map("jersey_number")
   startDate    DateTime  @map("start_date") @db.Date
   endDate      DateTime? @map("end_date") @db.Date
 
   player Player @relation(fields: [playerId], references: [id])
   club   Club   @relation(fields: [clubId], references: [id])
+  career Career @relation(fields: [careerId], references: [id])
 
-  @@unique([playerId, clubId, startDate])
+  @@unique([playerId, clubId, careerId, startDate])
   @@map("player_club")
 }
 
@@ -554,14 +591,16 @@ model PlayerNationalTeam {
   id             Int       @id @default(autoincrement())
   playerId       Int       @map("player_id")
   nationalTeamId Int       @map("national_team_id")
+  careerId       Int       @map("career_id")
   jerseyNumber   Int       @map("jersey_number")
   startDate      DateTime  @map("start_date") @db.Date
   endDate        DateTime? @map("end_date") @db.Date
 
   player       Player       @relation(fields: [playerId], references: [id])
   nationalTeam NationalTeam @relation(fields: [nationalTeamId], references: [id])
+  career       Career       @relation(fields: [careerId], references: [id])
 
-  @@unique([playerId, nationalTeamId, startDate])
+  @@unique([playerId, nationalTeamId, careerId, startDate])
   @@map("player_national_team")
 }
 
@@ -581,13 +620,15 @@ model ManagerClub {
   id        Int       @id @default(autoincrement())
   managerId Int       @map("manager_id")
   clubId    Int       @map("club_id")
+  careerId  Int       @map("career_id")
   startDate DateTime  @map("start_date") @db.Date
   endDate   DateTime? @map("end_date") @db.Date
 
   manager Manager @relation(fields: [managerId], references: [id])
   club    Club    @relation(fields: [clubId], references: [id])
+  career  Career  @relation(fields: [careerId], references: [id])
 
-  @@unique([managerId, clubId, startDate])
+  @@unique([managerId, clubId, careerId, startDate])
   @@map("manager_club")
 }
 
@@ -595,12 +636,45 @@ model ManagerNationalTeam {
   id             Int       @id @default(autoincrement())
   managerId      Int       @map("manager_id")
   nationalTeamId Int       @map("national_team_id")
+  careerId       Int       @map("career_id")
   startDate      DateTime  @map("start_date") @db.Date
   endDate        DateTime? @map("end_date") @db.Date
 
   manager      Manager      @relation(fields: [managerId], references: [id])
   nationalTeam NationalTeam @relation(fields: [nationalTeamId], references: [id])
+  career       Career       @relation(fields: [careerId], references: [id])
 
-  @@unique([managerId, nationalTeamId, startDate])
+  @@unique([managerId, nationalTeamId, careerId, startDate])
   @@map("manager_national_team")
+}
+
+model CareerPlayer {
+  id       Int @id @default(autoincrement())
+  careerId Int @map("career_id")
+  playerId Int @map("player_id")
+
+  overall Int?
+
+  career Career @relation(fields: [careerId], references: [id])
+  player Player @relation(fields: [playerId], references: [id])
+
+  @@unique([careerId, playerId])
+  @@map("career_player")
+}
+
+model CareerPlayerPosition {
+  id              Int                            @id @default(autoincrement())
+  careerId        Int                            @map("career_id")
+  playerId        Int                            @map("player_id")
+  positionId      Int                            @map("position_id")
+  matchesPlayed   Int                            @default(0) @map("matches_played")
+  requiredMatches Int                            @map("required_matches")
+  progress        PlayerPositionLearningProgress @default(STARTING)
+
+  career   Career   @relation(fields: [careerId], references: [id])
+  player   Player   @relation(fields: [playerId], references: [id])
+  position Position @relation(fields: [positionId], references: [id])
+
+  @@unique([careerId, playerId, positionId])
+  @@map("career_player_position")
 }
