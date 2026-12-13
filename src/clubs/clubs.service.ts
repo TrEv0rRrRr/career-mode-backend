@@ -5,6 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { TransferType } from '@prisma/client';
+import { CareersService } from '../careers/careers.service.ts';
 import { ManagersService } from '../managers/managers.service.ts';
 import { MatchMapper } from '../matches/dto/mapper/match.mapper.ts';
 import { PlayersService } from '../players/players.service.ts';
@@ -30,6 +31,7 @@ export class ClubsService {
     private seasonsService: SeasonsService,
     private managersService: ManagersService,
     private transfersService: TransfersService,
+    private careersService: CareersService,
   ) {}
 
   async findClubs() {
@@ -110,7 +112,15 @@ export class ClubsService {
     return pt.map((pt) => ClubMapper.clubPlayerToResponse(pt));
   }
 
-  async signPlayer(clubId: number, playerId: number, data: SignPlayerDto) {
+  async signPlayer(
+    careerId: number,
+    userId: number,
+    clubId: number,
+    playerId: number,
+    data: SignPlayerDto,
+  ) {
+    await this.careersService.findCareerById(careerId, userId);
+
     await this.playersService.findPlayerById(playerId);
 
     await this.findClubById(clubId);
@@ -144,7 +154,7 @@ export class ClubsService {
       TransferType.FREE_AGENT,
     );
 
-    return this.repo.signPlayer(clubId, playerId, data);
+    return this.repo.signPlayer(clubId, playerId, careerId, data);
   }
 
   async changePlayerJerseyNumber(
@@ -262,7 +272,14 @@ export class ClubsService {
     return history.map((h) => ClubMapper.mapManagers(h));
   }
 
-  async hireManager(clubId: number, managerId: number, data: HireManagerDto) {
+  async hireManager(
+    careerId: number,
+    userId: number,
+    clubId: number,
+    managerId: number,
+    data: HireManagerDto,
+  ) {
+    await this.careersService.findCareerById(careerId, userId);
     await this.findClubById(clubId);
     await this.managersService.findManagerById(managerId);
 
@@ -279,7 +296,7 @@ export class ClubsService {
         'The end date cannot be before the start date',
       );
 
-    return this.repo.hireManager(clubId, managerId, data);
+    return this.repo.hireManager(clubId, managerId, careerId, data);
   }
 
   async fireManager(clubId: number, data: FireManagerDto) {
@@ -298,10 +315,13 @@ export class ClubsService {
   }
 
   async fireManagerAndHireANewOne(
+    careerId: number,
+    userId: number,
     clubId: number,
     managerId: number,
     data: HireManagerDto,
   ) {
+    await this.careersService.findCareerById(careerId, userId);
     await this.findClubById(clubId);
     await this.managersService.findManagerById(managerId);
     const currentManager = await this.findCurrentManager(clubId);
@@ -335,6 +355,7 @@ export class ClubsService {
       currentManager.id,
       clubId,
       managerId,
+      careerId,
       data,
     );
   }

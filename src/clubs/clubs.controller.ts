@@ -11,6 +11,8 @@ import {
   Post,
   Put,
   Query,
+  Req,
+  UseGuards,
 } from '@nestjs/common';
 import {
   ApiBody,
@@ -18,6 +20,8 @@ import {
   ApiOperation,
   ApiResponse,
 } from '@nestjs/swagger';
+import type { Request } from 'express';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.ts';
 import { MatchResponseDto } from '../matches/dto/response/match-response.dto.ts';
 import { ClubsService } from './clubs.service.ts';
 import { ClubQueryDto } from './dto/club-query.dto.ts';
@@ -27,6 +31,7 @@ import { HireManagerDto } from './dto/managers/hire-manager.dto.ts';
 import { ChangePlayerJerseyNumberDto } from './dto/players/change-player-jersey-number.dto.ts';
 import { ReleasePlayerDto } from './dto/players/release-player.dto.ts';
 import { SignPlayerDto } from './dto/players/sign-player.dto.ts';
+
 import {
   ClubPlayersResponseDto,
   ClubResponseDto,
@@ -175,6 +180,7 @@ export class ClubsController {
   }
 
   @Post(':clubId/sign/:playerId')
+  @UseGuards(JwtAuthGuard)
   @ApiOperation({ summary: 'Sign a player for a club' })
   @ApiResponse({
     status: HttpStatus.CREATED,
@@ -197,11 +203,19 @@ export class ClubsController {
     description: 'The end date cannot be before the start date',
   })
   signPlayerToClub(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
     @Param('clubId', ParseIntPipe) clubId: number,
     @Param('playerId', ParseIntPipe) playerId: number,
     @Body() data: SignPlayerDto,
   ) {
-    return this.clubsService.signPlayer(clubId, playerId, data);
+    return this.clubsService.signPlayer(
+      careerId,
+      req.user!.userId,
+      clubId,
+      playerId,
+      data,
+    );
   }
 
   @Patch(':clubId/squad/:playerId')
@@ -404,6 +418,7 @@ export class ClubsController {
   }
 
   @Post(':clubId/managers/:managerId/hire')
+  @UseGuards(JwtAuthGuard)
   @ApiOperation({
     summary: 'Hire a new manager',
   })
@@ -428,11 +443,19 @@ export class ClubsController {
     description: 'The end date cannot be before the start date',
   })
   hireManager(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
     @Param('clubId', ParseIntPipe) clubId: number,
     @Param('managerId', ParseIntPipe) managerId: number,
     @Body() data: HireManagerDto,
   ) {
-    return this.clubsService.hireManager(clubId, managerId, data);
+    return this.clubsService.hireManager(
+      careerId,
+      req.user!.userId,
+      clubId,
+      managerId,
+      data,
+    );
   }
 
   @Patch(':clubId/managers/fire')
@@ -463,6 +486,7 @@ export class ClubsController {
   }
 
   @Put(':clubId/managers/replace/:managerId')
+  @UseGuards(JwtAuthGuard)
   @ApiOperation({
     summary: 'Fire the current manager and immediately hire a new one',
   })
@@ -496,10 +520,18 @@ export class ClubsController {
     description: 'The end date cannot be before the start date',
   })
   fireManagerAndHireANewOne(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
     @Param('clubId', ParseIntPipe) clubId: number,
     @Param('managerId', ParseIntPipe) managerId: number,
     @Body() data: HireManagerDto,
   ) {
-    return this.clubsService.fireManagerAndHireANewOne(clubId, managerId, data);
+    return this.clubsService.fireManagerAndHireANewOne(
+      careerId,
+      req.user!.userId,
+      clubId,
+      managerId,
+      data,
+    );
   }
 }

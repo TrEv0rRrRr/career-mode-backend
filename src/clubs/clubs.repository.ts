@@ -106,12 +106,18 @@ export class ClubsRepository {
     });
   }
 
-  signPlayer(clubId: number, playerId: number, data: SignPlayerDto) {
+  signPlayer(
+    clubId: number,
+    playerId: number,
+    careerId: number,
+    data: SignPlayerDto,
+  ) {
     return this.prisma.playerClub.create({
       data: {
         ...data,
         clubId,
         playerId,
+        careerId,
       },
     });
   }
@@ -215,12 +221,18 @@ export class ClubsRepository {
     });
   }
 
-  hireManager(clubId: number, managerId: number, data: HireManagerDto) {
+  hireManager(
+    clubId: number,
+    managerId: number,
+    careerId: number,
+    data: HireManagerDto,
+  ) {
     return this.prisma.managerClub.create({
       data: {
         ...data,
         clubId,
         managerId,
+        careerId,
       },
     });
   }
@@ -238,6 +250,7 @@ export class ClubsRepository {
     managerClubId: number,
     clubId: number,
     managerId: number,
+    careerId: number,
     data: HireManagerDto,
   ) {
     return this.prisma.$transaction(async (tx) => {
@@ -255,6 +268,7 @@ export class ClubsRepository {
           ...data,
           clubId,
           managerId,
+          careerId,
         },
       });
     });
