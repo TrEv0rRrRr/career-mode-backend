@@ -61,6 +61,16 @@ export class CreatePlayerDto {
   overall!: number;
 
   @ApiProperty({
+    example: 86,
+    description: "The player's potential",
+  })
+  @IsNotEmpty()
+  @IsInt()
+  @Min(40)
+  @Max(106)
+  potential!: number;
+
+  @ApiProperty({
     example: 1.85,
     description: "The player's height",
   })
