@@ -56,7 +56,7 @@ export class CreatePlayerDto {
   })
   @IsNotEmpty()
   @IsInt()
-  @Min(0)
+  @Min(40)
   @Max(106)
   overall!: number;
 
