@@ -248,6 +248,11 @@ export class ClubsService {
     await this.findClubById(clubId);
     await this.seasonsService.findSeasonById(seasonId);
 
+    const season = await this.seasonsService.findSeasonById(seasonId);
+
+    if (season.careerId !== careerId)
+      throw new NotFoundException('Season not found in this career');
+
     const ts = await this.repo.findClubPlayerStatsBySeason(clubId, seasonId);
 
     return ts.map((ts) => ClubMapper.clubSquadStatsToResponse(ts));
@@ -273,6 +278,11 @@ export class ClubsService {
     await this.careersService.findCareerById(careerId, userId);
     await this.findClubById(clubId);
     await this.seasonsService.findSeasonById(seasonId);
+
+    const season = await this.seasonsService.findSeasonById(seasonId);
+
+    if (season.careerId !== careerId)
+      throw new NotFoundException('Season not found in this career');
 
     const tss = await this.repo.findClubStatsBySeason(clubId, seasonId);
 
