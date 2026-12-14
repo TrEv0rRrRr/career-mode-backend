@@ -14,6 +14,7 @@ export type PlayerNationalTeam = {
     overall: number;
     height: Decimal;
     weight: number;
+    potential: number;
   };
 } & {
   id: number;

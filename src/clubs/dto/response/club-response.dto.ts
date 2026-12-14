@@ -66,6 +66,7 @@ export type PlayerClubType = {
     overall: number;
     height: Decimal;
     weight: number;
+    potential: number;
   };
 } & {
   id: number;
