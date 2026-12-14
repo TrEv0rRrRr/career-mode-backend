@@ -9,16 +9,18 @@ import { CallUpPlayerDto } from './dto/players/callup-player.dto.ts';
 import { DismissPlayerDto } from './dto/players/dismiss-player.dto.ts';
 import { UpdateNationalTeamDto } from './dto/update-national-team.dto.ts';
 
-const nationalTeamInclude = {
-  managerNationalTeams: {
-    where: { endDate: null },
-    include: { manager: true },
-  },
-  stadium: true,
-} as const;
+const getInclude = (careerId: number) => {
+  return {
+    managerNationalTeams: {
+      where: { endDate: null, careerId },
+      include: { manager: true },
+    },
+    stadium: true,
+  } as const;
+};
 
 export type NationalTeamWithRelations = Prisma.NationalTeamGetPayload<{
-  include: typeof nationalTeamInclude;
+  include: ReturnType<typeof getInclude>;
 }>;
 
 @Injectable()
@@ -29,27 +31,42 @@ export class NationalTeamsRepository {
   findById(id: number) {
     return this.prisma.nationalTeam.findUnique({
       where: { id },
-      include: nationalTeamInclude,
+      include: {
+        stadium: true,
+      },
+    });
+  }
+
+  findByIdWithCareer(id: number, careerId: number) {
+    return this.prisma.nationalTeam.findUnique({
+      where: { id },
+      include: getInclude(careerId),
     });
   }
 
   findByConfederation(confederation: Confederation) {
     return this.prisma.nationalTeam.findMany({
       where: { confederation },
-      include: nationalTeamInclude,
+      include: {
+        stadium: true,
+      },
     });
   }
 
   findByName(name: string) {
     return this.prisma.nationalTeam.findUnique({
       where: { name },
-      include: nationalTeamInclude,
+      include: {
+        stadium: true,
+      },
     });
   }
 
   findAll() {
     return this.prisma.nationalTeam.findMany({
-      include: nationalTeamInclude,
+      include: {
+        stadium: true,
+      },
     });
   }
 
@@ -84,10 +101,11 @@ export class NationalTeamsRepository {
 
   // ! Player National Team Queries
 
-  findCalledUpPlayers(ntId: number) {
+  findCalledUpPlayers(ntId: number, careerId: number) {
     return this.prisma.playerNationalTeam.findMany({
       where: {
         nationalTeamId: ntId,
+        careerId,
         endDate: null,
       },
       include: {
@@ -99,6 +117,7 @@ export class NationalTeamsRepository {
   callUpPlayer(
     playerId: number,
     nationalTeamId: number,
+    careerId: number,
     data: CallUpPlayerDto,
   ) {
     return this.prisma.playerNationalTeam.create({
@@ -106,14 +125,16 @@ export class NationalTeamsRepository {
         ...data,
         nationalTeamId,
         playerId,
+        careerId,
       },
     });
   }
 
-  dismissPlayer(playerNtId: number, data: DismissPlayerDto) {
-    return this.prisma.playerNationalTeam.update({
+  dismissPlayer(careerId: number, playerNtId: number, data: DismissPlayerDto) {
+    return this.prisma.playerNationalTeam.updateMany({
       where: {
         id: playerNtId,
+        careerId,
       },
       data,
     });
@@ -147,35 +168,44 @@ export class NationalTeamsRepository {
     });
   }
 
-  hireManager(nationalTeamId: number, managerId: number, data: HireManagerDto) {
+  hireManager(
+    careerId: number,
+    nationalTeamId: number,
+    managerId: number,
+    data: HireManagerDto,
+  ) {
     return this.prisma.managerNationalTeam.create({
       data: {
         ...data,
         nationalTeamId,
         managerId,
+        careerId,
       },
     });
   }
 
-  fireManager(managerTeamId: number, data: FireManagerDto) {
-    return this.prisma.managerNationalTeam.update({
+  fireManager(careerId: number, managerTeamId: number, data: FireManagerDto) {
+    return this.prisma.managerNationalTeam.updateMany({
       where: {
         id: managerTeamId,
+        careerId,
       },
       data,
     });
   }
 
   fireAndHireManager(
+    careerId: number,
     managerTeamId: number,
     nationalTeamId: number,
     managerId: number,
     data: HireManagerDto,
   ) {
     return this.prisma.$transaction(async (tx) => {
-      await tx.managerNationalTeam.update({
+      await tx.managerNationalTeam.updateMany({
         where: {
           id: managerTeamId,
+          careerId,
         },
         data: {
           endDate: data.startDate,
@@ -187,6 +217,7 @@ export class NationalTeamsRepository {
           ...data,
           nationalTeamId,
           managerId,
+          careerId,
         },
       });
     });

@@ -11,6 +11,8 @@ import {
   Post,
   Put,
   Query,
+  Req,
+  UseGuards,
 } from '@nestjs/common';
 import {
   ApiBody,
@@ -20,6 +22,8 @@ import {
   ApiResponse,
 } from '@nestjs/swagger';
 import { Confederation } from '@prisma/client';
+import type { Request } from 'express';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.ts';
 import { FireManagerDto } from '../clubs/dto/managers/fire-manager.dto.ts';
 import { HireManagerDto } from '../clubs/dto/managers/hire-manager.dto.ts';
 import { MatchResponseDto } from '../matches/dto/response/match-response.dto.ts';
@@ -31,6 +35,7 @@ import { UpdateNationalTeamDto } from './dto/update-national-team.dto.ts';
 import { NationalTeamsService } from './national-teams.service.ts';
 
 @Controller('national-teams')
+@UseGuards(JwtAuthGuard)
 export class NationalTeamsController {
   constructor(private readonly nationalTeamsService: NationalTeamsService) {}
 
@@ -175,7 +180,7 @@ export class NationalTeamsController {
 
   // ! National NT Players Endpoint
 
-  @Get(':nationalTeamId/players')
+  @Get(':nationalTeamId/:careerId/players')
   @ApiOperation({
     summary: 'Gets the players that are currently playing for the given nt',
   })
@@ -188,12 +193,18 @@ export class NationalTeamsController {
     description: 'NT not found',
   })
   getCalledUpPlayers(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
     @Param('nationalTeamId', ParseIntPipe) nationalTeamId: number,
   ) {
-    return this.nationalTeamsService.findCalledUpPlayers(nationalTeamId);
+    return this.nationalTeamsService.findCalledUpPlayers(
+      careerId,
+      req.user!.userId,
+      nationalTeamId,
+    );
   }
 
-  @Post(':nationalTeamId/call-up/:playerId')
+  @Post(':nationalTeamId/:careerId/call-up/:playerId')
   @ApiOperation({
     summary: 'Call Up a player to its national team',
   })
@@ -222,18 +233,22 @@ export class NationalTeamsController {
     description: 'The end date cannot be before the start date',
   })
   callUpPlayer(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
     @Param('playerId', ParseIntPipe) playerId: number,
     @Param('nationalTeamId', ParseIntPipe) nationalTeamId: number,
     @Body() data: CallUpPlayerDto,
   ) {
     return this.nationalTeamsService.callUpPlayer(
+      careerId,
+      req.user!.userId,
       playerId,
       nationalTeamId,
       data,
     );
   }
 
-  @Patch('dismiss/:playerId')
+  @Patch(':careerId/dismiss/:playerId')
   @ApiOperation({
     summary: 'Dismiss a player from its national team',
   })
@@ -254,10 +269,17 @@ export class NationalTeamsController {
     description: 'The end date cannot be before the start date',
   })
   dismissPlayer(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
     @Param('playerId', ParseIntPipe) playerId: number,
     @Body() data: DismissPlayerDto,
   ) {
-    return this.nationalTeamsService.dismissPlayer(playerId, data);
+    return this.nationalTeamsService.dismissPlayer(
+      careerId,
+      req.user!.userId,
+      playerId,
+      data,
+    );
   }
 
   // ! Manager National NT Endpoints
@@ -290,7 +312,7 @@ export class NationalTeamsController {
     return this.nationalTeamsService.findManagerHistory(nationalTeamId);
   }
 
-  @Post(':nationalTeamId/managers/:managerId/hire')
+  @Post(':nationalTeamId/:careerId/managers/:managerId/hire')
   @ApiOperation({
     summary: 'Hire a new manager',
   })
@@ -315,18 +337,22 @@ export class NationalTeamsController {
     description: 'The end date cannot be before the start date',
   })
   hireManager(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
     @Param('nationalTeamId', ParseIntPipe) nationalTeamId: number,
     @Param('managerId', ParseIntPipe) managerId: number,
     @Body() data: HireManagerDto,
   ) {
     return this.nationalTeamsService.hireManager(
+      careerId,
+      req.user!.userId,
       nationalTeamId,
       managerId,
       data,
     );
   }
 
-  @Patch(':nationalTeamId/managers/fire')
+  @Patch(':nationalTeamId/:careerId/managers/fire')
   @ApiOperation({
     summary: 'Fire the current manager',
   })
@@ -347,13 +373,20 @@ export class NationalTeamsController {
     description: 'The end date cannot be before the start date',
   })
   fireManager(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
     @Param('nationalTeamId', ParseIntPipe) nationalTeamId: number,
     @Body() data: FireManagerDto,
   ) {
-    return this.nationalTeamsService.fireManager(nationalTeamId, data);
+    return this.nationalTeamsService.fireManager(
+      careerId,
+      req.user!.userId,
+      nationalTeamId,
+      data,
+    );
   }
 
-  @Put(':nationalTeamId/managers/replace/:managerId')
+  @Put(':nationalTeamId/:careerId/managers/replace/:managerId')
   @ApiOperation({
     summary: 'Fire the current manager and immediately hire a new one',
   })
@@ -387,11 +420,15 @@ export class NationalTeamsController {
     description: 'The end date cannot be before the start date',
   })
   fireManagerAndHireANewOne(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
     @Param('nationalTeamId', ParseIntPipe) nationalTeamId: number,
     @Param('managerId', ParseIntPipe) managerId: number,
     @Body() data: HireManagerDto,
   ) {
     return this.nationalTeamsService.fireManagerAndHireANewOne(
+      careerId,
+      req.user!.userId,
       nationalTeamId,
       managerId,
       data,

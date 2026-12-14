@@ -5,6 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { Confederation } from '@prisma/client';
+import { CareersService } from '../careers/careers.service.ts';
 import { FireManagerDto } from '../clubs/dto/managers/fire-manager.dto.ts';
 import { HireManagerDto } from '../clubs/dto/managers/hire-manager.dto.ts';
 import { ManagersService } from '../managers/managers.service.ts';
@@ -24,6 +25,7 @@ export class NationalTeamsService {
     private repo: NationalTeamsRepository,
     private managersService: ManagersService,
     private playersService: PlayersService,
+    private careersService: CareersService,
   ) {}
 
   async findNationalTeamById(id: number) {
@@ -44,12 +46,12 @@ export class NationalTeamsService {
 
   async findAllNationalTeams() {
     const nt = await this.repo.findAll();
-    return nt.map((nt) => NationalTeamMapper.toResponse(nt));
+    return nt.map((nt) => NationalTeamMapper.toResponseWithoutManager(nt));
   }
 
   async findNationalTeamsByConfederation(conf: Confederation) {
     const nt = await this.repo.findByConfederation(conf);
-    return nt.map((nt) => NationalTeamMapper.toResponse(nt));
+    return nt.map((nt) => NationalTeamMapper.toResponseWithoutManager(nt));
   }
 
   async createNationalTeam(data: CreateNationalTeamDto) {
@@ -98,24 +100,31 @@ export class NationalTeamsService {
 
   // ! National Team Players Methods
 
-  async findCalledUpPlayers(ntId: number) {
+  async findCalledUpPlayers(careerId: number, userId: number, ntId: number) {
+    await this.careersService.findCareerById(careerId, userId);
     await this.findNationalTeamById(ntId);
 
-    const cUP = await this.repo.findCalledUpPlayers(ntId);
+    const cUP = await this.repo.findCalledUpPlayers(ntId, careerId);
 
     return cUP.map((cup) => NationalTeamMapper.calledUpPlayersToResponse(cup));
   }
 
   async callUpPlayer(
+    careerId: number,
+    userId: number,
     playerId: number,
     nationalTeamId: number,
     data: CallUpPlayerDto,
   ) {
+    await this.careersService.findCareerById(careerId, userId);
     const player = await this.playersService.findPlayerById(playerId);
     const nt = await this.findNationalTeamById(nationalTeamId);
 
-    const currentCallUp =
-      await this.playersService.findPlayerCurrentCallUp(playerId);
+    const currentCallUp = await this.playersService.findPlayerCurrentCallUp(
+      careerId,
+      userId,
+      playerId,
+    );
 
     if (currentCallUp)
       throw new BadRequestException(
@@ -132,12 +141,22 @@ export class NationalTeamsService {
         'The end date cannot be before the start date',
       );
 
-    return this.repo.callUpPlayer(playerId, nationalTeamId, data);
+    return this.repo.callUpPlayer(playerId, nationalTeamId, careerId, data);
   }
 
-  async dismissPlayer(playerId: number, data: DismissPlayerDto) {
-    const currentCallUp =
-      await this.playersService.findPlayerCurrentCallUp(playerId);
+  async dismissPlayer(
+    careerId: number,
+    userId: number,
+    playerId: number,
+    data: DismissPlayerDto,
+  ) {
+    await this.careersService.findCareerById(careerId, userId);
+
+    const currentCallUp = await this.playersService.findPlayerCurrentCallUp(
+      careerId,
+      userId,
+      playerId,
+    );
 
     if (!currentCallUp)
       throw new BadRequestException(
@@ -149,7 +168,7 @@ export class NationalTeamsService {
         'The end date cannot be before the start date',
       );
 
-    return this.repo.dismissPlayer(currentCallUp.id, data);
+    return this.repo.dismissPlayer(careerId, currentCallUp.id, data);
   }
 
   // ! Manager Team Service Methods
@@ -170,10 +189,13 @@ export class NationalTeamsService {
   }
 
   async hireManager(
+    careerId: number,
+    userId: number,
     nationalTeamId: number,
     managerId: number,
     data: HireManagerDto,
   ) {
+    await this.careersService.findCareerById(careerId, userId);
     await this.findNationalTeamById(nationalTeamId);
     await this.managersService.findManagerById(managerId);
 
@@ -190,10 +212,16 @@ export class NationalTeamsService {
         'The end date cannot be before the start date',
       );
 
-    return this.repo.hireManager(nationalTeamId, managerId, data);
+    return this.repo.hireManager(careerId, nationalTeamId, managerId, data);
   }
 
-  async fireManager(nationalTeamId: number, data: FireManagerDto) {
+  async fireManager(
+    careerId: number,
+    userId: number,
+    nationalTeamId: number,
+    data: FireManagerDto,
+  ) {
+    await this.careersService.findCareerById(careerId, userId);
     await this.findNationalTeamById(nationalTeamId);
     const currentManager = await this.findCurrentManager(nationalTeamId);
 
@@ -202,14 +230,17 @@ export class NationalTeamsService {
         'The end date cannot be before the start date',
       );
 
-    return this.repo.fireManager(currentManager.id, data);
+    return this.repo.fireManager(careerId, currentManager.id, data);
   }
 
   async fireManagerAndHireANewOne(
+    careerId: number,
+    userId: number,
     nationalTeamId: number,
     managerId: number,
     data: HireManagerDto,
   ) {
+    await this.careersService.findCareerById(careerId, userId);
     await this.findNationalTeamById(nationalTeamId);
     await this.managersService.findManagerById(managerId);
     const currentManager = await this.findCurrentManager(nationalTeamId);
@@ -240,6 +271,7 @@ export class NationalTeamsService {
       );
 
     return this.repo.fireAndHireManager(
+      careerId,
       currentManager.id,
       nationalTeamId,
       managerId,

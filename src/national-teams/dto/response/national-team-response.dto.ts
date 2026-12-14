@@ -1,6 +1,7 @@
 import { Confederation, Player, PreferredFoot } from '@prisma/client';
 import { Decimal } from '@prisma/client/runtime/wasm-compiler-edge';
 import { ManagerSummary } from '../../../managers/dto/response/manager-response.dto.ts';
+import { NationalTeamWithRelations } from '../../national-teams.repository.ts';
 
 export type PlayerNationalTeam = {
   player: {
@@ -39,12 +40,16 @@ export type NationalTeamManagerType = {
   endDate: Date | null;
 };
 
+export type NationalTeamWithoutManager = Omit<
+  NationalTeamWithRelations,
+  'managerNationalTeams'
+>;
+
 export class NationalTeamResponseDto {
   id!: number;
   name!: string;
   logo!: string | null;
   confederation!: Confederation;
-  manager!: string | null;
   stadium!: string;
 }
 
