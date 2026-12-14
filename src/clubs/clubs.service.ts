@@ -104,10 +104,11 @@ export class ClubsService {
 
   // ! Player Club Method
 
-  async findSquad(clubId: number) {
+  async findSquad(clubId: number, careerId: number, userId: number) {
+    await this.careersService.findCareerById(careerId, userId);
     await this.findClubById(clubId);
 
-    const pt = await this.repo.findPlayers(clubId);
+    const pt = await this.repo.findPlayers(clubId, careerId);
 
     return pt.map((pt) => ClubMapper.clubPlayerToResponse(pt));
   }
@@ -125,10 +126,12 @@ export class ClubsService {
 
     await this.findClubById(clubId);
 
-    const season = await this.seasonsService.findCurrentSeason();
+    const season = await this.seasonsService.findCurrentSeason(careerId);
 
-    const isThePlayerOnAClub =
-      await this.playersService.findCurrentClub(playerId);
+    const isThePlayerOnAClub = await this.playersService.findCurrentClub(
+      playerId,
+      careerId,
+    );
 
     if (isThePlayerOnAClub)
       throw new ConflictException(
@@ -158,21 +161,27 @@ export class ClubsService {
   }
 
   async changePlayerJerseyNumber(
+    careerId: number,
     clubId: number,
+    userId: number,
     playerId: number,
     data: ChangePlayerJerseyNumberDto,
   ) {
+    await this.careersService.findCareerById(careerId, userId);
     await this.findClubById(clubId);
     await this.playersService.findPlayerById(playerId);
 
-    const currentContract = await this.playersService.findCurrentClub(playerId);
+    const currentContract = await this.playersService.findCurrentClub(
+      playerId,
+      careerId,
+    );
 
-    const currentSquad = await this.findSquad(clubId);
-
-    if (!currentContract)
+    if (!currentContract || currentContract.clubId !== clubId)
       throw new NotFoundException(
-        'This player is not playing for any club currently',
+        'This player is not playing for this club currently',
       );
+
+    const currentSquad = await this.findSquad(clubId, careerId, userId);
 
     const isTheNumberAlreadyInUse = currentSquad.some(
       (squad) =>
@@ -183,13 +192,26 @@ export class ClubsService {
     if (isTheNumberAlreadyInUse)
       throw new BadRequestException('The requested number is already in use');
 
-    return this.repo.changePlayerJerseyNumber(currentContract.id, data);
+    return this.repo.changePlayerJerseyNumber(
+      currentContract.id,
+      careerId,
+      data,
+    );
   }
 
-  async releasePlayer(playerId: number, data: ReleasePlayerDto) {
+  async releasePlayer(
+    careerId: number,
+    userId: number,
+    playerId: number,
+    data: ReleasePlayerDto,
+  ) {
+    await this.careersService.findCareerById(careerId, userId);
     await this.playersService.findPlayerById(playerId);
 
-    const currentContract = await this.playersService.findCurrentClub(playerId);
+    const currentContract = await this.playersService.findCurrentClub(
+      playerId,
+      careerId,
+    );
 
     if (!currentContract)
       throw new NotFoundException(
@@ -201,12 +223,14 @@ export class ClubsService {
         'The end date cannot be before the start date',
       );
 
-    return this.repo.releasePlayer(currentContract.id, data);
+    return this.repo.releasePlayer(currentContract.id, careerId, data);
   }
 
   // ! Player Season Stats Methods
 
-  async findClubPlayerStats(clubId: number) {
+  async findClubPlayerStats(careerId: number, userId: number, clubId: number) {
+    await this.careersService.findCareerById(careerId, userId);
+
     await this.findClubById(clubId);
 
     const ts = await this.repo.findClubPlayerStats(clubId);
@@ -214,7 +238,13 @@ export class ClubsService {
     return ts.map((ts) => ClubMapper.clubSquadStatsToResponse(ts));
   }
 
-  async findClubPlayerStatsBySeason(clubId: number, seasonId: number) {
+  async findClubPlayerStatsBySeason(
+    careerId: number,
+    userId: number,
+    clubId: number,
+    seasonId: number,
+  ) {
+    await this.careersService.findCareerById(careerId, userId);
     await this.findClubById(clubId);
     await this.seasonsService.findSeasonById(seasonId);
 
@@ -225,7 +255,8 @@ export class ClubsService {
 
   // ! Club Season Methods
 
-  async findClubStats(clubId: number) {
+  async findClubStats(careerId: number, userId: number, clubId: number) {
+    await this.careersService.findCareerById(careerId, userId);
     await this.findClubById(clubId);
 
     const tss = await this.repo.findClubStats(clubId);
@@ -233,7 +264,13 @@ export class ClubsService {
     return tss.map((tss) => ClubMapper.clubSeasonStatsToResponse(tss));
   }
 
-  async findClubStatsBySeason(clubId: number, seasonId: number) {
+  async findClubStatsBySeason(
+    careerId: number,
+    userId: number,
+    clubId: number,
+    seasonId: number,
+  ) {
+    await this.careersService.findCareerById(careerId, userId);
     await this.findClubById(clubId);
     await this.seasonsService.findSeasonById(seasonId);
 
@@ -247,7 +284,8 @@ export class ClubsService {
 
   // ! Club Maches Methods
 
-  async findClubMatches(clubId: number) {
+  async findClubMatches(careerId: number, userId: number, clubId: number) {
+    await this.careersService.findCareerById(careerId, userId);
     await this.findClubById(clubId);
     const tm = await this.repo.findClubMatches(clubId);
     return tm.map((tm) => MatchMapper.toResponse(tm));
@@ -255,9 +293,10 @@ export class ClubsService {
 
   // ! Manager Club Service Methods
 
-  async findCurrentManager(clubId: number) {
+  async findCurrentManager(careerId: number, userId: number, clubId: number) {
+    await this.careersService.findCareerById(careerId, userId);
     await this.findClubById(clubId);
-    const currentManager = await this.repo.findCurrentManager(clubId);
+    const currentManager = await this.repo.findCurrentManager(clubId, careerId);
 
     if (!currentManager)
       throw new NotFoundException('This club has no manager');
@@ -265,7 +304,8 @@ export class ClubsService {
     return ClubMapper.mapManagers(currentManager);
   }
 
-  async findManagerHistory(clubId: number) {
+  async findManagerHistory(careerId: number, userId: number, clubId: number) {
+    await this.careersService.findCareerById(careerId, userId);
     await this.findClubById(clubId);
 
     const history = await this.repo.findClubManagerHistory(clubId);
@@ -283,8 +323,10 @@ export class ClubsService {
     await this.findClubById(clubId);
     await this.managersService.findManagerById(managerId);
 
-    const currentClub =
-      await this.managersService.findManagerCurrentClub(managerId);
+    const currentClub = await this.managersService.findManagerCurrentClub(
+      managerId,
+      careerId,
+    );
 
     if (!('notFound' in currentClub))
       throw new BadRequestException(
@@ -299,9 +341,20 @@ export class ClubsService {
     return this.repo.hireManager(clubId, managerId, careerId, data);
   }
 
-  async fireManager(clubId: number, data: FireManagerDto) {
+  async fireManager(
+    careerId: number,
+    userId: number,
+    clubId: number,
+    data: FireManagerDto,
+  ) {
+    await this.careersService.findCareerById(careerId, userId);
     await this.findClubById(clubId);
-    const currentManager = await this.findCurrentManager(clubId);
+
+    const currentManager = await this.findCurrentManager(
+      careerId,
+      userId,
+      clubId,
+    );
 
     if (!currentManager)
       throw new BadRequestException('This club has no manager');
@@ -311,7 +364,7 @@ export class ClubsService {
         'The end date cannot be before the start date',
       );
 
-    return this.repo.fireManager(currentManager.id, data);
+    return this.repo.fireManager(currentManager.id, careerId, data);
   }
 
   async fireManagerAndHireANewOne(
@@ -324,10 +377,16 @@ export class ClubsService {
     await this.careersService.findCareerById(careerId, userId);
     await this.findClubById(clubId);
     await this.managersService.findManagerById(managerId);
-    const currentManager = await this.findCurrentManager(clubId);
+    const currentManager = await this.findCurrentManager(
+      careerId,
+      userId,
+      clubId,
+    );
 
-    const currentClub =
-      await this.managersService.findManagerCurrentClub(managerId);
+    const currentClub = await this.managersService.findManagerCurrentClub(
+      managerId,
+      careerId,
+    );
 
     // Manager sacking validations
 

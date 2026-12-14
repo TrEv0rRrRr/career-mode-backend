@@ -83,10 +83,12 @@ export class ClubsRepository {
 
   // ! Player Club Queries
 
-  findPlayers(clubId: number) {
+  findPlayers(clubId: number, careerId: number) {
     return this.prisma.playerClub.findMany({
       where: {
         clubId,
+        careerId,
+        endDate: null,
       },
       include: {
         player: true,
@@ -124,20 +126,27 @@ export class ClubsRepository {
 
   changePlayerJerseyNumber(
     playerClubId: number,
+    careerId: number,
     data: ChangePlayerJerseyNumberDto,
   ) {
-    return this.prisma.playerClub.update({
+    return this.prisma.playerClub.updateMany({
       where: {
         id: playerClubId,
+        careerId,
       },
       data,
     });
   }
 
-  releasePlayer(playerClubId: number, data: ReleasePlayerDto) {
-    return this.prisma.playerClub.update({
+  releasePlayer(
+    playerClubId: number,
+    careerId: number,
+    data: ReleasePlayerDto,
+  ) {
+    return this.prisma.playerClub.updateMany({
       where: {
         id: playerClubId,
+        careerId,
       },
       data,
     });
@@ -195,10 +204,11 @@ export class ClubsRepository {
   }
 
   // ! Manager Club Queries
-  findCurrentManager(clubId: number) {
+  findCurrentManager(clubId: number, careerId: number) {
     return this.prisma.managerClub.findFirst({
       where: {
         clubId,
+        careerId,
         endDate: null,
       },
       include: {
@@ -237,10 +247,11 @@ export class ClubsRepository {
     });
   }
 
-  fireManager(managerClubId: number, data: FireManagerDto) {
-    return this.prisma.managerClub.update({
+  fireManager(managerClubId: number, careerId: number, data: FireManagerDto) {
+    return this.prisma.managerClub.updateMany({
       where: {
         id: managerClubId,
+        careerId,
       },
       data,
     });

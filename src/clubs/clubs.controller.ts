@@ -41,6 +41,7 @@ import {
 import { UpdateClubDto } from './dto/update-club.dto.ts';
 
 @Controller('clubs')
+@UseGuards(JwtAuthGuard)
 export class ClubsController {
   constructor(private readonly clubsService: ClubsService) {}
 
@@ -160,7 +161,7 @@ export class ClubsController {
 
   // ! Player Club Endpoint
 
-  @Get(':clubId/squad')
+  @Get(':clubId/:careerId/squad')
   @ApiOperation({
     summary: "Gets the club's current squad",
   })
@@ -175,12 +176,15 @@ export class ClubsController {
     status: HttpStatus.NOT_FOUND,
     description: 'Club not found',
   })
-  getCurrentSquad(@Param('clubId', ParseIntPipe) clubId: number) {
-    return this.clubsService.findSquad(clubId);
+  getCurrentSquad(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
+    @Param('clubId', ParseIntPipe) clubId: number,
+  ) {
+    return this.clubsService.findSquad(clubId, careerId, req.user!.userId);
   }
 
-  @Post(':clubId/sign/:playerId')
-  @UseGuards(JwtAuthGuard)
+  @Post(':clubId/:careerId/sign/:playerId')
   @ApiOperation({ summary: 'Sign a player for a club' })
   @ApiResponse({
     status: HttpStatus.CREATED,
@@ -218,7 +222,7 @@ export class ClubsController {
     );
   }
 
-  @Patch(':clubId/squad/:playerId')
+  @Patch(':clubId/:careerId/squad/:playerId')
   @ApiOperation({ summary: 'Change the jersey number for the given player' })
   @ApiResponse({
     status: HttpStatus.OK,
@@ -241,14 +245,22 @@ export class ClubsController {
     description: 'This player is not playing for any club currently',
   })
   changePlayerJerseyNumber(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
     @Param('clubId', ParseIntPipe) clubId: number,
     @Param('playerId', ParseIntPipe) playerId: number,
     @Body() data: ChangePlayerJerseyNumberDto,
   ) {
-    return this.clubsService.changePlayerJerseyNumber(clubId, playerId, data);
+    return this.clubsService.changePlayerJerseyNumber(
+      careerId,
+      clubId,
+      req.user!.userId,
+      playerId,
+      data,
+    );
   }
 
-  @Patch(':clubId/squad/:playerId/release')
+  @Patch(':clubId/:careerId/squad/:playerId/release')
   @ApiOperation({ summary: 'Release the given player from the given club' })
   @ApiResponse({
     status: HttpStatus.OK,
@@ -271,15 +283,22 @@ export class ClubsController {
     description: 'The end date cannot be before the start date',
   })
   releasePlayer(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
     @Param('playerId', ParseIntPipe) playerId: number,
     @Body() data: ReleasePlayerDto,
   ) {
-    return this.clubsService.releasePlayer(playerId, data);
+    return this.clubsService.releasePlayer(
+      careerId,
+      req.user!.userId,
+      playerId,
+      data,
+    );
   }
 
   // ! Player Season Stats Endpoints
 
-  @Get(':clubId/player-stats')
+  @Get(':clubId/:careerId/player-stats')
   @ApiOperation({
     summary: 'Gets the squad stats',
   })
@@ -294,11 +313,19 @@ export class ClubsController {
     status: HttpStatus.NOT_FOUND,
     description: 'Club not found',
   })
-  getSquadStats(@Param('clubId', ParseIntPipe) clubId: number) {
-    return this.clubsService.findClubPlayerStats(clubId);
+  getSquadStats(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
+    @Param('clubId', ParseIntPipe) clubId: number,
+  ) {
+    return this.clubsService.findClubPlayerStats(
+      careerId,
+      req.user!.userId,
+      clubId,
+    );
   }
 
-  @Get(':clubId/player-stats/:seasonId')
+  @Get(':clubId/:careerId/player-stats/:seasonId')
   @ApiOperation({
     summary: 'Gets the squad stats by season',
   })
@@ -318,15 +345,22 @@ export class ClubsController {
     description: 'Season not found',
   })
   getSquadStatsBySeason(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
     @Param('clubId', ParseIntPipe) clubId: number,
     @Param('seasonId', ParseIntPipe) seasonId: number,
   ) {
-    return this.clubsService.findClubPlayerStatsBySeason(clubId, seasonId);
+    return this.clubsService.findClubPlayerStatsBySeason(
+      careerId,
+      req.user!.userId,
+      clubId,
+      seasonId,
+    );
   }
 
   // ! Club Season Endpoints
 
-  @Get(':clubId/club-stats')
+  @Get(':clubId/:careerId/club-stats')
   @ApiOperation({
     summary: 'Gets the club stats',
   })
@@ -341,11 +375,15 @@ export class ClubsController {
     status: HttpStatus.NOT_FOUND,
     description: 'Club not found',
   })
-  getClubStats(@Param('clubId', ParseIntPipe) clubId: number) {
-    return this.clubsService.findClubStats(clubId);
+  getClubStats(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
+    @Param('clubId', ParseIntPipe) clubId: number,
+  ) {
+    return this.clubsService.findClubStats(careerId, req.user!.userId, clubId);
   }
 
-  @Get(':clubId/club-stats/:seasonId')
+  @Get(':clubId/:careerId/club-stats/:seasonId')
   @ApiOperation({
     summary: 'Gets the club stats by season',
   })
@@ -365,15 +403,22 @@ export class ClubsController {
     description: 'Season not found',
   })
   getClubStatsBySeason(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
     @Param('clubId', ParseIntPipe) clubId: number,
     @Param('seasonId', ParseIntPipe) seasonId: number,
   ) {
-    return this.clubsService.findClubStatsBySeason(clubId, seasonId);
+    return this.clubsService.findClubStatsBySeason(
+      careerId,
+      req.user!.userId,
+      clubId,
+      seasonId,
+    );
   }
 
   // ! Club Matches Endpoint
 
-  @Get(':clubId/matches')
+  @Get(':clubId/:careerId/matches')
   @ApiOperation({
     summary: 'Gets the club matches or filter them by home or away',
   })
@@ -388,12 +433,20 @@ export class ClubsController {
     status: HttpStatus.NOT_FOUND,
     description: 'Club not found',
   })
-  getClubMatches(@Param('clubId', ParseIntPipe) clubId: number) {
-    return this.clubsService.findClubMatches(clubId);
+  getClubMatches(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
+    @Param('clubId', ParseIntPipe) clubId: number,
+  ) {
+    return this.clubsService.findClubMatches(
+      careerId,
+      req.user!.userId,
+      clubId,
+    );
   }
 
   // ! Manager Club Endpoints
-  @Get(':clubId/managers/current')
+  @Get(':clubId/:careerId/managers/current')
   @ApiOperation({
     summary: "Get the club's current manager",
   })
@@ -401,11 +454,19 @@ export class ClubsController {
     status: HttpStatus.NOT_FOUND,
     description: 'Club not found',
   })
-  getCurrentManager(@Param('clubId', ParseIntPipe) clubId: number) {
-    return this.clubsService.findCurrentManager(clubId);
+  getCurrentManager(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
+    @Param('clubId', ParseIntPipe) clubId: number,
+  ) {
+    return this.clubsService.findCurrentManager(
+      careerId,
+      req.user!.userId,
+      clubId,
+    );
   }
 
-  @Get(':clubId/managers/history')
+  @Get(':clubId/:careerId/managers/history')
   @ApiOperation({
     summary: "Get the club's manager history",
   })
@@ -413,12 +474,19 @@ export class ClubsController {
     status: HttpStatus.NOT_FOUND,
     description: 'Club not found',
   })
-  getManagerHistory(@Param('clubId', ParseIntPipe) clubId: number) {
-    return this.clubsService.findManagerHistory(clubId);
+  getManagerHistory(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
+    @Param('clubId', ParseIntPipe) clubId: number,
+  ) {
+    return this.clubsService.findManagerHistory(
+      careerId,
+      req.user!.userId,
+      clubId,
+    );
   }
 
-  @Post(':clubId/managers/:managerId/hire')
-  @UseGuards(JwtAuthGuard)
+  @Post(':clubId/:careerId/managers/:managerId/hire')
   @ApiOperation({
     summary: 'Hire a new manager',
   })
@@ -458,7 +526,7 @@ export class ClubsController {
     );
   }
 
-  @Patch(':clubId/managers/fire')
+  @Patch(':clubId/:careerId/managers/fire')
   @ApiOperation({
     summary: 'Fire the current manager',
   })
@@ -479,14 +547,20 @@ export class ClubsController {
     description: 'The end date cannot be before the start date',
   })
   fireManager(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
     @Param('clubId', ParseIntPipe) clubId: number,
     @Body() data: FireManagerDto,
   ) {
-    return this.clubsService.fireManager(clubId, data);
+    return this.clubsService.fireManager(
+      careerId,
+      req.user!.userId,
+      clubId,
+      data,
+    );
   }
 
-  @Put(':clubId/managers/replace/:managerId')
-  @UseGuards(JwtAuthGuard)
+  @Put(':clubId/:careerId/managers/replace/:managerId')
   @ApiOperation({
     summary: 'Fire the current manager and immediately hire a new one',
   })
