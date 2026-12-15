@@ -32,45 +32,44 @@ export type SeasonWithRelations = Prisma.SeasonGetPayload<{
 export class SeasonsRepository {
   constructor(private prisma: PrismaService) {}
 
-  findAll() {
-    return this.prisma.season.findMany({ include: seasonInclude });
-  }
-
-  findById(id: number) {
-    return this.prisma.season.findUnique({
-      where: { id },
+  findAll(careerId: number) {
+    return this.prisma.season.findMany({
+      where: { careerId },
       include: seasonInclude,
     });
   }
 
-  findCurrentSeason() {
+  findById(id: number, careerId: number) {
+    return this.prisma.season.findFirst({
+      where: { id, careerId },
+      include: seasonInclude,
+    });
+  }
+
+  findCurrentSeason(careerId: number) {
     return this.prisma.season.findFirst({
       where: {
+        careerId,
         completed: false,
       },
       include: seasonInclude,
     });
   }
 
-  findByCode(code: string) {
-    return this.prisma.season.findUnique({
-      where: { code },
+  findByCode(code: string, careerId: number) {
+    return this.prisma.season.findFirst({
+      where: { code, careerId },
       include: seasonInclude,
     });
   }
 
-  careerExists(id: number) {
-    return this.prisma.career
-      .findUnique({ where: { id }, select: { id: true } })
-      .then((career) => career !== null);
-  }
-
-  create(data: CreateSeasonDto) {
+  create(careerId: number, data: CreateSeasonDto) {
     const [firstYear, secondYear] = data.code.split('/');
 
     return this.prisma.season.create({
       data: {
         ...data,
+        careerId,
         startDate: new Date(`${firstYear}-07-01`),
         endDate: new Date(`${secondYear}-06-30`),
         completed: false,
@@ -78,10 +77,11 @@ export class SeasonsRepository {
     });
   }
 
-  completeCurrentSeason(seasonId: number) {
-    return this.prisma.season.update({
+  completeCurrentSeason(seasonId: number, careerId: number) {
+    return this.prisma.season.updateMany({
       where: {
         id: seasonId,
+        careerId,
       },
       data: {
         completed: true,
@@ -89,8 +89,10 @@ export class SeasonsRepository {
     });
   }
 
-  delete(id: number) {
-    return this.prisma.season.delete({ where: { id } });
+  delete(id: number, careerId: number) {
+    return this.prisma.season.deleteMany({
+      where: { id, careerId },
+    });
   }
 
   findAllClubStats(seasonId: number) {

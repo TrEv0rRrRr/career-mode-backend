@@ -1,11 +1,9 @@
 import { ApiProperty } from '@nestjs/swagger';
 import {
-  IsInt,
   IsNotEmpty,
   IsOptional,
   IsString,
   MaxLength,
-  Min,
   MinLength,
 } from 'class-validator';
 import { IsSeasonYear } from '../../common/validators/is-season-year.validator.ts';
@@ -30,13 +28,4 @@ export class CreateSeasonDto {
   @IsOptional()
   @IsString()
   notes?: string;
-
-  @ApiProperty({
-    example: 1,
-    description: 'The foreign key that connects my master league with a season',
-  })
-  @IsNotEmpty()
-  @IsInt()
-  @Min(1)
-  careerId!: number;
 }

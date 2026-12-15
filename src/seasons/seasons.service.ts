@@ -1,5 +1,5 @@
 import { ConflictException, Injectable } from '@nestjs/common';
-import { CareerNotFoundException } from '../careers/exceptions/career-not-found.exception.ts';
+import { CareersService } from '../careers/careers.service.ts';
 import { CreateSeasonDto } from './dto/create-season.dto.ts';
 import { SeasonMapper } from './dto/mapper/season.mapper.ts';
 import { SeasonNotFoundException } from './exceptions/season-not-found.exception.ts';
@@ -7,63 +7,87 @@ import { SeasonsRepository } from './seasons.repository.ts';
 
 @Injectable()
 export class SeasonsService {
-  constructor(private repo: SeasonsRepository) {}
+  constructor(
+    private repo: SeasonsRepository,
+    private careersService: CareersService,
+  ) {}
 
-  async findSeasons() {
-    const seasons = await this.repo.findAll();
+  async findSeasons(careerId: number, userId: number) {
+    await this.careersService.findCareerById(careerId, userId);
+
+    const seasons = await this.repo.findAll(careerId);
+
     return seasons.map((s) => SeasonMapper.toResponse(s));
   }
 
-  async findSeasonById(id: number) {
-    const season = await this.repo.findById(id);
+  async findSeasonById(id: number, careerId: number, userId: number) {
+    await this.careersService.findCareerById(careerId, userId);
+
+    const season = await this.repo.findById(id, careerId);
 
     if (!season) throw new SeasonNotFoundException();
 
     return SeasonMapper.toResponse(season);
   }
 
-  async findSeasonByCode(code: string) {
-    const season = await this.repo.findByCode(code);
+  async findSeasonByCode(code: string, careerId: number, userId: number) {
+    await this.careersService.findCareerById(careerId, userId);
+
+    const season = await this.repo.findByCode(code, careerId);
 
     if (!season) throw new SeasonNotFoundException();
 
     return SeasonMapper.toResponse(season);
   }
 
-  async createSeason(data: CreateSeasonDto) {
-    const careerExists = await this.repo.careerExists(data.careerId);
-    if (!careerExists) throw new CareerNotFoundException();
+  async createSeason(careerId: number, userId: number, data: CreateSeasonDto) {
+    await this.careersService.findCareerById(careerId, userId);
 
-    const existing = await this.repo.findByCode(data.code);
+    const existing = await this.repo.findByCode(data.code, careerId);
 
-    if (existing)
+    if (existing) {
       throw new ConflictException('That season has already been created.');
+    }
 
-    return this.repo.create(data);
+    return this.repo.create(careerId, data);
   }
 
-  async completeCurrentSeason() {
-    const currentSeason = await this.findCurrentSeason();
+  async completeCurrentSeason(careerId: number, userId: number) {
+    await this.careersService.findCareerById(careerId, userId);
 
-    return this.repo.completeCurrentSeason(currentSeason.id);
+    const currentSeason = await this.repo.findCurrentSeason(careerId);
+
+    if (!currentSeason) throw new SeasonNotFoundException();
+
+    return this.repo.completeCurrentSeason(currentSeason.id, careerId);
   }
 
-  async deleteSeason(id: number) {
-    await this.findSeasonById(id);
+  async deleteSeason(id: number, careerId: number, userId: number) {
+    await this.careersService.findCareerById(careerId, userId);
 
-    return this.repo.delete(id);
+    const season = await this.repo.findById(id, careerId);
+
+    if (!season) throw new SeasonNotFoundException();
+
+    return this.repo.delete(id, careerId);
   }
 
-  async findAllClubStats(seasonId: number) {
-    await this.findSeasonById(seasonId);
+  async findAllClubStats(seasonId: number, careerId: number, userId: number) {
+    await this.careersService.findCareerById(careerId, userId);
 
-    const css = await this.repo.findAllClubStats(seasonId);
+    const season = await this.repo.findById(seasonId, careerId);
 
-    return css.map((c) => SeasonMapper.clubSeasonStatsToResponse(c));
+    if (!season) throw new SeasonNotFoundException();
+
+    const stats = await this.repo.findAllClubStats(seasonId);
+
+    return stats.map((c) => SeasonMapper.clubSeasonStatsToResponse(c));
   }
 
-  async findCurrentSeason() {
-    const season = await this.repo.findCurrentSeason();
+  async findCurrentSeason(careerId: number, userId: number) {
+    await this.careersService.findCareerById(careerId, userId);
+
+    const season = await this.repo.findCurrentSeason(careerId);
 
     if (!season) throw new SeasonNotFoundException();
 
