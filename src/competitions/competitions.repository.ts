@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { CompetitionFormat, CompetitionType, Prisma } from '@prisma/client';
 import { matchInclude } from '../matches/matches.repository.ts';
 import { PrismaService } from '../prisma/prisma.service.ts';
+import { ICompetitionsRepository } from './competitions.repository.interface.ts';
 import { ChangeEditionFinalStadiumDto } from './dto/change-edition-final-stadium.dto.ts';
 import { CreateManyEditionsDto } from './dto/create-many-editions.dto.ts';
 
@@ -25,15 +26,15 @@ const competitionEditionInclude = {
   },
 } as const;
 
-const competitionEditionByIdInclude = {
-  competition: true,
-  season: true,
-  winnerClub: true,
-  runnerUpClub: true,
-  winnerNationalTeam: true,
-  runnerUpNationalTeam: true,
-  competitionParticipants: true,
-} as const;
+// const competitionEditionByIdInclude = {
+//   competition: true,
+//   season: true,
+//   winnerClub: true,
+//   runnerUpClub: true,
+//   winnerNationalTeam: true,
+//   runnerUpNationalTeam: true,
+//   competitionParticipants: true,
+// } as const;
 
 export type CompetitionEditionWithRelations =
   Prisma.CompetitionEditionGetPayload<{
@@ -41,7 +42,7 @@ export type CompetitionEditionWithRelations =
   }>;
 
 @Injectable()
-export class CompetitionsRepository {
+export class CompetitionsRepository implements ICompetitionsRepository {
   constructor(private prisma: PrismaService) {}
 
   findById(id: number) {
@@ -70,31 +71,36 @@ export class CompetitionsRepository {
 
   // ! Competition Edition queries
 
-  findEditionsByCompetition(competitionId: number) {
+  findEditionsByCompetition(competitionId: number, careerId: number) {
     return this.prisma.competitionEdition.findMany({
       where: {
         competitionId,
+        season: { careerId },
       },
       include: competitionEditionInclude,
     });
   }
 
-  findEditionById(editionId: number) {
-    return this.prisma.competitionEdition.findUnique({
+  findEditionById(editionId: number, careerId: number) {
+    return this.prisma.competitionEdition.findFirst({
       where: {
         id: editionId,
+        season: { careerId },
       },
-      include: competitionEditionByIdInclude,
+      include: competitionEditionInclude,
     });
   }
 
-  findEditionByCompetitionAndSeason(competitionId: number, seasonId: number) {
-    return this.prisma.competitionEdition.findUnique({
+  findEditionByCompetitionAndSeason(
+    competitionId: number,
+    seasonId: number,
+    careerId: number,
+  ) {
+    return this.prisma.competitionEdition.findFirst({
       where: {
-        seasonId_competitionId: {
-          seasonId,
-          competitionId,
-        },
+        competitionId,
+        seasonId,
+        season: { careerId },
       },
       include: competitionEditionInclude,
     });
@@ -137,25 +143,58 @@ export class CompetitionsRepository {
 
   changeEditionFinalStadium(
     editionId: number,
+    careerId: number,
     data: ChangeEditionFinalStadiumDto,
   ) {
-    return this.prisma.competitionEdition.update({
-      where: { id: editionId },
+    return this.prisma.competitionEdition.updateMany({
+      where: {
+        id: editionId,
+        season: { careerId },
+      },
       data,
     });
   }
 
   assignWinnerAndRunnerUp(
     editionId: number,
+    careerId: number,
     data: Prisma.CompetitionEditionUncheckedUpdateInput,
   ) {
-    return this.prisma.competitionEdition.update({
-      where: { id: editionId },
+    return this.prisma.competitionEdition.updateMany({
+      where: {
+        id: editionId,
+        season: { careerId },
+      },
       data,
     });
   }
 
   // ! Competition Participant queries
+
+  findCompetitionParticipant(competitionEditionId: number, clubId: number) {
+    return this.prisma.competitionParticipant.findUnique({
+      where: {
+        clubId_competitionEditionId: {
+          competitionEditionId,
+          clubId,
+        },
+      },
+    });
+  }
+
+  findNationalTeamCompetitionParticipant(
+    competitionEditionId: number,
+    nationalTeamId: number,
+  ) {
+    return this.prisma.nationalTeamCompetitionParticipant.findUnique({
+      where: {
+        nationalTeamId_competitionEditionId: {
+          competitionEditionId,
+          nationalTeamId,
+        },
+      },
+    });
+  }
 
   findCompetitionParticipants(competitionEditionId: number) {
     return this.prisma.competitionParticipant.findMany({
@@ -314,31 +353,6 @@ export class CompetitionsRepository {
     nationalTeamId: number,
   ) {
     return this.prisma.nationalTeamCompetitionParticipant.delete({
-      where: {
-        nationalTeamId_competitionEditionId: {
-          competitionEditionId,
-          nationalTeamId,
-        },
-      },
-    });
-  }
-
-  findCompetitionParticipant(competitionEditionId: number, clubId: number) {
-    return this.prisma.competitionParticipant.findUnique({
-      where: {
-        clubId_competitionEditionId: {
-          competitionEditionId,
-          clubId,
-        },
-      },
-    });
-  }
-
-  findNationalTeamCompetitionParticipant(
-    competitionEditionId: number,
-    nationalTeamId: number,
-  ) {
-    return this.prisma.nationalTeamCompetitionParticipant.findUnique({
       where: {
         nationalTeamId_competitionEditionId: {
           competitionEditionId,
