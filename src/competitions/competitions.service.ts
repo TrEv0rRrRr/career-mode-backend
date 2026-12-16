@@ -4,6 +4,7 @@ import {
   Injectable,
 } from '@nestjs/common';
 import { CompetitionFormat, CompetitionType } from '@prisma/client';
+import { CareersService } from '../careers/careers.service.ts';
 import { ClubsService } from '../clubs/clubs.service.ts';
 import { MatchMapper } from '../matches/dto/mapper/match.mapper.ts';
 import { NationalTeamsService } from '../national-teams/national-teams.service.ts';
@@ -26,6 +27,7 @@ export class CompetitionsService {
     private seasonService: SeasonsService,
     private nationalTeamsService: NationalTeamsService,
     private stadiumsService: StadiumsService,
+    private careersService: CareersService,
   ) {}
 
   async findCompetitionById(id: number) {
@@ -55,16 +57,25 @@ export class CompetitionsService {
   }
 
   // ! Competition Edition methods
-  async findEditionsByCompetition(competitionId: number) {
+  async findEditionsByCompetition(competitionId: number, careerId: number) {
     await this.findCompetitionById(competitionId);
 
-    const cES = await this.repo.findEditionsByCompetition(competitionId);
+    const cES = await this.repo.findEditionsByCompetition(
+      competitionId,
+      careerId,
+    );
 
     return cES.map((cEs) => CompetitionMapper.editionsToResponse(cEs));
   }
 
-  async findCompetitionEditionById(editionId: number) {
-    const edition = await this.repo.findEditionById(editionId);
+  async findCompetitionEditionById(
+    editionId: number,
+    careerId: number,
+    userId: number,
+  ) {
+    await this.careersService.findCareerById(careerId, userId);
+
+    const edition = await this.repo.findEditionById(editionId, careerId);
 
     if (!edition) throw new CompetitionEditionNotFoundException();
 
@@ -72,15 +83,19 @@ export class CompetitionsService {
   }
 
   async findEditionByCompetitionAndSeason(
+    careerId: number,
+    userId: number,
     competitionId: number,
     seasonId: number,
   ) {
+    await this.careersService.findCareerById(careerId, userId);
     await this.findCompetitionById(competitionId);
-    await this.seasonService.findSeasonById(seasonId);
+    await this.seasonService.findSeasonById(seasonId, careerId, userId);
 
     const edition = await this.repo.findEditionByCompetitionAndSeason(
       competitionId,
       seasonId,
+      careerId,
     );
 
     if (!edition) throw new CompetitionEditionNotFoundException();
@@ -88,24 +103,32 @@ export class CompetitionsService {
     return edition;
   }
 
-  async findEditionsOfTheCurrentSeason() {
-    const season = await this.seasonService.findCurrentSeason();
+  async findEditionsOfTheCurrentSeason(careerId: number, userId: number) {
+    const season = await this.seasonService.findCurrentSeason(careerId, userId);
 
     const editions = await this.repo.findEditionsOfTheCurrentSeason(season.id);
 
     return editions.map((e) => CompetitionMapper.editionsToResponse(e));
   }
 
-  async findEditionsBySeason(seasonId: number) {
-    await this.seasonService.findSeasonById(seasonId);
+  async findEditionsBySeason(
+    seasonId: number,
+    careerId: number,
+    userId: number,
+  ) {
+    await this.seasonService.findSeasonById(seasonId, careerId, userId);
 
     const editions = await this.repo.findEditionsBySeason(seasonId);
 
     return editions.map((e) => CompetitionMapper.editionsToResponse(e));
   }
 
-  async createEditionsForTheCurrentSeason(data: CreateManyEditionsDto[]) {
-    const season = await this.seasonService.findCurrentSeason();
+  async createEditionsForTheCurrentSeason(
+    careerId: number,
+    userId: number,
+    data: CreateManyEditionsDto[],
+  ) {
+    const season = await this.seasonService.findCurrentSeason(careerId, userId);
 
     const competitionIds = data.map((d) => d.competitionId);
 
@@ -131,7 +154,11 @@ export class CompetitionsService {
 
     const existingEditions = await Promise.all(
       data.map((d) =>
-        this.repo.findEditionByCompetitionAndSeason(d.competitionId, season.id),
+        this.repo.findEditionByCompetitionAndSeason(
+          d.competitionId,
+          season.id,
+          careerId,
+        ),
       ),
     );
 
@@ -144,13 +171,19 @@ export class CompetitionsService {
   }
 
   async changeEditionFinalStadium(
+    careerId: number,
+    userId: number,
     editionId: number,
     data: ChangeEditionFinalStadiumDto,
   ) {
-    await this.repo.findEditionById(editionId);
+    await this.careersService.findCareerById(careerId, userId);
+    await this.findCompetitionEditionById(editionId, careerId, userId);
     await this.stadiumsService.findStadiumById(data.finalStadiumId);
 
-    const currentEditions = await this.findEditionsOfTheCurrentSeason();
+    const currentEditions = await this.findEditionsOfTheCurrentSeason(
+      careerId,
+      userId,
+    );
 
     const isTheStadiumInUse = currentEditions.some(
       (e) => e.id !== editionId && e.finalStadium.id === data.finalStadiumId,
@@ -161,16 +194,23 @@ export class CompetitionsService {
         'This stadium is already set for another competition edition',
       );
 
-    return this.repo.changeEditionFinalStadium(editionId, data);
+    return this.repo.changeEditionFinalStadium(editionId, careerId, data);
   }
 
   async assignWinnerAndRunnerUp(
+    careerId: number,
+    userId: number,
     competitionId: number,
     editionId: number,
     data: UpdateCompetitionEditionDto,
   ) {
+    await this.careersService.findCareerById(careerId, userId);
     const competition = await this.findCompetitionById(competitionId);
-    const edition = await this.repo.findEditionById(editionId);
+    const edition = await this.findCompetitionEditionById(
+      editionId,
+      careerId,
+      userId,
+    );
 
     if (!edition) throw new CompetitionEditionNotFoundException();
     if (edition.competitionId !== competitionId)
@@ -218,7 +258,7 @@ export class CompetitionsService {
           "You can't assign a national team that is not participating in the given competition",
         );
 
-      return this.repo.assignWinnerAndRunnerUp(editionId, {
+      return this.repo.assignWinnerAndRunnerUp(editionId, careerId, {
         winnerNationalTeamId,
         runnerUpNationalTeamId,
         winnerClubId: null,
@@ -261,7 +301,7 @@ export class CompetitionsService {
         "You can't assign a club that is not participating in the given competition",
       );
 
-    return this.repo.assignWinnerAndRunnerUp(editionId, {
+    return this.repo.assignWinnerAndRunnerUp(editionId, careerId, {
       winnerClubId,
       runnerUpClubId,
       winnerNationalTeamId: null,
@@ -271,13 +311,33 @@ export class CompetitionsService {
 
   // ! Competition Participant Methods
 
-  async validateData(competitionEditionId: number, clubId: number) {
-    await this.findCompetitionEditionById(competitionEditionId);
+  async validateData(
+    careerId: number,
+    userId: number,
+    competitionEditionId: number,
+    clubId: number,
+  ) {
+    await this.careersService.findCareerById(careerId, userId);
+    await this.findCompetitionEditionById(
+      competitionEditionId,
+      careerId,
+      userId,
+    );
     await this.clubsService.findClubById(clubId);
   }
 
-  async findCompetitionParticipants(competitionEditionId: number) {
-    await this.findCompetitionEditionById(competitionEditionId);
+  async findCompetitionParticipants(
+    careerId: number,
+    userId: number,
+    competitionEditionId: number,
+  ) {
+    await this.careersService.findCareerById(careerId, userId);
+
+    await this.findCompetitionEditionById(
+      competitionEditionId,
+      careerId,
+      userId,
+    );
 
     const participants =
       await this.repo.findCompetitionParticipants(competitionEditionId);
@@ -288,16 +348,36 @@ export class CompetitionsService {
     }));
   }
 
-  async findNationalTeamCompetitionParticipants(competitionEditionId: number) {
-    await this.findCompetitionEditionById(competitionEditionId);
+  async findNationalTeamCompetitionParticipants(
+    careerId: number,
+    userId: number,
+    competitionEditionId: number,
+  ) {
+    await this.careersService.findCareerById(careerId, userId);
+
+    await this.findCompetitionEditionById(
+      competitionEditionId,
+      careerId,
+      userId,
+    );
 
     return this.repo.findNationalTeamCompetitionParticipants(
       competitionEditionId,
     );
   }
 
-  async findAllCompetitionParticipants(competitionEditionId: number) {
-    const edition = await this.findCompetitionEditionById(competitionEditionId);
+  async findAllCompetitionParticipants(
+    careerId: number,
+    userId: number,
+    competitionEditionId: number,
+  ) {
+    await this.careersService.findCareerById(careerId, userId);
+
+    const edition = await this.findCompetitionEditionById(
+      competitionEditionId,
+      careerId,
+      userId,
+    );
 
     if (edition.competition.type === CompetitionType.NATIONAL_TEAMS) {
       const participants =
@@ -320,8 +400,16 @@ export class CompetitionsService {
     }));
   }
 
-  async findLeagueStandings(competitionEditionId: number) {
-    const edition = await this.findCompetitionEditionById(competitionEditionId);
+  async findLeagueStandings(
+    competitionEditionId: number,
+    careerId: number,
+    userId: number,
+  ) {
+    const edition = await this.findCompetitionEditionById(
+      competitionEditionId,
+      careerId,
+      userId,
+    );
 
     if (edition.competition.format !== CompetitionFormat.LEAGUE) {
       throw new BadRequestException(
@@ -337,8 +425,18 @@ export class CompetitionsService {
     );
   }
 
-  async countCompetitionParticipants(competitionEditionId: number) {
-    const edition = await this.findCompetitionEditionById(competitionEditionId);
+  async countCompetitionParticipants(
+    careerId: number,
+    userId: number,
+    competitionEditionId: number,
+  ) {
+    await this.careersService.findCareerById(careerId, userId);
+
+    const edition = await this.findCompetitionEditionById(
+      competitionEditionId,
+      careerId,
+      userId,
+    );
 
     return edition.competition.type === CompetitionType.NATIONAL_TEAMS
       ? this.repo.countNationalTeamCompetitionParticipants(competitionEditionId)
@@ -348,8 +446,14 @@ export class CompetitionsService {
   async registerParticipant(
     competitionEditionId: number,
     participantIds: number[],
+    careerId: number,
+    userId: number,
   ) {
-    const edition = await this.findCompetitionEditionById(competitionEditionId);
+    const edition = await this.findCompetitionEditionById(
+      competitionEditionId,
+      careerId,
+      userId,
+    );
     const isNationalTeamsCompetition =
       edition.competition.type === CompetitionType.NATIONAL_TEAMS;
 
@@ -382,14 +486,16 @@ export class CompetitionsService {
       ),
     );
 
-    if (participants.some((participant) => participant)) {
+    if (participants.some((participant) => participant))
       throw new ConflictException(
         'This participant has already been registered',
       );
-    }
 
-    const registeredParticipants =
-      await this.countCompetitionParticipants(competitionEditionId);
+    const registeredParticipants = await this.countCompetitionParticipants(
+      competitionEditionId,
+      careerId,
+      userId,
+    );
 
     if (
       registeredParticipants + participantIds.length >
@@ -408,10 +514,18 @@ export class CompetitionsService {
   }
 
   async replaceCompetitionParticipants(
+    careerId: number,
+    userId: number,
     competitionEditionId: number,
     participantIds: number[],
   ) {
-    const edition = await this.findCompetitionEditionById(competitionEditionId);
+    await this.careersService.findCareerById(careerId, userId);
+
+    const edition = await this.findCompetitionEditionById(
+      competitionEditionId,
+      careerId,
+      userId,
+    );
     const isNationalTeamsCompetition =
       edition.competition.type === CompetitionType.NATIONAL_TEAMS;
 
@@ -450,10 +564,18 @@ export class CompetitionsService {
   }
 
   async deleteCompetitionParticipant(
+    careerId: number,
+    userId: number,
     competitionEditionId: number,
     participantId: number,
   ) {
-    const edition = await this.findCompetitionEditionById(competitionEditionId);
+    await this.careersService.findCareerById(careerId, userId);
+
+    const edition = await this.findCompetitionEditionById(
+      competitionEditionId,
+      careerId,
+      userId,
+    );
 
     if (edition.competition.type === CompetitionType.NATIONAL_TEAMS) {
       await this.nationalTeamsService.findNationalTeamById(participantId);
@@ -471,11 +593,13 @@ export class CompetitionsService {
   }
 
   async findCompetitionParticipant(
+    careerId: number,
+    userId: number,
     competitionEditionId: number,
     clubId: number,
     message?: string,
   ) {
-    await this.validateData(competitionEditionId, clubId);
+    await this.validateData(careerId, userId, competitionEditionId, clubId);
 
     const participant = await this.repo.findCompetitionParticipant(
       competitionEditionId,
@@ -487,8 +611,18 @@ export class CompetitionsService {
     return participant;
   }
 
-  async findCompetitionEditionMatches(competitionEditionId: number) {
-    await this.findCompetitionEditionById(competitionEditionId);
+  async findCompetitionEditionMatches(
+    careerId: number,
+    userId: number,
+    competitionEditionId: number,
+  ) {
+    await this.careersService.findCareerById(careerId, userId);
+
+    await this.findCompetitionEditionById(
+      competitionEditionId,
+      careerId,
+      userId,
+    );
 
     const cEM = await this.repo.findCompetitionMatches(competitionEditionId);
 
@@ -496,10 +630,18 @@ export class CompetitionsService {
   }
 
   async findCompetitionGroups(
+    careerId: number,
+    userId: number,
     competitionId: number,
     competitionEditionId: number,
   ) {
-    const edition = await this.findCompetitionEditionById(competitionEditionId);
+    await this.careersService.findCareerById(careerId, userId);
+
+    const edition = await this.findCompetitionEditionById(
+      competitionEditionId,
+      careerId,
+      userId,
+    );
 
     if (edition.competitionId !== competitionId) {
       throw new BadRequestException(
