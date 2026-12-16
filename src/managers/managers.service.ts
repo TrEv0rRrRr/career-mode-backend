@@ -61,10 +61,13 @@ export class ManagersService {
   }
 
   // ! Manager Club Service Methods
-  async findManagerCurrentClub(managerId: number) {
+  async findManagerCurrentClub(managerId: number, careerId: number) {
     await this.findManagerById(managerId);
 
-    const currentClub = await this.repo.findManagerCurrentClub(managerId);
+    const currentClub = await this.repo.findManagerCurrentClub(
+      managerId,
+      careerId,
+    );
 
     return ManagerMapper.mapClubs(currentClub);
   }

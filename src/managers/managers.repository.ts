@@ -73,10 +73,11 @@ export class ManagersRepository {
 
   // ! Manager Club Queries
 
-  findManagerCurrentClub(managerId: number) {
+  findManagerCurrentClub(managerId: number, careerId: number) {
     return this.prisma.managerClub.findFirst({
       where: {
         managerId,
+        careerId,
         endDate: null,
       },
       include: {
