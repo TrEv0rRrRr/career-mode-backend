@@ -4,7 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { SignPlayerDto } from '../clubs/dto/players/sign-player.dto.ts';
+import { CareersService } from '../careers/careers.service.ts';
 import { ClubNotFoundException } from '../clubs/exceptions/club-not-found.exception.ts';
 import { SeasonsService } from '../seasons/seasons.service.ts';
 import { PlayerMapper } from './dto/mapper/player.mapper.ts';
@@ -20,6 +20,7 @@ export class PlayersService {
   constructor(
     private repo: PlayersRepository,
     private seasonsService: SeasonsService,
+    private careersService: CareersService,
   ) {}
 
   // ! Player Methods
@@ -154,58 +155,14 @@ export class PlayersService {
     return history.map((h) => PlayerMapper.clubsToResponse(h));
   }
 
-  async findCurrentClub(playerId: number) {
+  async findCurrentClub(playerId: number, careerId: number) {
     await this.findPlayerById(playerId);
-    const currentClub = await this.repo.findCurrentClub(playerId);
+    const currentClub = await this.repo.findCurrentClub(playerId, careerId);
     if (!currentClub)
       throw new NotFoundException(
         'This player is not playing for a club currently',
       );
     return currentClub;
-  }
-
-  // ! Dev only
-  async findCurrentClubs(playerIds: number[]) {
-    return this.repo.findCurrentClubs(playerIds);
-  }
-
-  // ! Dev only
-  async replacePlayerClubs(
-    clubId: number,
-    playerId: number,
-    data: SignPlayerDto[],
-  ) {
-    await this.findPlayerById(playerId);
-
-    for (const club of data) {
-      if (club.endDate && club.endDate < club.startDate) {
-        throw new BadRequestException(
-          'The end date cannot be before the start date.',
-        );
-      }
-    }
-
-    if (data.length && !(await this.repo.clubExists(clubId)))
-      throw new ClubNotFoundException();
-
-    const activeContracts = data.filter((club) => club.endDate === null);
-
-    if (activeContracts.length > 1) {
-      throw new ConflictException(
-        'A player cannot have more than one active contract.',
-      );
-    }
-
-    return this.repo.replacePlayerClubs(clubId, playerId, data);
-  }
-
-  // ! Dev only
-  async deletePlayerClub(playerClubId: number, playerId: number) {
-    await this.findPlayerById(playerId);
-
-    await this.findCurrentClub(playerClubId);
-
-    return this.repo.deletePlayerClub(playerClubId);
   }
 
   // ! Player season stats Methods
@@ -221,6 +178,8 @@ export class PlayersService {
   }
 
   async findPlayerClubSeasonStats(
+    careerId: number,
+    userId: number,
     playerId: number,
     clubId: number,
     seasonId: number,
@@ -228,7 +187,7 @@ export class PlayersService {
     await this.findPlayerById(playerId);
     if (!(await this.repo.clubExists(clubId)))
       throw new ClubNotFoundException();
-    await this.seasonsService.findSeasonById(seasonId);
+    await this.seasonsService.findSeasonById(seasonId, careerId, userId);
 
     const playerClubSeasonStats =
       await this.repo.findPlayerStatsBySeasonAndClub(
@@ -253,10 +212,18 @@ export class PlayersService {
     return history.map((h) => PlayerMapper.nationalTeamsToResponse(h));
   }
 
-  async findPlayerCurrentCallUp(playerId: number) {
+  async findPlayerCurrentCallUp(
+    careerId: number,
+    userId: number,
+    playerId: number,
+  ) {
+    await this.careersService.findCareerById(careerId, userId);
     await this.findPlayerById(playerId);
 
-    const currentCallUp = await this.repo.findPlayerCurrentCallUp(playerId);
+    const currentCallUp = await this.repo.findPlayerCurrentCallUp(
+      playerId,
+      careerId,
+    );
 
     if (!currentCallUp)
       throw new BadRequestException(

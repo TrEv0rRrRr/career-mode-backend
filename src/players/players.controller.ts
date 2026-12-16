@@ -17,7 +17,6 @@ import {
   ApiOperation,
   ApiResponse,
 } from '@nestjs/swagger';
-import { SignPlayerDto } from '../clubs/dto/players/sign-player.dto.ts';
 import { CreatePlayerDto } from './dto/player/create-player.dto.ts';
 import { UpdatePlayerDto } from './dto/player/update-player.dto.ts';
 import { AssignPositionsDto } from './dto/positions/assign-positions.dto.ts';
@@ -263,73 +262,6 @@ export class PlayersController {
   })
   getAllPlayerClubs(@Param('playerId', ParseIntPipe) playerId: number) {
     return this.playersService.findPlayerClubHistory(playerId);
-  }
-
-  @Put(':playerId/clubs')
-  @ApiOperation({ summary: "Update a player's clubs record" })
-  @ApiResponse({
-    status: HttpStatus.OK,
-    description: 'Player clubs replaced!',
-  })
-  @ApiResponse({
-    status: HttpStatus.NOT_FOUND,
-    description: 'Player not found',
-  })
-  @ApiResponse({
-    status: HttpStatus.NOT_FOUND,
-    description: 'Club not found',
-  })
-  @ApiResponse({
-    status: HttpStatus.CONFLICT,
-    description: 'The player is already playing for a club',
-  })
-  @ApiResponse({
-    status: HttpStatus.BAD_REQUEST,
-    description: 'The end date cannot be before the start date',
-  })
-  @ApiBody({
-    schema: {
-      example: [
-        {
-          jerseyNumber: 10,
-          startDate: '2026-07-21',
-          endDate: '2030-07-21',
-        },
-        {
-          jerseyNumber: 10,
-          startDate: '2030-08-21',
-          endDate: null,
-        },
-      ],
-    },
-  })
-  replacePlayerClubs(
-    @Param('playerId', ParseIntPipe) playerId: number,
-    @Param('clubId', ParseIntPipe) clubId: number,
-    @Body() data: SignPlayerDto[],
-  ) {
-    return this.playersService.replacePlayerClubs(clubId, playerId, data);
-  }
-
-  @Delete(':playerId/clubs/:playerClubId')
-  @ApiOperation({ summary: "Delete a player's club" })
-  @ApiResponse({
-    status: HttpStatus.OK,
-    description: 'Player club deleted!',
-  })
-  @ApiResponse({
-    status: HttpStatus.NOT_FOUND,
-    description: 'Player not found',
-  })
-  @ApiResponse({
-    status: HttpStatus.BAD_REQUEST,
-    description: 'Invalid start date.',
-  })
-  deletePlayerClub(
-    @Param('playerId', ParseIntPipe) playerId: number,
-    @Param('playerClubId', ParseIntPipe) playerClubId: number,
-  ) {
-    return this.playersService.deletePlayerClub(playerClubId, playerId);
   }
 
   // ! Player season stats Endpoints

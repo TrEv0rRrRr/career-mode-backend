@@ -1,6 +1,5 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
-import { SignPlayerDto } from '../clubs/dto/players/sign-player.dto.ts';
 import { PrismaService } from '../prisma/prisma.service.ts';
 import { CreatePlayerDto } from './dto/player/create-player.dto.ts';
 import { UpdatePlayerDto } from './dto/player/update-player.dto.ts';
@@ -205,61 +204,15 @@ export class PlayersRepository {
     });
   }
 
-  findCurrentClub(playerId: number) {
+  findCurrentClub(playerId: number, careerId: number) {
     return this.prisma.playerClub.findFirst({
       where: {
         playerId,
+        careerId,
         endDate: null,
       },
       include: {
         club: true,
-      },
-    });
-  }
-
-  // ! Dev only!
-
-  findCurrentClubs(playerIds: number[]): Promise<Map<number, number>> {
-    return this.prisma.playerClub
-      .findMany({
-        where: {
-          playerId: {
-            in: playerIds,
-          },
-        },
-      })
-      .then(
-        (playerClub) =>
-          new Map(playerClub.map((pt) => [pt.playerId, pt.clubId])),
-      );
-  }
-
-  // ! Dev only!
-
-  replacePlayerClubs(clubId: number, playerId: number, data: SignPlayerDto[]) {
-    const playerClubs = data.map((club) => ({
-      ...club,
-      clubId,
-      playerId,
-    }));
-
-    return this.prisma.$transaction(async (tx) => {
-      await tx.playerClub.deleteMany({
-        where: { playerId },
-      });
-
-      return tx.playerClub.createMany({
-        data: playerClubs,
-      });
-    });
-  }
-
-  // ! Dev only!
-
-  deletePlayerClub(playerClubId: number) {
-    return this.prisma.playerClub.delete({
-      where: {
-        id: playerClubId,
       },
     });
   }
@@ -291,10 +244,11 @@ export class PlayersRepository {
 
   // ! Player National Club Queries
 
-  findPlayerCurrentCallUp(playerId: number) {
+  findPlayerCurrentCallUp(playerId: number, careerId: number) {
     return this.prisma.playerNationalTeam.findFirst({
       where: {
         playerId,
+        careerId,
         endDate: null,
       },
       include: {
