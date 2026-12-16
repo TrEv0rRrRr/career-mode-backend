@@ -32,7 +32,12 @@ export class TransfersService {
     return this.repo.findByType(type);
   }
 
-  async completeTransfer(data: CreateTransferDto, type: TransferType) {
+  async completeTransfer(
+    careerId: number,
+    userId: number,
+    data: CreateTransferDto,
+    type: TransferType,
+  ) {
     if (!(await this.repo.playerExists(data.playerId)))
       throw new PlayerNotFoundException();
 
@@ -42,7 +47,11 @@ export class TransfersService {
     if (!(await this.repo.clubExists(data.toClubId)))
       throw new ClubNotFoundException();
 
-    const season = await this.seasonService.findSeasonById(data.seasonId);
+    const season = await this.seasonService.findSeasonById(
+      data.seasonId,
+      careerId,
+      userId,
+    );
 
     if (!season) throw new SeasonNotFoundException();
 
@@ -54,7 +63,10 @@ export class TransfersService {
     if (0 > data.fee)
       throw new BadRequestException('The transfer fee cannot be negative');
 
-    const currentClub = await this.repo.findCurrentClub(data.playerId);
+    const currentClub = await this.repo.findCurrentClub(
+      data.playerId,
+      season.careerId,
+    );
 
     if (
       data.fromClubId === data.toClubId &&
@@ -69,11 +81,10 @@ export class TransfersService {
       currentClub.clubId !== data.fromClubId &&
       type !== TransferType.FREE_AGENT &&
       type !== TransferType.YOUTH_PROMOTION
-    ) {
+    )
       throw new BadRequestException(
         'The player is not currently playing for the specified selling club.',
       );
-    }
 
     switch (type) {
       case TransferType.TRANSFER:
@@ -93,7 +104,7 @@ export class TransfersService {
         break;
     }
 
-    return this.repo.completeTransfer(currentClub, data, type);
+    return this.repo.completeTransfer(currentClub, data, type, season.careerId);
   }
 
   async deleteTransfer(transferId: number) {

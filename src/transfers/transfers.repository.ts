@@ -16,10 +16,11 @@ export class TransfersRepository {
     );
   }
 
-  findCurrentClub(playerId: number) {
+  findCurrentClub(playerId: number, careerId: number) {
     return this.prisma.playerClub.findFirst({
       where: {
         playerId,
+        careerId,
         endDate: null,
       },
     });
@@ -53,12 +54,14 @@ export class TransfersRepository {
     currentClub: PlayerClub | null,
     data: CreateTransferDto,
     type: TransferType,
+    careerId: number,
   ) {
     return this.prisma.$transaction(async (tx) => {
       if (currentClub)
         await tx.playerClub.update({
           where: {
             id: currentClub.id,
+            careerId,
           },
           data: {
             endDate: data.date,
@@ -69,6 +72,7 @@ export class TransfersRepository {
         data: {
           playerId: data.playerId,
           clubId: data.toClubId,
+          careerId,
           jerseyNumber: data.jerseyNumber,
           startDate: data.date,
         },
