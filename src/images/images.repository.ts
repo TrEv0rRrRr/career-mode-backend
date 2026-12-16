@@ -1,9 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { ImageEntityType } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service.ts';
+import { IImagesRepository } from './images.repository.interface.ts';
 
 @Injectable()
-export class ImagesRepository {
+export class ImagesRepository implements IImagesRepository {
   constructor(private prisma: PrismaService) {}
 
   findEntityImage(entityId: number, entityType: ImageEntityType) {
