@@ -203,6 +203,7 @@ model PasswordResetToken {
 
   user User @relation(fields: [userId], references: [id])
 
+  @@unique([tokenHash])
   @@map("password_reset_token")
 }
 
