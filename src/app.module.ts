@@ -6,6 +6,7 @@ import { ClubsModule } from './clubs/clubs.module.ts';
 import { CompetitionsModule } from './competitions/competitions.module.ts';
 import { ImagesModule } from './images/images.module.ts';
 import { KnockoutRoundModule } from './knockout-round/knockout-round.module.ts';
+import { MailModule } from './mail/mail.module.ts';
 import { ManagersModule } from './managers/managers.module.ts';
 import { MatchesModule } from './matches/matches.module.ts';
 import { NationalTeamsModule } from './national-teams/national-teams.module.ts';
@@ -41,6 +42,7 @@ import { UsersModule } from './users/users.module.ts';
     AuthModule,
     UsersModule,
     PasswordResetTokensModule,
+    MailModule,
   ],
 })
 export class AppModule {}
