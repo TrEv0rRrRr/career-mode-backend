@@ -11,10 +11,12 @@ import {
   Put,
   Query,
   Req,
+  UseGuards,
 } from '@nestjs/common';
 import { ApiBody, ApiOperation, ApiQuery, ApiResponse } from '@nestjs/swagger';
 import { CompetitionFormat, CompetitionType } from '@prisma/client';
 import type { Request } from 'express';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.ts';
 import { MatchResponseDto } from '../matches/dto/response/match-response.dto.ts';
 import { CompetitionsService } from './competitions.service.ts';
 import { ChangeEditionFinalStadiumDto } from './dto/change-edition-final-stadium.dto.ts';
@@ -25,6 +27,7 @@ import { UpdateCompetitionEditionDto } from './dto/update-competition-edition.dt
 import { CompetitionFixtureService } from './services/competition-fixture.service.ts';
 
 @Controller('competitions')
+@UseGuards(JwtAuthGuard)
 export class CompetitionsController {
   constructor(
     private readonly competitionsService: CompetitionsService,
