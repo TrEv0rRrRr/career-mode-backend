@@ -6,14 +6,15 @@ import {
   Injectable,
 } from '@nestjs/common';
 import {
-  CompetitionType,
   CompetitionFormat,
+  CompetitionType,
   Match,
   MatchFinishType,
   MatchLeg,
   MatchStatus,
   MatchType,
 } from '@prisma/client';
+import { CareersService } from '../careers/careers.service.ts';
 import { ClubsService } from '../clubs/clubs.service.ts';
 import { ClubSummary } from '../clubs/dto/response/club-response.dto.ts';
 import { getNextKnockoutRounds } from '../common/helpers/knockouts/getNextKnockoutRounds.ts';
@@ -53,44 +54,70 @@ export class MatchesService {
     private competitionEditionQueryService: CompetitionEditionQueryService,
     @Inject(forwardRef(() => KnockoutRoundService))
     private knockoutRoundService: KnockoutRoundService,
+    private careersService: CareersService,
   ) {}
 
   // main methods
-  async findMatch(matchId: number) {
-    const match = await this.repo.findOne(matchId);
+  async findMatch(matchId: number, careerId: number, userId: number) {
+    await this.careersService.findCareerById(careerId, userId);
+    const match = await this.repo.findOne(matchId, careerId);
 
     if (!match) throw new MatchNotFoundException();
 
     return MatchMapper.toResponse(match);
   }
 
-  async findMatchesByRound(competitionEditionId: number, matchType: MatchType) {
+  async findMatchesByRound(
+    competitionEditionId: number,
+    matchType: MatchType,
+    careerId: number,
+    userId: number,
+  ) {
+    await this.careersService.findCareerById(careerId, userId);
+
     await this.competitionEditionQueryService.findCompetitionEditionById(
       competitionEditionId,
     );
-    return this.repo.findMatchesByRound(competitionEditionId, matchType);
+
+    return this.repo.findMatchesByRound(
+      competitionEditionId,
+      matchType,
+      careerId,
+    );
   }
 
-  async findMatchesByTieId(tieId: number) {
-    const matches = await this.repo.findMatchesByTieId(tieId);
+  async findMatchesByTieId(tieId: number, careerId: number, userId: number) {
+    await this.careersService.findCareerById(careerId, userId);
+
+    const matches = await this.repo.findMatchesByTieId(tieId, careerId);
 
     if (!matches) throw new MatchNotFoundException();
 
     return MatchMapper.toResponseWithTie(matches);
   }
 
-  async changeStadium(matchId: number, data: ChangeMatchStadiumDTO) {
-    await this.findMatch(matchId);
+  async changeStadium(
+    matchId: number,
+    data: ChangeMatchStadiumDTO,
+    careerId: number,
+    userId: number,
+  ) {
+    await this.findMatch(matchId, careerId, userId);
+
     await this.stadiumsService.findStadiumById(data.stadiumId);
 
-    return this.repo.changeStadium(matchId, data);
+    return this.repo.changeStadium(matchId, data, careerId);
   }
 
   async createManyMatches(
     competitionEditionId: number,
     type: MatchType,
     data: CreateMatchDto[],
+    careerId: number,
+    userId: number,
   ) {
+    await this.careersService.findCareerById(careerId, userId);
+
     await this.competitionEditionQueryService.findCompetitionEditionById(
       competitionEditionId,
     );
@@ -102,7 +129,11 @@ export class MatchesService {
     competitionEditionId: number,
     groups: Record<string, number[]>,
     matches: CreateMatchDto[],
+    careerId: number,
+    userId: number,
   ) {
+    await this.careersService.findCareerById(careerId, userId);
+
     await this.competitionEditionQueryService.findCompetitionEditionById(
       competitionEditionId,
     );
@@ -114,15 +145,27 @@ export class MatchesService {
     );
   }
 
-  async countMatchesByCompetitionEdition(competitionEditionId: number) {
+  async countMatchesByCompetitionEdition(
+    competitionEditionId: number,
+    careerId: number,
+    userId: number,
+  ) {
+    await this.careersService.findCareerById(careerId, userId);
+
     await this.competitionEditionQueryService.findCompetitionEditionById(
       competitionEditionId,
     );
 
-    return this.repo.countByCompetitionEdition(competitionEditionId);
+    return this.repo.countByCompetitionEdition(competitionEditionId, careerId);
   }
 
-  async createMatch(competitionEditionId: number, data: CreateMatchDto) {
+  async createMatch(
+    competitionEditionId: number,
+    data: CreateMatchDto,
+    careerId: number,
+    userId: number,
+  ) {
+    await this.careersService.findCareerById(careerId, userId);
     if (
       typeof data.homeClubId !== 'number' ||
       !Number.isInteger(data.homeClubId) ||
@@ -183,6 +226,7 @@ export class MatchesService {
     awayClubId: number,
     matchResult: UpdateMatchDto,
     playerStats: CreateMatchPlayerStatsDto[],
+    careerId: number,
   ) {
     const playerIds = playerStats.map(({ playerId }) => playerId);
 
@@ -192,7 +236,10 @@ export class MatchesService {
       );
     }
 
-    const playersClubs = await this.playersService.findCurrentClubs(playerIds);
+    const playersClubs = await this.playersService.findCurrentClubs(
+      playerIds,
+      careerId,
+    );
 
     let homePlayerGoals = 0;
     let awayPlayerGoals = 0;
@@ -200,15 +247,12 @@ export class MatchesService {
     for (const stats of playerStats) {
       const clubId = playersClubs.get(stats.playerId);
 
-      if (clubId === homeClubId) {
-        homePlayerGoals += stats.goals;
-      } else if (clubId === awayClubId) {
-        awayPlayerGoals += stats.goals;
-      } else {
+      if (clubId === homeClubId) homePlayerGoals += stats.goals;
+      else if (clubId === awayClubId) awayPlayerGoals += stats.goals;
+      else
         throw new BadRequestException(
           "There's a player whose club didn't play this match.",
         );
-      }
     }
 
     if (homePlayerGoals > matchResult.homeGoals)
@@ -226,14 +270,23 @@ export class MatchesService {
     matchId: number,
     data: PlayMatchDto,
     finishType: MatchFinishType,
+    careerId: number,
+    userId: number,
     tieId?: number,
   ) {
-    const foundMatch = await this.findMatch(matchId);
+    const foundMatch = await this.findMatch(matchId, careerId, userId);
     if (
       foundMatch.homeNationalTeamId !== null ||
       foundMatch.awayNationalTeamId !== null
     )
-      return this.playNationalTeamMatch(foundMatch, data, finishType, tieId);
+      return this.playNationalTeamMatch(
+        foundMatch,
+        data,
+        finishType,
+        careerId,
+        userId,
+        tieId,
+      );
 
     const { homeClub, awayClub } = foundMatch;
 
@@ -253,8 +306,10 @@ export class MatchesService {
       );
     const playerIds = playerStats.map(({ playerId }) => playerId);
 
-    const playerClubsIds =
-      await this.playersService.findCurrentClubs(playerIds);
+    const playerClubsIds = await this.playersService.findCurrentClubs(
+      playerIds,
+      careerId,
+    );
 
     const hasTwoLeggedKnockout =
       competitionEdition.competition.hasTwoLeggedKnockout;
@@ -287,7 +342,11 @@ export class MatchesService {
         );
 
       if (match.leg === MatchLeg.SECOND) {
-        const { matches } = await this.findMatchesByTieId(match.tieId);
+        const { matches } = await this.findMatchesByTieId(
+          match.tieId,
+          careerId,
+          userId,
+        );
         const firstLeg = this.validateLegOrder(matches);
         secondLegAggregateIsTied = this.validateTwoLeggedResult(
           firstLeg,
@@ -312,6 +371,7 @@ export class MatchesService {
       match.awayClub.id,
       data.match,
       playerStats,
+      careerId,
     );
 
     const winnerClubId = this.getWinnerClubId(match, data.match, finishType);
@@ -325,106 +385,17 @@ export class MatchesService {
       false,
       { ...data, playerStats, clubStats },
       finishType,
+      careerId,
     );
 
     if (isKnockoutMatch(match.type)) {
-      await this.resolveKnockoutRound(competitionEdition.id, match.type);
+      await this.resolveKnockoutRound(
+        competitionEdition.id,
+        match.type,
+        careerId,
+        userId,
+      );
     }
-
-    return playedMatch;
-  }
-
-  private async playNationalTeamMatch(
-    match: MatchResponseDto,
-    data: PlayMatchDto,
-    finishType: MatchFinishType,
-    tieId?: number,
-  ) {
-    if (
-      !match.homeNationalTeam ||
-      !match.awayNationalTeam ||
-      match.homeNationalTeamId === null ||
-      match.awayNationalTeamId === null ||
-      match.homeClubId !== null ||
-      match.awayClubId !== null
-    )
-      throw new BadRequestException(
-        'A national teams match must have two national teams.',
-      );
-
-    const playerStats = data.playerStats ?? [];
-    const clubStats = data.clubStats ?? [];
-    if (playerStats.length > 0 || clubStats.length > 0)
-      throw new BadRequestException(
-        'Player and club stats are not supported for national team matches.',
-      );
-
-    const edition =
-      await this.competitionEditionQueryService.findCompetitionEditionById(
-        match.competitionEditionId,
-      );
-    if (edition.competition.type !== CompetitionType.NATIONAL_TEAMS)
-      throw new BadRequestException(
-        'National team matches require a national teams competition.',
-      );
-    if (match.status === MatchStatus.PLAYED)
-      throw new BadRequestException('This match has already been played');
-
-    const isTwoLeggedKnockout = isTwoLeggedKnockoutRound(
-      match.type,
-      edition.competition.hasTwoLeggedKnockout,
-    );
-    let secondLegAggregateIsTied = false;
-    if (isTwoLeggedKnockout) {
-      if (!match.leg || match.tieId === null)
-        throw new BadRequestException(
-          'A two-legged knockout match must have a leg and a tie',
-        );
-      if (tieId !== undefined && tieId !== match.tieId)
-        throw new BadRequestException(
-          'The tieId does not belong to this match',
-        );
-      if (
-        match.leg === MatchLeg.FIRST &&
-        finishType !== MatchFinishType.REGULAR_TIME
-      )
-        throw new BadRequestException(
-          'The first leg of a two-legged knockout must end in regular time',
-        );
-      if (match.leg === MatchLeg.SECOND) {
-        const { matches } = await this.findMatchesByTieId(match.tieId);
-        const firstLeg = this.validateLegOrder(matches);
-        secondLegAggregateIsTied = this.validateTwoLeggedResult(
-          firstLeg,
-          match,
-          data.match,
-          finishType,
-        );
-      }
-    }
-
-    this.validateMatchResult(
-      data.match,
-      edition.competition.format,
-      match.type,
-      finishType,
-      isTwoLeggedKnockout,
-      secondLegAggregateIsTied,
-    );
-    const winnerId = this.getWinnerParticipantId(match, data.match, finishType);
-    const playedMatch = await this.repo.playMatch(
-      match.id,
-      edition.competition.format,
-      new Map(),
-      edition.seasonId,
-      winnerId,
-      true,
-      { ...data, playerStats, clubStats },
-      finishType,
-    );
-
-    if (isKnockoutMatch(match.type))
-      await this.resolveKnockoutRound(edition.id, match.type);
 
     return playedMatch;
   }
@@ -432,40 +403,44 @@ export class MatchesService {
   async findKnockoutRoundMatches(
     competitionEditionId: number,
     type: MatchType,
+    careerId: number,
+    userId: number,
   ) {
-    return this.repo.findMatchesByRound(competitionEditionId, type);
+    await this.careersService.findCareerById(careerId, userId);
+
+    return this.repo.findMatchesByRound(competitionEditionId, type, careerId);
   }
 
   async resolveKnockoutRound(
     competitionEditionId: number,
     matchType: MatchType,
+    careerId: number,
+    userId: number,
   ) {
-    const matches = await this.repo.findMatchesByRound(
+    const matches = await this.findMatchesByRound(
       competitionEditionId,
       matchType,
+      careerId,
+      userId,
     );
 
-    if (!matches.length) {
+    if (!matches.length)
       throw new Error('No knockout matches found for this round.');
-    }
 
     const allPlayed = matches.every(
       ({ status }) => status === MatchStatus.PLAYED,
     );
 
-    if (!allPlayed) {
-      return;
-    }
+    if (!allPlayed) return;
 
-    if (
-      matches.some(
-        (match) =>
-          (match.homeNationalTeamId ?? match.homeClubId) === null ||
-          (match.awayNationalTeamId ?? match.awayClubId) === null,
-      )
-    ) {
+    const thisMatchDoesNotHaveTwoParticipants = matches.some(
+      (match) =>
+        (match.homeNationalTeamId ?? match.homeClubId) === null ||
+        (match.awayNationalTeamId ?? match.awayClubId) === null,
+    );
+
+    if (thisMatchDoesNotHaveTwoParticipants)
       throw new Error('Knockout matches must have two participants.');
-    }
 
     const edition =
       await this.competitionEditionQueryService.findCompetitionEditionById(
@@ -484,9 +459,7 @@ export class MatchesService {
         transformMatchTypeToKnockoutRoundType(matchType),
       );
 
-    if (!currentRound) {
-      throw new Error('Knockout round not found.');
-    }
+    if (!currentRound) throw new Error('Knockout round not found.');
 
     if (matchType === MatchType.FINAL) {
       await this.knockoutRoundService.completeKnockoutRound(currentRound.id);
@@ -496,8 +469,10 @@ export class MatchesService {
       const finalMatch = matches[0];
       const homeId = finalMatch.homeNationalTeamId ?? finalMatch.homeClubId;
       const awayId = finalMatch.awayNationalTeamId ?? finalMatch.awayClubId;
+
       if (homeId === null || awayId === null)
         throw new Error('The final must have two participants.');
+
       const runnerUpId = winnerId === homeId ? awayId : homeId;
 
       await this.competitionEditionQueryService.assignWinnerAndRunnerUp(
@@ -560,6 +535,108 @@ export class MatchesService {
   }
 
   // private methods (helpers)
+
+  private async playNationalTeamMatch(
+    match: MatchResponseDto,
+    data: PlayMatchDto,
+    finishType: MatchFinishType,
+    careerId: number,
+    userId: number,
+    tieId?: number,
+  ) {
+    if (
+      !match.homeNationalTeam ||
+      !match.awayNationalTeam ||
+      match.homeNationalTeamId === null ||
+      match.awayNationalTeamId === null ||
+      match.homeClubId !== null ||
+      match.awayClubId !== null
+    )
+      throw new BadRequestException(
+        'A national teams match must have two national teams.',
+      );
+
+    const playerStats = data.playerStats ?? [];
+    const clubStats = data.clubStats ?? [];
+    if (playerStats.length > 0 || clubStats.length > 0)
+      throw new BadRequestException(
+        'Player and club stats are not supported for national team matches.',
+      );
+
+    const edition =
+      await this.competitionEditionQueryService.findCompetitionEditionById(
+        match.competitionEditionId,
+      );
+    if (edition.competition.type !== CompetitionType.NATIONAL_TEAMS)
+      throw new BadRequestException(
+        'National team matches require a national teams competition.',
+      );
+    if (match.status === MatchStatus.PLAYED)
+      throw new BadRequestException('This match has already been played');
+
+    const isTwoLeggedKnockout = isTwoLeggedKnockoutRound(
+      match.type,
+      edition.competition.hasTwoLeggedKnockout,
+    );
+    let secondLegAggregateIsTied = false;
+    if (isTwoLeggedKnockout) {
+      if (!match.leg || match.tieId === null)
+        throw new BadRequestException(
+          'A two-legged knockout match must have a leg and a tie',
+        );
+      if (tieId !== undefined && tieId !== match.tieId)
+        throw new BadRequestException(
+          'The tieId does not belong to this match',
+        );
+      if (
+        match.leg === MatchLeg.FIRST &&
+        finishType !== MatchFinishType.REGULAR_TIME
+      )
+        throw new BadRequestException(
+          'The first leg of a two-legged knockout must end in regular time',
+        );
+      if (match.leg === MatchLeg.SECOND) {
+        const { matches } = await this.findMatchesByTieId(
+          match.tieId,
+          careerId,
+          userId,
+        );
+        const firstLeg = this.validateLegOrder(matches);
+        secondLegAggregateIsTied = this.validateTwoLeggedResult(
+          firstLeg,
+          match,
+          data.match,
+          finishType,
+        );
+      }
+    }
+
+    this.validateMatchResult(
+      data.match,
+      edition.competition.format,
+      match.type,
+      finishType,
+      isTwoLeggedKnockout,
+      secondLegAggregateIsTied,
+    );
+    const winnerId = this.getWinnerParticipantId(match, data.match, finishType);
+    const playedMatch = await this.repo.playMatch(
+      match.id,
+      edition.competition.format,
+      new Map(),
+      edition.seasonId,
+      winnerId,
+      true,
+      { ...data, playerStats, clubStats },
+      finishType,
+      careerId,
+    );
+
+    if (isKnockoutMatch(match.type))
+      await this.resolveKnockoutRound(edition.id, match.type, careerId, userId);
+
+    return playedMatch;
+  }
 
   private validateMatchResult(
     match: UpdateMatchDto,

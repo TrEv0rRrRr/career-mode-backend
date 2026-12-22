@@ -6,7 +6,6 @@ import {
   MatchFinishType,
   MatchPlayerStats,
   MatchType,
-  Tie,
 } from '@prisma/client';
 import { ChangeMatchStadiumDTO } from '../dto/change-match-stadium.dto.ts';
 import { CreateMatchDto } from '../dto/create-match.dto.ts';
@@ -14,20 +13,31 @@ import { PlayMatchDto } from '../dto/play-match.dto.ts';
 import {
   fairPlayStatsType,
   MatchWithRelations,
+  TieWithMatches,
   txType,
 } from '../matches.repository.ts';
 
 export interface MatchesRepositoryContract {
-  findOne(matchId: number): Promise<MatchWithRelations | null>;
+  findOne(
+    matchId: number,
+    careerId: number,
+  ): Promise<MatchWithRelations | null>;
 
   findMatchesByRound(
     competitionEditionId: number,
     matchType: MatchType,
-  ): Promise<Match[] | null>;
+    careerId: number,
+  ): Promise<Match[]>;
 
-  findMatchesByTieId(tieId: number): Promise<Tie | null>;
+  findMatchesByTieId(
+    tieId: number,
+    careerId: number,
+  ): Promise<TieWithMatches | null>;
 
-  countByCompetitionEdition(competitionEditionId: number): Promise<number>;
+  countByCompetitionEdition(
+    competitionEditionId: number,
+    careerId: number,
+  ): Promise<number>;
 
   create(
     competitionEditionId: number,
@@ -80,19 +90,26 @@ export interface MatchesRepositoryContract {
     isNationalTeamsMatch: boolean,
     data: PlayMatchDto,
     finishType: MatchFinishType,
+    careerId: number,
   ): Promise<unknown>;
 
-  changeStadium(matchId: number, data: ChangeMatchStadiumDTO): Promise<unknown>;
+  changeStadium(
+    matchId: number,
+    data: ChangeMatchStadiumDTO,
+    careerId: number,
+  ): Promise<unknown>;
 
   // ! Match Player Stats Queries
   findMatchPlayerStats(
     matchId: number,
     playerId: number,
+    careerId: number,
   ): Promise<MatchPlayerStats | null>;
 
   // ! Match Club Stats Queries
   findMatchClubStats(
     matchId: number,
     clubId: number,
+    careerId: number,
   ): Promise<MatchClubStats | null>;
 }

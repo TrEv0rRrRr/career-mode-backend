@@ -1,4 +1,5 @@
 import { forwardRef, Module } from '@nestjs/common';
+import { CareersModule } from '../careers/careers.module.ts';
 import { ClubsModule } from '../clubs/clubs.module.ts';
 import { CompetitionsModule } from '../competitions/competitions.module.ts';
 import { KnockoutRoundModule } from '../knockout-round/knockout-round.module.ts';
@@ -17,6 +18,7 @@ import { MatchesService } from './matches.service.ts';
     forwardRef(() => CompetitionsModule),
     StadiumsModule,
     forwardRef(() => KnockoutRoundModule),
+    CareersModule,
   ],
   controllers: [MatchesController],
   providers: [MatchesService, MatchesRepository],

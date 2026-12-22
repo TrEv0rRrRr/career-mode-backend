@@ -68,36 +68,68 @@ export type TieWithMatches = Prisma.TieGetPayload<{
 export class MatchesRepository implements MatchesRepositoryContract {
   constructor(private prisma: PrismaService) {}
 
-  findOne(matchId: number): Promise<MatchWithRelations | null> {
+  findOne(
+    matchId: number,
+    careerId: number,
+  ): Promise<MatchWithRelations | null> {
     return this.prisma.match.findUnique({
-      where: { id: matchId },
+      where: {
+        id: matchId,
+        competitionEdition: {
+          season: { careerId },
+        },
+      },
       include: matchInclude,
     });
   }
 
-  findMatchesByRound(competitionEditionId: number, matchType: MatchType) {
+  findMatchesByRound(
+    competitionEditionId: number,
+    matchType: MatchType,
+    careerId: number,
+  ) {
     return this.prisma.match.findMany({
       where: {
         competitionEditionId,
+        competitionEdition: {
+          season: { careerId },
+        },
         type: matchType,
       },
     });
   }
 
-  findMatchesByTieId(tieId: number): Promise<TieWithMatches | null> {
+  findMatchesByTieId(
+    tieId: number,
+    careerId: number,
+  ): Promise<TieWithMatches | null> {
     return this.prisma.tie.findUnique({
       where: {
         id: tieId,
+        competitionEdition: {
+          season: { careerId },
+        },
       },
       include: tieWithMatchesInclude,
     });
   }
 
-  countByCompetitionEdition(competitionEditionId: number) {
-    return this.prisma.match.count({ where: { competitionEditionId } });
+  countByCompetitionEdition(competitionEditionId: number, careerId: number) {
+    return this.prisma.match.count({
+      where: {
+        competitionEditionId,
+        competitionEdition: {
+          season: { careerId },
+        },
+      },
+    });
   }
 
-  create(competitionEditionId: number, type: MatchType, data: CreateMatchDto) {
+  async create(
+    competitionEditionId: number,
+    type: MatchType,
+    data: CreateMatchDto,
+  ) {
     const matchData = {
       ...data,
       competitionEditionId,
@@ -108,6 +140,7 @@ export class MatchesRepository implements MatchesRepositoryContract {
       homePenaltyGoals: null,
       awayPenaltyGoals: null,
       finishType: null,
+      tieId: null,
     };
 
     return this.prisma.match.create({
@@ -115,20 +148,20 @@ export class MatchesRepository implements MatchesRepositoryContract {
     });
   }
 
-  createMany(
+  async createMany(
     competitionEditionId: number,
     type: MatchType,
     data: CreateMatchDto[],
   ) {
-    if (isKnockoutMatch(type)) {
+    if (isKnockoutMatch(type))
       throw new BadRequestException(
         'Use createKnockoutRoundMatches to create knockout matches.',
       );
-    }
 
     const matchData = data.map((match) => ({
       ...match,
       type,
+      competitionEditionId,
       status: MatchStatus.SCHEDULED,
       homeGoals: 0,
       awayGoals: 0,
@@ -136,7 +169,6 @@ export class MatchesRepository implements MatchesRepositoryContract {
       awayPenaltyGoals: null,
       finishType: null,
       tieId: null,
-      competitionEditionId,
     }));
 
     return this.prisma.match.createMany({ data: matchData });
@@ -341,10 +373,19 @@ export class MatchesRepository implements MatchesRepositoryContract {
     isNationalTeamsMatch: boolean,
     data: PlayMatchDto,
     finishType: MatchFinishType,
+    careerId: number,
   ) {
     return this.prisma.$transaction(async (tx) => {
       const updatedMatch = await tx.match.update({
-        where: { id: matchId },
+        where: {
+          id: matchId,
+          competitionEdition: {
+            season: {
+              id: seasonId,
+              careerId,
+            },
+          },
+        },
         data: {
           ...data.match,
           finishType,
@@ -677,28 +718,39 @@ export class MatchesRepository implements MatchesRepositoryContract {
         (match) => match.status === MatchStatus.PLAYED,
       );
 
-      if (isKnockoutMatch(updatedMatch.type) && roundFinished) {
+      if (isKnockoutMatch(updatedMatch.type) && roundFinished)
         resolveKnockoutWinners(edition, matchesByRound);
-      }
 
       return updatedMatch;
     });
   }
 
-  changeStadium(matchId: number, data: ChangeMatchStadiumDTO) {
+  changeStadium(
+    matchId: number,
+    data: ChangeMatchStadiumDTO,
+    careerId: number,
+  ) {
     return this.prisma.match.update({
-      where: { id: matchId },
+      where: {
+        id: matchId,
+        competitionEdition: {
+          season: { careerId },
+        },
+      },
       data,
     });
   }
 
   // ! Match Player Stats Queries
-  findMatchPlayerStats(matchId: number, playerId: number) {
+  findMatchPlayerStats(matchId: number, playerId: number, careerId: number) {
     return this.prisma.matchPlayerStats.findUnique({
       where: {
         matchId_playerId: {
           matchId,
           playerId,
+        },
+        competitionEdition: {
+          season: { careerId },
         },
       },
     });
@@ -706,12 +758,15 @@ export class MatchesRepository implements MatchesRepositoryContract {
 
   // ! Match Club Stats Queries
 
-  findMatchClubStats(matchId: number, clubId: number) {
+  findMatchClubStats(matchId: number, clubId: number, careerId: number) {
     return this.prisma.matchClubStats.findUnique({
       where: {
         clubId_matchId: {
           clubId,
           matchId,
+        },
+        competitionEdition: {
+          season: { careerId },
         },
       },
     });
