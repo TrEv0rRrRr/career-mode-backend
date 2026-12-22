@@ -46,11 +46,13 @@ export class NationalTeamsService {
 
   async findAllNationalTeams() {
     const nt = await this.repo.findAll();
+
     return nt.map((nt) => NationalTeamMapper.toResponseWithoutManager(nt));
   }
 
   async findNationalTeamsByConfederation(conf: Confederation) {
     const nt = await this.repo.findByConfederation(conf);
+
     return nt.map((nt) => NationalTeamMapper.toResponseWithoutManager(nt));
   }
 
@@ -92,9 +94,17 @@ export class NationalTeamsService {
 
   // ! National Team Matches Methods
 
-  async findNationalTeamMatches(ntId: number) {
+  async findNationalTeamMatches(
+    ntId: number,
+    careerId: number,
+    userId: number,
+  ) {
+    await this.careersService.findCareerById(careerId, userId);
+
     await this.findNationalTeamById(ntId);
-    const ntm = await this.repo.findNationalTeamMatches(ntId);
+
+    const ntm = await this.repo.findNationalTeamMatches(ntId, careerId);
+
     return ntm.map((ntm) => MatchMapper.toResponse(ntm));
   }
 
@@ -102,6 +112,7 @@ export class NationalTeamsService {
 
   async findCalledUpPlayers(careerId: number, userId: number, ntId: number) {
     await this.careersService.findCareerById(careerId, userId);
+
     await this.findNationalTeamById(ntId);
 
     const cUP = await this.repo.findCalledUpPlayers(ntId, careerId);
@@ -117,7 +128,9 @@ export class NationalTeamsService {
     data: CallUpPlayerDto,
   ) {
     await this.careersService.findCareerById(careerId, userId);
+
     const player = await this.playersService.findPlayerById(playerId);
+
     const nt = await this.findNationalTeamById(nationalTeamId);
 
     const currentCallUp = await this.playersService.findPlayerCurrentCallUp(
@@ -173,18 +186,39 @@ export class NationalTeamsService {
 
   // ! Manager Team Service Methods
 
-  async findCurrentManager(nationalTeamId: number) {
+  async findCurrentManager(
+    careerId: number,
+    userId: number,
+    nationalTeamId: number,
+  ) {
+    await this.careersService.findCareerById(careerId, userId);
+
     await this.findNationalTeamById(nationalTeamId);
-    const currentManager = await this.repo.findCurrentManager(nationalTeamId);
+
+    const currentManager = await this.repo.findCurrentManager(
+      nationalTeamId,
+      careerId,
+    );
+
     if (!currentManager) throw new NotFoundException('This nt has no manager');
 
     return NationalTeamMapper.mapManagers(currentManager);
   }
 
-  async findManagerHistory(nationalTeamId: number) {
+  async findManagerHistory(
+    careerId: number,
+    userId: number,
+    nationalTeamId: number,
+  ) {
+    await this.careersService.findCareerById(careerId, userId);
+
     await this.findNationalTeamById(nationalTeamId);
-    const history =
-      await this.repo.findNationalTeamManagerHistory(nationalTeamId);
+
+    const history = await this.repo.findNationalTeamManagerHistory(
+      nationalTeamId,
+      careerId,
+    );
+
     return history.map((h) => NationalTeamMapper.mapManagers(h));
   }
 
@@ -196,11 +230,17 @@ export class NationalTeamsService {
     data: HireManagerDto,
   ) {
     await this.careersService.findCareerById(careerId, userId);
+
     await this.findNationalTeamById(nationalTeamId);
+
     await this.managersService.findManagerById(managerId);
 
     const currentTeam =
-      await this.managersService.findManagerCurrentNationalTeam(managerId);
+      await this.managersService.findManagerCurrentNationalTeam(
+        managerId,
+        careerId,
+        userId,
+      );
 
     if (!('notFound' in currentTeam))
       throw new BadRequestException(
@@ -222,8 +262,14 @@ export class NationalTeamsService {
     data: FireManagerDto,
   ) {
     await this.careersService.findCareerById(careerId, userId);
+
     await this.findNationalTeamById(nationalTeamId);
-    const currentManager = await this.findCurrentManager(nationalTeamId);
+
+    const currentManager = await this.findCurrentManager(
+      careerId,
+      userId,
+      nationalTeamId,
+    );
 
     if (currentManager.startDate > data.endDate)
       throw new BadRequestException(
@@ -241,12 +287,23 @@ export class NationalTeamsService {
     data: HireManagerDto,
   ) {
     await this.careersService.findCareerById(careerId, userId);
+
     await this.findNationalTeamById(nationalTeamId);
+
     await this.managersService.findManagerById(managerId);
-    const currentManager = await this.findCurrentManager(nationalTeamId);
+
+    const currentManager = await this.findCurrentManager(
+      careerId,
+      userId,
+      nationalTeamId,
+    );
 
     const currentTeam =
-      await this.managersService.findManagerCurrentNationalTeam(managerId);
+      await this.managersService.findManagerCurrentNationalTeam(
+        managerId,
+        careerId,
+        userId,
+      );
 
     // Manager sacking validations
 

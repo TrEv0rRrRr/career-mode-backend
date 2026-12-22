@@ -36,7 +36,7 @@ export interface NationalTeamsRepositoryContract {
   delete(id: number): Promise<unknown>;
 
   // ! National Team Matches Queries
-  findNationalTeamMatches(ntId: number): Promise<Match[]>;
+  findNationalTeamMatches(ntId: number, careerId: number): Promise<Match[]>;
 
   // ! Player National Team Queries
   findCalledUpPlayers(
@@ -60,10 +60,12 @@ export interface NationalTeamsRepositoryContract {
   // ! Manager National Team Queries
   findCurrentManager(
     nationalTeamId: number,
+    careerId: number,
   ): Promise<ManagerNationalTeam | null>;
 
   findNationalTeamManagerHistory(
     nationalTeamId: number,
+    careerId: number,
   ): Promise<ManagerNationalTeam[]>;
 
   hireManager(

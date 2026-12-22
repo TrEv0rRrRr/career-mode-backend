@@ -157,7 +157,7 @@ export class NationalTeamsController {
 
   // ! National NT Matches Endpoint
 
-  @Get(':nationalTeamId/matches')
+  @Get(':careerId/:nationalTeamId/matches')
   @ApiOperation({
     summary: 'Gets the nt matches or filter them by home or away',
   })
@@ -173,9 +173,15 @@ export class NationalTeamsController {
     description: 'NT not found',
   })
   getNationalTeamMatches(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
     @Param('nationalTeamId', ParseIntPipe) nationalTeamId: number,
   ) {
-    return this.nationalTeamsService.findNationalTeamMatches(nationalTeamId);
+    return this.nationalTeamsService.findNationalTeamMatches(
+      nationalTeamId,
+      careerId,
+      req.user!.userId,
+    );
   }
 
   // ! National NT Players Endpoint
@@ -284,7 +290,7 @@ export class NationalTeamsController {
 
   // ! Manager National NT Endpoints
 
-  @Get(':nationalTeamId/managers/current')
+  @Get(':careerId/:nationalTeamId/managers/current')
   @ApiOperation({
     summary: "Get the nt's current manager",
   })
@@ -293,12 +299,18 @@ export class NationalTeamsController {
     description: 'NT not found',
   })
   getCurrentManager(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
     @Param('nationalTeamId', ParseIntPipe) nationalTeamId: number,
   ) {
-    return this.nationalTeamsService.findCurrentManager(nationalTeamId);
+    return this.nationalTeamsService.findCurrentManager(
+      careerId,
+      req.user!.userId,
+      nationalTeamId,
+    );
   }
 
-  @Get(':nationalTeamId/managers/history')
+  @Get(':careerId/:nationalTeamId/managers/history')
   @ApiOperation({
     summary: "Get the nt's manager history",
   })
@@ -307,9 +319,15 @@ export class NationalTeamsController {
     description: 'NT not found',
   })
   getManagerHistory(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
     @Param('nationalTeamId', ParseIntPipe) nationalTeamId: number,
   ) {
-    return this.nationalTeamsService.findManagerHistory(nationalTeamId);
+    return this.nationalTeamsService.findManagerHistory(
+      careerId,
+      req.user!.userId,
+      nationalTeamId,
+    );
   }
 
   @Post(':nationalTeamId/:careerId/managers/:managerId/hire')

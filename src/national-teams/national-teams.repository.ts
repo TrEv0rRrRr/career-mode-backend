@@ -76,9 +76,7 @@ export class NationalTeamsRepository implements NationalTeamsRepositoryContract 
   }
 
   createMany(data: CreateNationalTeamDto[]) {
-    return this.prisma.$transaction(async (tx) => {
-      return tx.nationalTeam.createMany({ data });
-    });
+    return this.prisma.nationalTeam.createMany({ data });
   }
 
   update(id: number, data: UpdateNationalTeamDto) {
@@ -91,10 +89,15 @@ export class NationalTeamsRepository implements NationalTeamsRepositoryContract 
 
   // ! National Team Matches Queries
 
-  findNationalTeamMatches(ntId: number) {
+  findNationalTeamMatches(ntId: number, careerId: number) {
     return this.prisma.match.findMany({
       where: {
         OR: [{ homeNationalTeamId: ntId }, { awayNationalTeamId: ntId }],
+        competitionEdition: {
+          season: {
+            careerId,
+          },
+        },
       },
       include: matchInclude,
     });
@@ -143,10 +146,11 @@ export class NationalTeamsRepository implements NationalTeamsRepositoryContract 
 
   // ! Manager National Team Queries
 
-  findCurrentManager(nationalTeamId: number) {
+  findCurrentManager(nationalTeamId: number, careerId: number) {
     return this.prisma.managerNationalTeam.findFirst({
       where: {
         nationalTeamId,
+        careerId,
         endDate: null,
       },
       include: {
@@ -155,10 +159,11 @@ export class NationalTeamsRepository implements NationalTeamsRepositoryContract 
     });
   }
 
-  findNationalTeamManagerHistory(nationalTeamId: number) {
+  findNationalTeamManagerHistory(nationalTeamId: number, careerId: number) {
     return this.prisma.managerNationalTeam.findMany({
       where: {
         nationalTeamId,
+        careerId,
       },
       include: {
         manager: true,
@@ -203,7 +208,7 @@ export class NationalTeamsRepository implements NationalTeamsRepositoryContract 
     data: HireManagerDto,
   ) {
     return this.prisma.$transaction(async (tx) => {
-      await tx.managerNationalTeam.updateMany({
+      const result = await tx.managerNationalTeam.updateMany({
         where: {
           id: managerTeamId,
           careerId,
@@ -212,6 +217,8 @@ export class NationalTeamsRepository implements NationalTeamsRepositoryContract 
           endDate: data.startDate,
         },
       });
+
+      if (result.count !== 1) throw new Error('Manager assignment not found');
 
       return tx.managerNationalTeam.create({
         data: {
