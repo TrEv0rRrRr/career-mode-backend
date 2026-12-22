@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
+import { MailModule } from '../mail/mail.module.ts';
 import { PasswordResetTokensModule } from '../password-reset-tokens/password-reset-tokens.module.ts';
 import { UsersModule } from '../users/users.module.ts';
 import { AuthController } from './auth.controller.ts';
@@ -23,6 +24,7 @@ import { JwtStrategy } from './strategies/jwt.strategy.ts';
       }),
     }),
     PasswordResetTokensModule,
+    MailModule,
   ],
   controllers: [AuthController],
   providers: [AuthService, JwtStrategy, JwtAuthGuard],
