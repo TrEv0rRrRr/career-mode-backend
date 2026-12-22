@@ -5,31 +5,7 @@ import { PasswordResetTokensRepositoryContract } from './interfaces/password-res
 
 @Injectable()
 export class PasswordResetTokensRepository implements PasswordResetTokensRepositoryContract {
-  constructor(
-    private prisma: PrismaService,
-    private now: Date = new Date(),
-  ) {}
-
-  createPasswordResetToken(data: CreatePasswordResetTokenDto) {
-    return this.prisma.passwordResetToken.create({
-      data,
-    });
-  }
-
-  usePasswordResetToken(id: number) {
-    return this.prisma.passwordResetToken.updateMany({
-      where: {
-        id,
-        usedAt: null,
-        expiresAt: {
-          gt: this.now,
-        },
-      },
-      data: {
-        usedAt: this.now,
-      },
-    });
-  }
+  constructor(private prisma: PrismaService) {}
 
   findPasswordResetTokenByHash(tokenHash: string) {
     return this.prisma.passwordResetToken.findUnique({
@@ -39,15 +15,41 @@ export class PasswordResetTokensRepository implements PasswordResetTokensReposit
     });
   }
 
-  invalidatePasswordResetTokens(userId: number) {
+  usePasswordResetToken(id: number) {
+    const now: Date = new Date();
     return this.prisma.passwordResetToken.updateMany({
       where: {
-        userId,
+        id,
         usedAt: null,
+        expiresAt: {
+          gt: now,
+        },
       },
       data: {
-        usedAt: this.now,
+        usedAt: now,
       },
+    });
+  }
+
+  async invalidateAndCreatePasswordResetToken(
+    data: CreatePasswordResetTokenDto,
+  ) {
+    const now: Date = new Date();
+
+    return this.prisma.$transaction(async (tx) => {
+      await tx.passwordResetToken.updateMany({
+        where: {
+          userId: data.userId,
+          usedAt: null,
+        },
+        data: {
+          usedAt: now,
+        },
+      });
+
+      return tx.passwordResetToken.create({
+        data,
+      });
     });
   }
 }

@@ -10,15 +10,13 @@ export class PasswordResetTokensService {
     return this.repo.findPasswordResetTokenByHash(tokenHash);
   }
 
-  async createPasswordResetToken(data: CreatePasswordResetTokenDto) {
-    return this.repo.createPasswordResetToken(data);
-  }
-
   async usePasswordResetToken(id: number) {
     return this.repo.usePasswordResetToken(id);
   }
 
-  async invalidatePasswordResetTokens(userId: number) {
-    return this.repo.invalidatePasswordResetTokens(userId);
+  async invalidateAndCreatePasswordResetToken(
+    data: CreatePasswordResetTokenDto,
+  ) {
+    return this.repo.invalidateAndCreatePasswordResetToken(data);
   }
 }
