@@ -106,8 +106,8 @@ export class MatchesRepository implements MatchesRepositoryContract {
     return this.prisma.tie.findUnique({
       where: {
         id: tieId,
-        competitionEdition: {
-          season: { careerId },
+        knockoutRound: {
+          competitionEdition: { season: { careerId } },
         },
       },
       include: tieWithMatchesInclude,
@@ -733,9 +733,7 @@ export class MatchesRepository implements MatchesRepositoryContract {
     return this.prisma.match.update({
       where: {
         id: matchId,
-        match: {
-          competitionEdition: { season: { careerId } },
-        },
+        competitionEdition: { season: { careerId } },
       },
       data,
     });

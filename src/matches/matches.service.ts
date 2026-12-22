@@ -475,12 +475,18 @@ export class MatchesService {
       await this.knockoutRoundService.findKnockoutRoundByTypeAndCompetitionEditionId(
         competitionEditionId,
         transformMatchTypeToKnockoutRoundType(matchType),
+        careerId,
+        userId,
       );
 
     if (!currentRound) throw new Error('Knockout round not found.');
 
     if (matchType === MatchType.FINAL) {
-      await this.knockoutRoundService.completeKnockoutRound(currentRound.id);
+      await this.knockoutRoundService.completeKnockoutRound(
+        currentRound.id,
+        careerId,
+        userId,
+      );
 
       const winnerId = winners[0];
 
@@ -537,6 +543,8 @@ export class MatchesService {
       currentRound.id,
       roundsToCreate,
       eliminatedParticipantIds,
+      careerId,
+      userId,
     );
   }
 
