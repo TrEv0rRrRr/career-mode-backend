@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { CareerModule } from '../careers/careers.module.ts';
+import { CareersModule } from '../careers/careers.module.ts';
 import { ManagersModule } from '../managers/managers.module.ts';
 import { PlayersModule } from '../players/players.module.ts';
 import { PrismaModule } from '../prisma/prisma.module.ts';
@@ -16,7 +16,7 @@ import { ClubsService } from './clubs.service.ts';
     SeasonsModule,
     ManagersModule,
     TransfersModule,
-    CareerModule,
+    CareersModule,
   ],
   controllers: [ClubsController],
   providers: [ClubsService, ClubsRepository],
