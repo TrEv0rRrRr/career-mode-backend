@@ -1,4 +1,4 @@
-import { ManagerWithRelations } from '../../managers.repository.ts';
+import { Manager } from '@prisma/client';
 import {
   ManagerClubResponseDto,
   ManagerClubType,
@@ -13,39 +13,13 @@ export type NotFoundDto = {
 };
 
 export class ManagerMapper {
-  static toResponse(m: ManagerWithRelations): ManagerResponseDto {
-    const c = m.managerClubs[0];
-    const nt = m.managerNationalTeams[0];
-
+  static toResponse(m: Manager): ManagerResponseDto {
     return {
       id: m.id,
       name: m.name,
       face: m.face,
       nationality: m.nationality,
       birthDate: m.birthDate,
-      currentClub: c
-        ? {
-            startDate: c.startDate,
-            endDate: c.endDate,
-            club: {
-              id: c.clubId,
-              name: c.club.name,
-              logo: c.club.logo,
-              country: c.club.country,
-            },
-          }
-        : null,
-      currentNationalTeam: nt
-        ? {
-            startDate: nt.startDate,
-            endDate: nt.endDate,
-            nationalTeam: {
-              id: nt.nationalTeamId,
-              name: nt.nationalTeam.name,
-              logo: nt.nationalTeam.logo,
-            },
-          }
-        : null,
     };
   }
 

@@ -1,32 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service.ts';
 import { CreateManagerDto } from './dto/create-manager.dto.ts';
 import { UpdateManagerDto } from './dto/update-manager.dto.ts';
 import { ManagersRepositoryContract } from './interfaces/managers.repository.contract.ts';
-
-const managerInclude = {
-  managerClubs: {
-    where: {
-      endDate: null,
-    },
-    include: {
-      club: true,
-    },
-  },
-  managerNationalTeams: {
-    where: {
-      endDate: null,
-    },
-    include: {
-      nationalTeam: true,
-    },
-  },
-};
-
-export type ManagerWithRelations = Prisma.ManagerGetPayload<{
-  include: typeof managerInclude;
-}>;
 
 @Injectable()
 export class ManagersRepository implements ManagersRepositoryContract {
@@ -35,20 +11,16 @@ export class ManagersRepository implements ManagersRepositoryContract {
   findById(id: number) {
     return this.prisma.manager.findUnique({
       where: { id },
-      include: managerInclude,
     });
   }
 
   findAll() {
-    return this.prisma.manager.findMany({
-      include: managerInclude,
-    });
+    return this.prisma.manager.findMany();
   }
 
   findByName(name: string) {
     return this.prisma.manager.findFirst({
       where: { name },
-      include: managerInclude,
     });
   }
 
@@ -87,10 +59,11 @@ export class ManagersRepository implements ManagersRepositoryContract {
     });
   }
 
-  findManagerClubHistory(managerId: number) {
+  findManagerClubHistory(managerId: number, careerId: number) {
     return this.prisma.managerClub.findMany({
       where: {
         managerId,
+        careerId,
       },
       include: {
         club: true,
@@ -103,10 +76,11 @@ export class ManagersRepository implements ManagersRepositoryContract {
 
   // ! Manager National Club Queries
 
-  findManagerCurrentNationalTeam(managerId: number) {
+  findManagerCurrentNationalTeam(managerId: number, careerId: number) {
     return this.prisma.managerNationalTeam.findFirst({
       where: {
         managerId,
+        careerId,
         endDate: null,
       },
       include: {
@@ -115,10 +89,11 @@ export class ManagersRepository implements ManagersRepositoryContract {
     });
   }
 
-  findManagerNationalTeamHistory(managerId: number) {
+  findManagerNationalTeamHistory(managerId: number, careerId: number) {
     return this.prisma.managerNationalTeam.findMany({
       where: {
         managerId,
+        careerId,
       },
       include: {
         nationalTeam: true,

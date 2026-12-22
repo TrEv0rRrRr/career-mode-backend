@@ -1,4 +1,5 @@
 import { ConflictException, Injectable } from '@nestjs/common';
+import { CareersService } from '../careers/careers.service.ts';
 import { CreateManagerDto } from './dto/create-manager.dto.ts';
 import { ManagerMapper } from './dto/mapper/manager.mapper.ts';
 import { UpdateManagerDto } from './dto/update-manager.dto.ts';
@@ -7,7 +8,10 @@ import { ManagersRepository } from './managers.repository.ts';
 
 @Injectable()
 export class ManagersService {
-  constructor(private repo: ManagersRepository) {}
+  constructor(
+    private repo: ManagersRepository,
+    private careersService: CareersService,
+  ) {}
 
   async findManagers() {
     const managers = await this.repo.findAll();
@@ -61,7 +65,12 @@ export class ManagersService {
   }
 
   // ! Manager Club Service Methods
-  async findManagerCurrentClub(managerId: number, careerId: number) {
+  async findManagerCurrentClub(
+    managerId: number,
+    careerId: number,
+    userId: number,
+  ) {
+    await this.careersService.findCareerById(careerId, userId);
     await this.findManagerById(managerId);
 
     const currentClub = await this.repo.findManagerCurrentClub(
@@ -72,25 +81,45 @@ export class ManagersService {
     return ManagerMapper.mapClubs(currentClub);
   }
 
-  async findManagerClubHistory(managerId: number) {
+  async findManagerClubHistory(
+    managerId: number,
+    careerId: number,
+    userId: number,
+  ) {
+    await this.careersService.findCareerById(careerId, userId);
     await this.findManagerById(managerId);
-    const history = await this.repo.findManagerClubHistory(managerId);
+    const history = await this.repo.findManagerClubHistory(managerId, careerId);
     return history.map((h) => ManagerMapper.mapClubs(h));
   }
 
   // ! Manager National Club Service Methods
-  async findManagerCurrentNationalTeam(managerId: number) {
+  async findManagerCurrentNationalTeam(
+    managerId: number,
+    careerId: number,
+    userId: number,
+  ) {
+    await this.careersService.findCareerById(careerId, userId);
     await this.findManagerById(managerId);
 
-    const currentNationalTeam =
-      await this.repo.findManagerCurrentNationalTeam(managerId);
+    const currentNationalTeam = await this.repo.findManagerCurrentNationalTeam(
+      managerId,
+      careerId,
+    );
 
     return ManagerMapper.mapNationalTeams(currentNationalTeam);
   }
 
-  async findManagerNationalTeamHistory(managerId: number) {
+  async findManagerNationalTeamHistory(
+    managerId: number,
+    careerId: number,
+    userId: number,
+  ) {
+    await this.careersService.findCareerById(careerId, userId);
     await this.findManagerById(managerId);
-    const history = await this.repo.findManagerNationalTeamHistory(managerId);
+    const history = await this.repo.findManagerNationalTeamHistory(
+      managerId,
+      careerId,
+    );
     return history.map((h) => ManagerMapper.mapNationalTeams(h));
   }
 }

@@ -9,8 +9,12 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Req,
+  UseGuards,
 } from '@nestjs/common';
 import { ApiBody, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import type { Request } from 'express';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.ts';
 import { CreateManagerDto } from './dto/create-manager.dto.ts';
 import { UpdateManagerDto } from './dto/update-manager.dto.ts';
 import { ManagersService } from './managers.service.ts';
@@ -107,26 +111,80 @@ export class ManagersController {
   }
 
   // ! Manager Club Endpoints
-  @Get(':managerId/clubs/history')
+  @Get(':careerId/:managerId/clubs/current')
+  @UseGuards(JwtAuthGuard)
+  @ApiOperation({ summary: "Get a manager's current club" })
+  @ApiResponse({
+    status: HttpStatus.NOT_FOUND,
+    description: 'Manager not found',
+  })
+  getManagerCurrentClub(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
+    @Param('managerId', ParseIntPipe) managerId: number,
+  ) {
+    return this.managersService.findManagerClubHistory(
+      managerId,
+      careerId,
+      req.user!.userId,
+    );
+  }
+
+  @Get(':careerId/:managerId/clubs/history')
+  @UseGuards(JwtAuthGuard)
   @ApiOperation({ summary: "Get a manager's club history" })
   @ApiResponse({
     status: HttpStatus.NOT_FOUND,
     description: 'Manager not found',
   })
-  getManagerClubHistory(@Param('managerId', ParseIntPipe) managerId: number) {
-    return this.managersService.findManagerClubHistory(managerId);
+  getManagerClubHistory(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
+    @Param('managerId', ParseIntPipe) managerId: number,
+  ) {
+    return this.managersService.findManagerClubHistory(
+      managerId,
+      careerId,
+      req.user!.userId,
+    );
   }
 
   // ! Manager National Club Endpoints
-  @Get(':managerId/national-clubs/history')
-  @ApiOperation({ summary: "Get a manager's national club history" })
+  @Get(':careerId/:managerId/national-teams/current')
+  @UseGuards(JwtAuthGuard)
+  @ApiOperation({ summary: "Get a manager's current national team" })
+  @ApiResponse({
+    status: HttpStatus.NOT_FOUND,
+    description: 'Manager not found',
+  })
+  getManagerCurrentNationalClub(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
+    @Param('managerId', ParseIntPipe) managerId: number,
+  ) {
+    return this.managersService.findManagerNationalTeamHistory(
+      managerId,
+      careerId,
+      req.user!.userId,
+    );
+  }
+
+  @Get(':careerId/:managerId/national-teams/history')
+  @UseGuards(JwtAuthGuard)
+  @ApiOperation({ summary: "Get a manager's national team history" })
   @ApiResponse({
     status: HttpStatus.NOT_FOUND,
     description: 'Manager not found',
   })
   getManagerNationalClubHistory(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
     @Param('managerId', ParseIntPipe) managerId: number,
   ) {
-    return this.managersService.findManagerNationalTeamHistory(managerId);
+    return this.managersService.findManagerNationalTeamHistory(
+      managerId,
+      careerId,
+      req.user!.userId,
+    );
   }
 }

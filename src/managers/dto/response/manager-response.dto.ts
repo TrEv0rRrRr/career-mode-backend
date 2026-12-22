@@ -50,8 +50,6 @@ export class ManagerResponseDto {
   face!: string | null;
   nationality!: string;
   birthDate!: Date;
-  currentClub!: Omit<ManagerClubResponseDto, 'id'> | null;
-  currentNationalTeam!: Omit<ManagerNationalTeamResponseDto, 'id'> | null;
 }
 
 export type ManagerSummary = Omit<
