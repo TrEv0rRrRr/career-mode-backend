@@ -77,6 +77,8 @@ export class MatchesService {
 
     await this.competitionEditionQueryService.findCompetitionEditionById(
       competitionEditionId,
+      careerId,
+      userId,
     );
 
     return this.repo.findMatchesByRound(
@@ -120,6 +122,8 @@ export class MatchesService {
 
     await this.competitionEditionQueryService.findCompetitionEditionById(
       competitionEditionId,
+      careerId,
+      userId,
     );
 
     return this.repo.createMany(competitionEditionId, type, data);
@@ -136,6 +140,8 @@ export class MatchesService {
 
     await this.competitionEditionQueryService.findCompetitionEditionById(
       competitionEditionId,
+      careerId,
+      userId,
     );
 
     return this.repo.createGroupStageMatches(
@@ -154,6 +160,8 @@ export class MatchesService {
 
     await this.competitionEditionQueryService.findCompetitionEditionById(
       competitionEditionId,
+      careerId,
+      userId,
     );
 
     return this.repo.countByCompetitionEdition(competitionEditionId, careerId);
@@ -192,12 +200,16 @@ export class MatchesService {
     await this.competitionEditionQueryService.findCompetitionParticipant(
       competitionEditionId,
       data.homeClubId,
+      careerId,
+      userId,
       "The home club doesn't participate in the given competition",
     );
 
     await this.competitionEditionQueryService.findCompetitionParticipant(
       competitionEditionId,
       data.awayClubId,
+      careerId,
+      userId,
       "The away club doesn't participate in the given competition",
     );
 
@@ -206,6 +218,8 @@ export class MatchesService {
     const edition =
       await this.competitionEditionQueryService.findCompetitionEditionById(
         competitionEditionId,
+        careerId,
+        userId,
       );
 
     if (edition.competition.hasTwoLeggedKnockout && !data.leg)
@@ -303,6 +317,8 @@ export class MatchesService {
     const competitionEdition =
       await this.competitionEditionQueryService.findCompetitionEditionById(
         match.competitionEditionId,
+        careerId,
+        userId,
       );
     const playerIds = playerStats.map(({ playerId }) => playerId);
 
@@ -445,6 +461,8 @@ export class MatchesService {
     const edition =
       await this.competitionEditionQueryService.findCompetitionEditionById(
         competitionEditionId,
+        careerId,
+        userId,
       );
 
     if (!edition?.competition) {
@@ -484,6 +502,8 @@ export class MatchesService {
               runnerUpNationalTeamId: runnerUpId,
             }
           : { winnerClubId: winnerId, runnerUpClubId: runnerUpId },
+        careerId,
+        userId,
       );
 
       return;
@@ -566,6 +586,8 @@ export class MatchesService {
     const edition =
       await this.competitionEditionQueryService.findCompetitionEditionById(
         match.competitionEditionId,
+        careerId,
+        userId,
       );
     if (edition.competition.type !== CompetitionType.NATIONAL_TEAMS)
       throw new BadRequestException(

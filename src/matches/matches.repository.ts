@@ -733,8 +733,8 @@ export class MatchesRepository implements MatchesRepositoryContract {
     return this.prisma.match.update({
       where: {
         id: matchId,
-        competitionEdition: {
-          season: { careerId },
+        match: {
+          competitionEdition: { season: { careerId } },
         },
       },
       data,
@@ -749,8 +749,8 @@ export class MatchesRepository implements MatchesRepositoryContract {
           matchId,
           playerId,
         },
-        competitionEdition: {
-          season: { careerId },
+        match: {
+          competitionEdition: { season: { careerId } },
         },
       },
     });
@@ -765,8 +765,8 @@ export class MatchesRepository implements MatchesRepositoryContract {
           clubId,
           matchId,
         },
-        competitionEdition: {
-          season: { careerId },
+        match: {
+          competitionEdition: { season: { careerId } },
         },
       },
     });
