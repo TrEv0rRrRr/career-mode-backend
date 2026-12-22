@@ -10,6 +10,8 @@ import {
   Patch,
   Post,
   Put,
+  Req,
+  UseGuards,
 } from '@nestjs/common';
 import {
   ApiBody,
@@ -17,6 +19,8 @@ import {
   ApiOperation,
   ApiResponse,
 } from '@nestjs/swagger';
+import type { Request } from 'express';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.ts';
 import { CreatePlayerDto } from './dto/player/create-player.dto.ts';
 import { UpdatePlayerDto } from './dto/player/update-player.dto.ts';
 import { AssignPositionsDto } from './dto/positions/assign-positions.dto.ts';
@@ -247,7 +251,8 @@ export class PlayersController {
 
   // ! Player Club Endpoints
 
-  @Get(':playerId/clubs')
+  @Get(':careerId/:playerId/clubs')
+  @UseGuards(JwtAuthGuard)
   @ApiOperation({ summary: "Get a player's clubs record" })
   @ApiOkResponse({
     type: [PlayerClubsResponseDto],
@@ -260,13 +265,22 @@ export class PlayersController {
     status: HttpStatus.NOT_FOUND,
     description: 'Player not found',
   })
-  getAllPlayerClubs(@Param('playerId', ParseIntPipe) playerId: number) {
-    return this.playersService.findPlayerClubHistory(playerId);
+  getAllPlayerClubs(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
+    @Param('playerId', ParseIntPipe) playerId: number,
+  ) {
+    return this.playersService.findPlayerClubHistory(
+      playerId,
+      careerId,
+      req.user!.userId,
+    );
   }
 
   // ! Player season stats Endpoints
 
-  @Get(':playerId/stats')
+  @Get(':careerId/:playerId/stats')
+  @UseGuards(JwtAuthGuard)
   @ApiOperation({ summary: "Get the player's stats from all seasons" })
   @ApiResponse({
     status: HttpStatus.OK,
@@ -276,11 +290,20 @@ export class PlayersController {
     status: HttpStatus.NOT_FOUND,
     description: 'Player not found',
   })
-  getPlayerSeasonStats(@Param('playerId', ParseIntPipe) playerId: number) {
-    return this.playersService.findPlayerSeasonStats(playerId);
+  getPlayerSeasonStats(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
+    @Param('playerId', ParseIntPipe) playerId: number,
+  ) {
+    return this.playersService.findPlayerSeasonStats(
+      playerId,
+      careerId,
+      req.user!.userId,
+    );
   }
 
-  @Get(':playerId/club/:clubId/stats/:seasonId')
+  @Get(':careerId/:playerId/club/:clubId/stats/:seasonId')
+  @UseGuards(JwtAuthGuard)
   @ApiOperation({
     summary: "Get the player's stats from a specific club of a specific season",
   })
@@ -301,11 +324,15 @@ export class PlayersController {
     description: 'Season not found',
   })
   getPlayerClubSeasonStats(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
     @Param('playerId', ParseIntPipe) playerId: number,
     @Param('clubId', ParseIntPipe) clubId: number,
     @Param('seasonId', ParseIntPipe) seasonId: number,
   ) {
     return this.playersService.findPlayerClubSeasonStats(
+      careerId,
+      req.user!.userId,
       playerId,
       clubId,
       seasonId,
@@ -313,7 +340,8 @@ export class PlayersController {
   }
 
   // ! Player NT Endpoints
-  @Get(':playerId/national-team/call-up/history')
+  @Get(':careerId/:playerId/national-team/call-up/history')
+  @UseGuards(JwtAuthGuard)
   @ApiOperation({
     summary: "Get the player's call-up history",
   })
@@ -321,11 +349,20 @@ export class PlayersController {
     status: HttpStatus.OK,
     description: 'History retrieved!',
   })
-  getPlayerCallUpHistory(@Param('playerId', ParseIntPipe) playerId: number) {
-    return this.playersService.findPlayerCallUpHistory(playerId);
+  getPlayerCallUpHistory(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
+    @Param('playerId', ParseIntPipe) playerId: number,
+  ) {
+    return this.playersService.findPlayerCallUpHistory(
+      playerId,
+      careerId,
+      req.user!.userId,
+    );
   }
 
-  @Get(':playerId/national-team/call-up/current')
+  @Get(':careerId/:playerId/national-team/call-up/current')
+  @UseGuards(JwtAuthGuard)
   @ApiOperation({
     summary: "Get the player's current call up",
   })
@@ -337,7 +374,15 @@ export class PlayersController {
     status: HttpStatus.NOT_FOUND,
     description: 'Player not found',
   })
-  getPlayerCurrentCallUp(@Param('playerId', ParseIntPipe) playerId: number) {
-    return this.playersService.findPlayerCurrentCallUp(playerId);
+  getPlayerCurrentCallUp(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
+    @Param('playerId', ParseIntPipe) playerId: number,
+  ) {
+    return this.playersService.findPlayerCurrentCallUp(
+      careerId,
+      req.user!.userId,
+      playerId,
+    );
   }
 }

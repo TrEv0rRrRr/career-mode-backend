@@ -193,9 +193,9 @@ export class PlayersRepository implements PlayersRepositoryContract {
 
   // ! Player club Queries
 
-  findPlayerClubHistory(playerId: number) {
+  findPlayerClubHistory(playerId: number, careerId: number) {
     return this.prisma.playerClub.findMany({
-      where: { playerId },
+      where: { playerId, careerId },
       include: {
         club: true,
       },
@@ -220,9 +220,15 @@ export class PlayersRepository implements PlayersRepositoryContract {
 
   // ! Player season stats Queries
 
-  findPlayerSeasonStats(playerId: number) {
+  findPlayerSeasonStats(playerId: number, careerId: number) {
     return this.prisma.playerSeasonStats.findMany({
-      where: { playerId },
+      where: {
+        playerId,
+        season: {
+          careerId,
+        },
+      },
+
       include: { season: true },
     });
   }
@@ -231,10 +237,14 @@ export class PlayersRepository implements PlayersRepositoryContract {
     playerId: number,
     clubId: number,
     seasonId: number,
+    careerId: number,
   ) {
     return this.prisma.playerSeasonStats.findUnique({
       where: {
         playerId_clubId_seasonId: { playerId, clubId, seasonId },
+        season: {
+          careerId,
+        },
       },
       include: {
         club: true,
@@ -258,10 +268,11 @@ export class PlayersRepository implements PlayersRepositoryContract {
     });
   }
 
-  findPlayerCallUpHistory(playerId: number) {
+  findPlayerCallUpHistory(playerId: number, careerId: number) {
     return this.prisma.playerNationalTeam.findMany({
       where: {
         playerId,
+        careerId,
       },
       include: {
         nationalTeam: true,

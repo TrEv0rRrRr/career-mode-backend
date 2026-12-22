@@ -61,7 +61,11 @@ export interface PlayersRepositoryContract {
   deletePlayerPosition(playerId: number, positionId: number): Promise<unknown>;
 
   // ! Player club Queries
-  findPlayerClubHistory(playerId: number): Promise<PlayerClub[]>;
+
+  findPlayerClubHistory(
+    playerId: number,
+    careerId: number,
+  ): Promise<PlayerClub[]>;
 
   findCurrentClub(
     playerId: number,
@@ -69,19 +73,28 @@ export interface PlayersRepositoryContract {
   ): Promise<PlayerClub | null>;
 
   // ! Player season stats Queries
-  findPlayerSeasonStats(playerId: number): Promise<PlayerSeasonStats[]>;
+
+  findPlayerSeasonStats(
+    playerId: number,
+    careerId: number,
+  ): Promise<PlayerSeasonStats[]>;
 
   findPlayerStatsBySeasonAndClub(
     playerId: number,
     clubId: number,
     seasonId: number,
+    careerId: number,
   ): Promise<PlayerSeasonStats | null>;
 
-  // ! Player National Club Queries
+  // ! Player National Team Queries
+
   findPlayerCurrentCallUp(
     playerId: number,
     careerId: number,
   ): Promise<PlayerNationalTeam | null>;
 
-  findPlayerCallUpHistory(playerId: number): Promise<PlayerNationalTeam[]>;
+  findPlayerCallUpHistory(
+    playerId: number,
+    careerId: number,
+  ): Promise<PlayerNationalTeam[]>;
 }

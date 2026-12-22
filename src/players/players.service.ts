@@ -149,9 +149,14 @@ export class PlayersService {
 
   // ! Player Club Methods
 
-  async findPlayerClubHistory(playerId: number) {
+  async findPlayerClubHistory(
+    playerId: number,
+    careerId: number,
+    userId: number,
+  ) {
+    await this.careersService.findCareerById(careerId, userId);
     await this.findPlayerById(playerId);
-    const history = await this.repo.findPlayerClubHistory(playerId);
+    const history = await this.repo.findPlayerClubHistory(playerId, careerId);
     return history.map((h) => PlayerMapper.clubsToResponse(h));
   }
 
@@ -167,10 +172,18 @@ export class PlayersService {
 
   // ! Player season stats Methods
 
-  async findPlayerSeasonStats(playerId: number) {
+  async findPlayerSeasonStats(
+    playerId: number,
+    careerId: number,
+    userId: number,
+  ) {
+    await this.careersService.findCareerById(careerId, userId);
     await this.findPlayerById(playerId);
 
-    const playerSeasonStats = await this.repo.findPlayerSeasonStats(playerId);
+    const playerSeasonStats = await this.repo.findPlayerSeasonStats(
+      playerId,
+      careerId,
+    );
 
     return playerSeasonStats.map((pss) =>
       PlayerMapper.seasonStatsToResponse(pss),
@@ -184,6 +197,7 @@ export class PlayersService {
     clubId: number,
     seasonId: number,
   ) {
+    await this.careersService.findCareerById(careerId, userId);
     await this.findPlayerById(playerId);
     if (!(await this.repo.clubExists(clubId)))
       throw new ClubNotFoundException();
@@ -194,6 +208,7 @@ export class PlayersService {
         playerId,
         clubId,
         seasonId,
+        careerId,
       );
 
     if (!playerClubSeasonStats)
@@ -206,9 +221,14 @@ export class PlayersService {
 
   // ! Player NT Methods
 
-  async findPlayerCallUpHistory(playerId: number) {
+  async findPlayerCallUpHistory(
+    playerId: number,
+    careerId: number,
+    userId: number,
+  ) {
+    await this.careersService.findCareerById(careerId, userId);
     await this.findPlayerById(playerId);
-    const history = await this.repo.findPlayerCallUpHistory(playerId);
+    const history = await this.repo.findPlayerCallUpHistory(playerId, careerId);
     return history.map((h) => PlayerMapper.nationalTeamsToResponse(h));
   }
 
