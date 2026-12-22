@@ -20,7 +20,7 @@ export class ResendMailService implements MailServiceContract {
     await this.resend.emails.send({
       from: 'support@careerhub.app.com',
       to: email,
-      subject: 'Reset Password',
+      subject: 'Restablece tu contraseña - CareerHub',
       html: passwordResetTemplate(resetUrl),
     });
   }

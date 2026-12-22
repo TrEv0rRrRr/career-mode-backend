@@ -19,7 +19,7 @@ export class MailtrapMailService implements MailServiceContract {
   }
 
   async sendPasswordResetEmail(email: string, token: string) {
-    const resetUrl = `${this.configService.get('FRONTEND_URL')}/reset-password?token=${token}`;
+    const resetUrl = `${this.configService.getOrThrow('FRONTEND_URL')}/reset-password?token=${token}`;
 
     const sender = {
       name: 'Career Hub Support',
@@ -30,7 +30,8 @@ export class MailtrapMailService implements MailServiceContract {
     await this.mailtrap.send({
       from: sender,
       to: recipients,
-      subject: 'Reset Password',
+      subject: 'Restablece tu contraseña - CareerHub',
+      category: 'Password Reset',
       html: passwordResetTemplate(resetUrl),
     });
   }
