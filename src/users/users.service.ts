@@ -40,6 +40,14 @@ export class UsersService {
     await this.repo.changePassword(user.email, passwordHash);
   }
 
+  async resetPassword(
+    userId: number,
+    passwordHash: string,
+    passwordResetTokenId: number,
+  ) {
+    return this.repo.resetPassword(userId, passwordHash, passwordResetTokenId);
+  }
+
   // ! Dev only
 
   async createUser(email: string, passwordHash: string) {
