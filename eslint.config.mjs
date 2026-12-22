@@ -4,6 +4,8 @@ import eslintPluginPrettierRecommended from 'eslint-plugin-prettier/recommended'
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
+import contractPlugin from 'eslint-plugin-exact-interface-contract';
+
 export default tseslint.config(
   {
     ignores: ['eslint.config.mjs'],
@@ -25,11 +27,21 @@ export default tseslint.config(
     },
   },
   {
+    plugins: {
+      contract: contractPlugin,
+    },
     rules: {
       '@typescript-eslint/no-explicit-any': 'off',
       '@typescript-eslint/no-floating-promises': 'warn',
       '@typescript-eslint/no-unsafe-argument': 'warn',
-      "prettier/prettier": ["error", { endOfLine: "auto" }],
+      'prettier/prettier': ['error', { endOfLine: 'auto' }],
+
+      'contract/exact-interface-contract': [
+        'error',
+        {
+          interfacePattern: 'RepositoryContract$',
+        },
+      ],
     },
   },
 );
