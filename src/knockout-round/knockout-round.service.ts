@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
 import { CompetitionType } from '@prisma/client';
+import { CareersService } from '../careers/careers.service.ts';
 import { validateArrayEquality } from '../common/helpers/validateArrayEquality.ts';
 import { NextKnockoutRoundData } from '../common/types/NextKnockoutRoundData.ts';
 import { CompetitionsService } from '../competitions/competitions.service.ts';
@@ -22,14 +23,20 @@ export class KnockoutRoundService {
   constructor(
     private repo: KnockoutRoundRepository,
     private competitionsService: CompetitionsService,
+    private careersService: CareersService,
     private moduleRef: ModuleRef,
   ) {}
 
   async findKnockoutRoundById(
     knockoutRoundId: number,
+    careerId: number,
+    userId: number,
   ): Promise<KnockoutRoundResponseDto> {
-    const knockoutRound =
-      await this.repo.findKnockoutRoundById(knockoutRoundId);
+    await this.careersService.findCareerById(careerId, userId);
+    const knockoutRound = await this.repo.findKnockoutRoundById(
+      knockoutRoundId,
+      careerId,
+    );
 
     if (!knockoutRound) throw new KnockoutRoundNotFoundException();
 
@@ -39,14 +46,19 @@ export class KnockoutRoundService {
   async findKnockoutRoundByTypeAndCompetitionEditionId(
     competitionEditionId: number,
     type: KnockoutRoundType,
+    careerId: number,
+    userId: number,
   ) {
     await this.competitionsService.findCompetitionEditionById(
       competitionEditionId,
+      careerId,
+      userId,
     );
 
     const kR = await this.repo.findKnockoutRoundByTypeAndCompetitionEditionId(
       competitionEditionId,
       type,
+      careerId,
     );
 
     if (!kR) throw new KnockoutRoundNotFoundException();
@@ -54,18 +66,26 @@ export class KnockoutRoundService {
     return KnockoutRoundMapper.toResponse(kR);
   }
 
-  async completeKnockoutRound(knockoutRoundId: number) {
-    await this.findKnockoutRoundById(knockoutRoundId);
+  async completeKnockoutRound(
+    knockoutRoundId: number,
+    careerId: number,
+    userId: number,
+  ) {
+    await this.findKnockoutRoundById(knockoutRoundId, careerId, userId);
 
-    return this.repo.completeKnockoutRound(knockoutRoundId);
+    return this.repo.completeKnockoutRound(knockoutRoundId, careerId);
   }
 
   async createKnockoutRound(
     data: CreateKnockoutRoundDto,
     type: KnockoutRoundType,
+    careerId: number,
+    userId: number,
   ) {
     const edition = await this.competitionsService.findCompetitionEditionById(
       data.competitionEditionId,
+      careerId,
+      userId,
     );
 
     const isNationalTeamsCompetition =
@@ -91,10 +111,10 @@ export class KnockoutRoundService {
     ];
     const participants = isNationalTeamsCompetition
       ? await this.competitionsService
-          .findNationalTeamCompetitionParticipants(edition.id)
+          .findNationalTeamCompetitionParticipants(careerId, userId, edition.id)
           .then((items) => items.map(({ nationalTeamId }) => nationalTeamId))
       : await this.competitionsService
-          .findCompetitionParticipants(edition.id)
+          .findCompetitionParticipants(careerId, userId, edition.id)
           .then((items) => items.map(({ club }) => club.id));
 
     if (
@@ -112,6 +132,7 @@ export class KnockoutRoundService {
     const thereIsUncompleted =
       await this.repo.findNonCompletedKnockoutRoundByCompetitionEditionId(
         data.competitionEditionId,
+        careerId,
       );
 
     if (thereIsUncompleted)
@@ -171,8 +192,14 @@ export class KnockoutRoundService {
   async generateKnockoutRoundMatches(
     knockoutRoundId: number,
     data: CreateKnockoutRoundPairingsDto,
+    careerId: number,
+    userId: number,
   ) {
-    const knockoutRound = await this.findKnockoutRoundById(knockoutRoundId);
+    const knockoutRound = await this.findKnockoutRoundById(
+      knockoutRoundId,
+      careerId,
+      userId,
+    );
 
     if (knockoutRound.completed)
       throw new BadRequestException(
@@ -181,6 +208,8 @@ export class KnockoutRoundService {
 
     const edition = await this.competitionsService.findCompetitionEditionById(
       knockoutRound.competitionEditionId,
+      careerId,
+      userId,
     );
     const isNationalTeamsCompetition =
       edition.competition.type === CompetitionType.NATIONAL_TEAMS;
@@ -247,8 +276,10 @@ export class KnockoutRoundService {
         "There are participants that aren't qualified for this round",
       );
 
-    const existingTies =
-      await this.repo.countKnockoutRoundTies(knockoutRoundId);
+    const existingTies = await this.repo.countKnockoutRoundTies(
+      knockoutRoundId,
+      careerId,
+    );
 
     if (existingTies > 0)
       throw new ConflictException(
@@ -265,6 +296,8 @@ export class KnockoutRoundService {
     return competitionFixtureService.generateKnockoutRoundMatches(
       knockoutRound,
       data.pairings,
+      careerId,
+      userId,
     );
   }
 
@@ -272,13 +305,16 @@ export class KnockoutRoundService {
     knockoutRoundId: number,
     nextRounds: NextKnockoutRoundData[],
     eliminatedParticipantIds: number[] = [],
+    careerId: number,
+    userId: number,
   ) {
-    await this.findKnockoutRoundById(knockoutRoundId);
+    await this.findKnockoutRoundById(knockoutRoundId, careerId, userId);
 
     return this.repo.resolveRoundAndCreateNextRounds(
       knockoutRoundId,
       nextRounds,
       eliminatedParticipantIds,
+      careerId,
     );
   }
 }

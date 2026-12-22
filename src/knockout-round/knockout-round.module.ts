@@ -1,4 +1,5 @@
 import { forwardRef, Module } from '@nestjs/common';
+import { CareersModule } from '../careers/careers.module.ts';
 import { CompetitionsModule } from '../competitions/competitions.module.ts';
 import { CompetitionFixtureModule } from '../competitions/modules/competition-fixture.module.ts';
 import { PrismaModule } from '../prisma/prisma.module.ts';
@@ -11,6 +12,7 @@ import { KnockoutRoundService } from './knockout-round.service.ts';
     PrismaModule,
     forwardRef(() => CompetitionsModule),
     forwardRef(() => CompetitionFixtureModule),
+    CareersModule,
   ],
   controllers: [KnockoutRoundController],
   providers: [KnockoutRoundService, KnockoutRoundRepository],

@@ -8,8 +8,12 @@ import {
   Patch,
   Post,
   Query,
+  Req,
+  UseGuards,
 } from '@nestjs/common';
 import { ApiOperation, ApiQuery, ApiResponse } from '@nestjs/swagger';
+import type { Request } from 'express';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.ts';
 import { CreateKnockoutRoundPairingsDto } from './dto/create-knockout-pairing.dto.ts';
 import { CreateKnockoutRoundQueryDto } from './dto/create-knockout-round-query.dto.ts';
 import { CreateKnockoutRoundDto } from './dto/create-knockout-round.dto.ts';
@@ -18,10 +22,11 @@ import { KnockoutRoundType } from './enums/KnockoutRoundType.ts';
 import { KnockoutRoundService } from './knockout-round.service.ts';
 
 @Controller('knockout-round')
+@UseGuards(JwtAuthGuard)
 export class KnockoutRoundController {
   constructor(private readonly knockoutRoundService: KnockoutRoundService) {}
 
-  @Get(':id')
+  @Get(':careerId/:id')
   @ApiOperation({
     summary: 'Gets a knockout round by its id',
   })
@@ -33,11 +38,20 @@ export class KnockoutRoundController {
     status: HttpStatus.NOT_FOUND,
     description: 'Knockout round not found',
   })
-  getKnockoutRoundById(@Param('id', ParseIntPipe) id: number) {
-    return this.knockoutRoundService.findKnockoutRoundById(id);
+  getKnockoutRoundById(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
+    @Param('id', ParseIntPipe) id: number,
+  ) {
+    return this.knockoutRoundService.findKnockoutRoundById(
+      id,
+      careerId,
+      req.user!.userId,
+    );
   }
 
-  @Get('/competitionEdition/:competitionEditionId')
+  @Get(':careerId/competitionEdition/:competitionEditionId')
+  @UseGuards(JwtAuthGuard)
   @ApiOperation({
     summary: 'Gets a knockout round by its round and competition edition id',
   })
@@ -56,16 +70,21 @@ export class KnockoutRoundController {
     description: 'Filter knockouts by round',
   })
   getKnockoutRoundByTypeAndCompetitionEditionId(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
     @Param('competitionEditionId', ParseIntPipe) competitionEditionId: number,
     @Query() query: KnockoutRoundQueryDto,
   ) {
     return this.knockoutRoundService.findKnockoutRoundByTypeAndCompetitionEditionId(
       competitionEditionId,
       query.type,
+      careerId,
+      req.user!.userId,
     );
   }
 
-  @Post('/create')
+  @Post(':careerId/create')
+  @UseGuards(JwtAuthGuard)
   @ApiOperation({
     summary: 'Creates a knockout round',
   })
@@ -116,13 +135,21 @@ export class KnockoutRoundController {
       'Select the type of matches to be created for this knockout round',
   })
   createKnockoutRound(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
     @Body() data: CreateKnockoutRoundDto,
     @Query() query: CreateKnockoutRoundQueryDto,
   ) {
-    return this.knockoutRoundService.createKnockoutRound(data, query.type);
+    return this.knockoutRoundService.createKnockoutRound(
+      data,
+      query.type,
+      careerId,
+      req.user!.userId,
+    );
   }
 
-  @Post(':knockoutRoundId/pairings')
+  @Post(':careerId/:knockoutRoundId/pairings')
+  @UseGuards(JwtAuthGuard)
   @ApiOperation({
     summary: 'Generate the matches for a knockout round',
   })
@@ -151,16 +178,20 @@ export class KnockoutRoundController {
     description: 'The ties have already been generated for this knockout.',
   })
   generateKnockoutRoundMatches(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
     @Param('knockoutRoundId', ParseIntPipe) knockoutRoundId: number,
     @Body() data: CreateKnockoutRoundPairingsDto,
   ) {
     return this.knockoutRoundService.generateKnockoutRoundMatches(
       knockoutRoundId,
       data,
+      careerId,
+      req.user!.userId,
     );
   }
 
-  @Patch('/complete/:id')
+  @Patch(':careerId/complete/:id')
   @ApiOperation({
     summary: 'Sets a knockout round as completed',
   })
@@ -172,7 +203,15 @@ export class KnockoutRoundController {
     status: HttpStatus.NOT_FOUND,
     description: 'Knockout round not found',
   })
-  completeKnockoutRound(@Param('id', ParseIntPipe) id: number) {
-    return this.knockoutRoundService.completeKnockoutRound(id);
+  completeKnockoutRound(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
+    @Param('id', ParseIntPipe) id: number,
+  ) {
+    return this.knockoutRoundService.completeKnockoutRound(
+      id,
+      careerId,
+      req.user!.userId,
+    );
   }
 }

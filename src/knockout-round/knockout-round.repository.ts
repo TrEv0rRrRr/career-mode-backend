@@ -42,10 +42,14 @@ export class KnockoutRoundRepository implements KnockoutRoundRepositoryContract 
 
   findKnockoutRoundById(
     knockoutRoundId: number,
+    careerId: number,
   ): Promise<KnockoutRoundWithRelations | null> {
     return this.prisma.knockoutRound.findUnique({
       where: {
         id: knockoutRoundId,
+        competitionEdition: {
+          season: { careerId },
+        },
       },
       include: knockoutRoundInclude,
     });
@@ -54,12 +58,16 @@ export class KnockoutRoundRepository implements KnockoutRoundRepositoryContract 
   findKnockoutRoundByTypeAndCompetitionEditionId(
     competitionEditionId: number,
     type: KnockoutRoundType,
+    careerId: number,
   ) {
     return this.prisma.knockoutRound.findUnique({
       where: {
         competitionEditionId_type: {
           competitionEditionId,
           type: transformKnockoutRoundTypeToMatchType(type),
+        },
+        competitionEdition: {
+          season: { careerId },
         },
       },
       include: knockoutRoundInclude,
@@ -68,25 +76,37 @@ export class KnockoutRoundRepository implements KnockoutRoundRepositoryContract 
 
   findNonCompletedKnockoutRoundByCompetitionEditionId(
     competitionEditionId: number,
+    careerId: number,
   ) {
     return this.prisma.knockoutRound.findFirst({
       where: {
         competitionEditionId,
         completed: false,
+        competitionEdition: {
+          season: { careerId },
+        },
       },
     });
   }
 
-  countKnockoutRoundTies(knockoutRoundId: number) {
+  countKnockoutRoundTies(knockoutRoundId: number, careerId: number) {
     return this.prisma.tie.count({
-      where: { knockoutRoundId },
+      where: {
+        knockoutRoundId,
+        competitionEdition: {
+          season: { careerId },
+        },
+      },
     });
   }
 
-  completeKnockoutRound(knockoutRoundId: number) {
+  completeKnockoutRound(knockoutRoundId: number, careerId: number) {
     return this.prisma.knockoutRound.update({
       where: {
         id: knockoutRoundId,
+        competitionEdition: {
+          season: { careerId },
+        },
       },
       data: {
         completed: true,
@@ -126,12 +146,16 @@ export class KnockoutRoundRepository implements KnockoutRoundRepositoryContract 
     knockoutRoundId: number,
     nextRounds: NextKnockoutRoundData[],
     eliminatedParticipantIds: number[] = [],
+    careerId: number,
   ) {
     return this.prisma.$transaction(async (tx) => {
       const result = await tx.knockoutRound.updateMany({
         where: {
           id: knockoutRoundId,
           completed: false,
+          competitionEdition: {
+            season: { careerId },
+          },
         },
         data: {
           completed: true,

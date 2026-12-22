@@ -7,20 +7,29 @@ import { KnockoutRoundWithRelations } from '../knockout-round.repository.ts';
 export interface KnockoutRoundRepositoryContract {
   findKnockoutRoundById(
     knockoutRoundId: number,
+    careerId: number,
   ): Promise<KnockoutRoundWithRelations | null>;
 
   findKnockoutRoundByTypeAndCompetitionEditionId(
     competitionEditionId: number,
     type: KnockoutRoundType,
+    careerId: number,
   ): Promise<KnockoutRound | null>;
 
   findNonCompletedKnockoutRoundByCompetitionEditionId(
     competitionEditionId: number,
+    careerId: number,
   ): Promise<KnockoutRound | null>;
 
-  countKnockoutRoundTies(knockoutRoundId: number): Promise<number>;
+  countKnockoutRoundTies(
+    knockoutRoundId: number,
+    careerId: number,
+  ): Promise<number>;
 
-  completeKnockoutRound(knockoutRoundId: number): Promise<unknown>;
+  completeKnockoutRound(
+    knockoutRoundId: number,
+    careerId: number,
+  ): Promise<unknown>;
 
   createKnockoutRound(
     data: CreateKnockoutRoundDto,
@@ -31,5 +40,6 @@ export interface KnockoutRoundRepositoryContract {
     knockoutRoundId: number,
     nextRounds: NextKnockoutRoundData[],
     eliminatedParticipantIds: number[],
+    careerId: number,
   ): Promise<unknown>;
 }
