@@ -24,12 +24,12 @@ import { KnockoutRoundResponseDto } from '../../knockout-round/dto/response/knoc
 import { CreateMatchDto } from '../../matches/dto/create-match.dto.ts';
 import { MatchesService } from '../../matches/matches.service.ts';
 import { SeasonsService } from '../../seasons/seasons.service.ts';
-import { CompetitionsService } from '../competitions.service.ts';
+import { CompetitionEditionQueryService } from './competition-edition-query.service.ts';
 
 @Injectable()
 export class CompetitionFixtureService {
   constructor(
-    private readonly competitionsService: CompetitionsService,
+    private readonly competitionEditionQueryService: CompetitionEditionQueryService,
     @Inject(forwardRef(() => MatchesService))
     private readonly matchesService: MatchesService,
     private readonly seasonService: SeasonsService,
@@ -97,7 +97,7 @@ export class CompetitionFixtureService {
     userId: number,
   ) {
     const competitionEdition =
-      await this.competitionsService.findCompetitionEditionById(
+      await this.competitionEditionQueryService.findCompetitionEditionById(
         competitionEditionId,
         careerId,
         userId,
@@ -114,7 +114,7 @@ export class CompetitionFixtureService {
     const [year1, year2] = season.code.split('/');
 
     const participantClubs =
-      await this.competitionsService.findCompetitionParticipants(
+      await this.competitionEditionQueryService.findCompetitionParticipants(
         competitionEditionId,
         careerId,
         userId,
@@ -198,7 +198,7 @@ export class CompetitionFixtureService {
     userId: number,
   ) {
     const competitionEdition =
-      await this.competitionsService.findCompetitionEditionById(
+      await this.competitionEditionQueryService.findCompetitionEditionById(
         competitionEditionId,
         careerId,
         userId,
@@ -223,7 +223,7 @@ export class CompetitionFixtureService {
 
     const groupEntries = Object.entries(groups);
     const participantClubs =
-      await this.competitionsService.findCompetitionParticipants(
+      await this.competitionEditionQueryService.findCompetitionParticipants(
         competitionEditionId,
         careerId,
         userId,
@@ -338,7 +338,7 @@ export class CompetitionFixtureService {
     userId: number,
   ) {
     const competitionEdition =
-      await this.competitionsService.findCompetitionEditionById(
+      await this.competitionEditionQueryService.findCompetitionEditionById(
         knockoutRound.competitionEditionId,
         careerId,
         userId,
@@ -374,7 +374,7 @@ export class CompetitionFixtureService {
         knockoutRound.qualifiedNationalTeams.map(({ id }) => id),
       );
       const participants =
-        await this.competitionsService.findNationalTeamCompetitionParticipants(
+        await this.competitionEditionQueryService.findNationalTeamCompetitionParticipants(
           competitionEdition.id,
           careerId,
           userId,
@@ -447,7 +447,7 @@ export class CompetitionFixtureService {
       knockoutRound.qualifiedClubs.map((club) => club.id),
     );
     const participantClubs =
-      await this.competitionsService.findCompetitionParticipants(
+      await this.competitionEditionQueryService.findCompetitionParticipants(
         competitionEdition.id,
         careerId,
         userId,

@@ -4,20 +4,22 @@ import {
   Injectable,
 } from '@nestjs/common';
 import { CompetitionType, Prisma } from '@prisma/client';
-import { CareersService } from '../../careers/careers.service.ts';
+import { CareerAccessService } from '../../careers/career-access.service.ts';
 import { ClubsService } from '../../clubs/clubs.service.ts';
 import { CompetitionsRepository } from '../competitions.repository.ts';
 import { UpdateCompetitionEditionDto } from '../dto/update-competition-edition.dto.ts';
 import { CompetitionNotFoundException } from '../exceptions/competition-not-found.exception.ts';
 import { CompetitionEditionNotFoundException } from '../exceptions/edition-not-found.exception.ts';
 import { ParticipantNotFoundException } from '../exceptions/participant-not-found.exception.ts';
+import { SeasonsService } from '../../seasons/seasons.service.ts';
 
 @Injectable()
 export class CompetitionEditionQueryService {
   constructor(
     private readonly repo: CompetitionsRepository,
     private readonly clubsService: ClubsService,
-    private readonly careersService: CareersService,
+    private readonly careerAccessService: CareerAccessService,
+    private readonly seasonsService: SeasonsService,
   ) {}
 
   async findCompetitionById(id: number) {
@@ -33,13 +35,102 @@ export class CompetitionEditionQueryService {
     careerId: number,
     userId: number,
   ) {
-    await this.careersService.findCareerById(careerId, userId);
+    await this.careerAccessService.assertExists(careerId, userId);
 
     const edition = await this.repo.findEditionById(editionId, careerId);
 
     if (!edition) throw new CompetitionEditionNotFoundException();
 
     return edition;
+  }
+
+  async findEditionByCompetitionAndSeason(
+    careerId: number,
+    userId: number,
+    competitionId: number,
+    seasonId: number,
+  ) {
+    await this.careerAccessService.assertExists(careerId, userId);
+    await this.findCompetitionById(competitionId);
+    await this.seasonsService.findSeasonById(seasonId, careerId, userId);
+
+    const edition = await this.repo.findEditionByCompetitionAndSeason(
+      competitionId,
+      seasonId,
+      careerId,
+    );
+
+    if (!edition) throw new CompetitionEditionNotFoundException();
+
+    return edition;
+  }
+
+  async findCompetitionParticipants(
+    careerId: number,
+    userId: number,
+    competitionEditionId: number,
+  ) {
+    await this.findCompetitionEditionById(
+      competitionEditionId,
+      careerId,
+      userId,
+    );
+
+    const participants =
+      await this.repo.findCompetitionParticipants(competitionEditionId);
+
+    return participants.map((participant) => ({
+      club: participant.club,
+      position: participant.position,
+    }));
+  }
+
+  async findNationalTeamCompetitionParticipants(
+    careerId: number,
+    userId: number,
+    competitionEditionId: number,
+  ) {
+    await this.findCompetitionEditionById(
+      competitionEditionId,
+      careerId,
+      userId,
+    );
+
+    return this.repo.findNationalTeamCompetitionParticipants(
+      competitionEditionId,
+    );
+  }
+
+  async findAllCompetitionParticipants(
+    careerId: number,
+    userId: number,
+    competitionEditionId: number,
+  ) {
+    const edition = await this.findCompetitionEditionById(
+      competitionEditionId,
+      careerId,
+      userId,
+    );
+
+    if (edition.competition.type === CompetitionType.NATIONAL_TEAMS) {
+      const participants =
+        await this.repo.findNationalTeamCompetitionParticipants(
+          competitionEditionId,
+        );
+
+      return participants.map((participant) => ({
+        nationalTeam: participant.nationalTeam,
+        position: participant.position,
+      }));
+    }
+
+    const participants =
+      await this.repo.findCompetitionParticipants(competitionEditionId);
+
+    return participants.map((participant) => ({
+      club: participant.club,
+      position: participant.position,
+    }));
   }
 
   async findCompetitionParticipant(
