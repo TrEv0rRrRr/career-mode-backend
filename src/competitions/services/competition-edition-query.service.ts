@@ -4,6 +4,7 @@ import {
   Injectable,
 } from '@nestjs/common';
 import { CompetitionType, Prisma } from '@prisma/client';
+import { CareersService } from '../../careers/careers.service.ts';
 import { ClubsService } from '../../clubs/clubs.service.ts';
 import { CompetitionsRepository } from '../competitions.repository.ts';
 import { UpdateCompetitionEditionDto } from '../dto/update-competition-edition.dto.ts';
@@ -16,6 +17,7 @@ export class CompetitionEditionQueryService {
   constructor(
     private readonly repo: CompetitionsRepository,
     private readonly clubsService: ClubsService,
+    private readonly careersService: CareersService,
   ) {}
 
   async findCompetitionById(id: number) {
@@ -26,12 +28,16 @@ export class CompetitionEditionQueryService {
     return competition;
   }
 
-  async findCompetitionEditionById(editionId: number) {
-    const edition = await this.repo.findEditionById(editionId);
+  async findCompetitionEditionById(
+    editionId: number,
+    careerId: number,
+    userId: number,
+  ) {
+    await this.careersService.findCareerById(careerId, userId);
 
-    if (!edition) {
-      throw new CompetitionEditionNotFoundException();
-    }
+    const edition = await this.repo.findEditionById(editionId, careerId);
+
+    if (!edition) throw new CompetitionEditionNotFoundException();
 
     return edition;
   }
@@ -39,9 +45,15 @@ export class CompetitionEditionQueryService {
   async findCompetitionParticipant(
     competitionEditionId: number,
     teamId: number,
+    careerId: number,
+    userId: number,
     message?: string,
   ) {
-    await this.findCompetitionEditionById(competitionEditionId);
+    await this.findCompetitionEditionById(
+      competitionEditionId,
+      careerId,
+      userId,
+    );
     await this.clubsService.findClubById(teamId);
 
     const participant = await this.repo.findCompetitionParticipant(
@@ -60,9 +72,15 @@ export class CompetitionEditionQueryService {
     competitionId: number,
     editionId: number,
     data: UpdateCompetitionEditionDto,
+    careerId: number,
+    userId: number,
   ) {
     const competition = await this.findCompetitionById(competitionId);
-    const edition = await this.repo.findEditionById(editionId);
+    const edition = await this.findCompetitionEditionById(
+      editionId,
+      careerId,
+      userId,
+    );
 
     if (!edition) throw new CompetitionEditionNotFoundException();
     if (edition.competitionId !== competitionId)
@@ -103,7 +121,7 @@ export class CompetitionEditionQueryService {
         throw new BadRequestException(
           "You can't assign a national team that is not participating in the given competition",
         );
-      return this.repo.assignWinnerAndRunnerUp(editionId, {
+      return this.repo.assignWinnerAndRunnerUp(editionId, careerId, {
         winnerNationalTeamId,
         runnerUpNationalTeamId,
         winnerClubId: null,
@@ -141,7 +159,7 @@ export class CompetitionEditionQueryService {
       throw new BadRequestException(
         "You can't assign a team that is not participating in the given competition",
       );
-    return this.repo.assignWinnerAndRunnerUp(editionId, {
+    return this.repo.assignWinnerAndRunnerUp(editionId, careerId, {
       winnerClubId,
       runnerUpClubId,
       winnerNationalTeamId: null,

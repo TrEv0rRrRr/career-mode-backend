@@ -566,10 +566,14 @@ export class CompetitionsController {
       'The fixture has already been generated for this competition edition.',
   })
   generateCompetitionFixture(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
     @Param('competitionEditionId', ParseIntPipe) competitionEditionId: number,
   ) {
     return this.competitionFixtureService.generateCompetitionFixture(
       competitionEditionId,
+      careerId,
+      req.user!.userId,
     );
   }
 
@@ -604,12 +608,16 @@ export class CompetitionsController {
     description: 'Matches already exist for this competition edition.',
   })
   createCompetitionGroups(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
     @Param('competitionEditionId', ParseIntPipe) competitionEditionId: number,
     @Body() data: CreateCompetitionGroupsDto,
   ) {
     return this.competitionFixtureService.createCompetitionGroups(
       competitionEditionId,
       data.groups,
+      careerId,
+      req.user!.userId,
     );
   }
 

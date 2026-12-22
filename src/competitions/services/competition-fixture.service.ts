@@ -34,6 +34,7 @@ export class CompetitionFixtureService {
     private readonly matchesService: MatchesService,
     private readonly seasonService: SeasonsService,
   ) {}
+
   private findCalendarEntry(calendar: CalendarEntry[], match: MatchPairing) {
     return calendar.find((entry) => {
       if (match.matchday !== undefined) {
@@ -90,16 +91,24 @@ export class CompetitionFixtureService {
     return matches;
   }
 
-  async generateCompetitionFixture(competitionEditionId: number) {
+  async generateCompetitionFixture(
+    competitionEditionId: number,
+    careerId: number,
+    userId: number,
+  ) {
     const competitionEdition =
       await this.competitionsService.findCompetitionEditionById(
         competitionEditionId,
+        careerId,
+        userId,
       );
 
     const competition = competitionEdition.competition;
 
     const season = await this.seasonService.findSeasonById(
       competitionEdition.seasonId,
+      careerId,
+      userId,
     );
 
     const [year1, year2] = season.code.split('/');
@@ -107,6 +116,8 @@ export class CompetitionFixtureService {
     const participantClubs =
       await this.competitionsService.findCompetitionParticipants(
         competitionEditionId,
+        careerId,
+        userId,
       );
 
     if (participantClubs.length <= 1)
@@ -117,6 +128,8 @@ export class CompetitionFixtureService {
     const existingMatches =
       await this.matchesService.countMatchesByCompetitionEdition(
         competitionEditionId,
+        careerId,
+        userId,
       );
 
     if (existingMatches > 0)
@@ -164,6 +177,8 @@ export class CompetitionFixtureService {
       return this.matchesService.createMatch(
         competitionEdition.id,
         scheduledMatches[0],
+        careerId,
+        userId,
       );
     }
 
@@ -171,16 +186,22 @@ export class CompetitionFixtureService {
       competitionEdition.id,
       matchType,
       scheduledMatches,
+      careerId,
+      userId,
     );
   }
 
   async createCompetitionGroups(
     competitionEditionId: number,
     groups: Record<string, number[]>,
+    careerId: number,
+    userId: number,
   ) {
     const competitionEdition =
       await this.competitionsService.findCompetitionEditionById(
         competitionEditionId,
+        careerId,
+        userId,
       );
 
     const competition = competitionEdition.competition;
@@ -204,6 +225,8 @@ export class CompetitionFixtureService {
     const participantClubs =
       await this.competitionsService.findCompetitionParticipants(
         competitionEditionId,
+        careerId,
+        userId,
       );
     const participantIds = participantClubs.map(({ club }) => club.id);
     const assignedIds: number[] = [];
@@ -258,6 +281,8 @@ export class CompetitionFixtureService {
     const existingMatches =
       await this.matchesService.countMatchesByCompetitionEdition(
         competitionEditionId,
+        careerId,
+        userId,
       );
 
     if (existingMatches > 0) {
@@ -268,6 +293,8 @@ export class CompetitionFixtureService {
 
     const season = await this.seasonService.findSeasonById(
       competitionEdition.seasonId,
+      careerId,
+      userId,
     );
     const [year1, year2] = season.code.split('/');
     const calendarGenerator = calendarTemplates[competition.name];
@@ -299,16 +326,22 @@ export class CompetitionFixtureService {
       competitionEditionId,
       groups,
       scheduledMatches,
+      careerId,
+      userId,
     );
   }
 
   async generateKnockoutRoundMatches(
     knockoutRound: KnockoutRoundResponseDto,
     pairings: CreatePairingDto[],
+    careerId: number,
+    userId: number,
   ) {
     const competitionEdition =
       await this.competitionsService.findCompetitionEditionById(
         knockoutRound.competitionEditionId,
+        careerId,
+        userId,
       );
 
     const competition = competitionEdition.competition;
@@ -320,6 +353,8 @@ export class CompetitionFixtureService {
 
     const season = await this.seasonService.findSeasonById(
       competitionEdition.seasonId,
+      careerId,
+      userId,
     );
 
     const [year1, year2] = season.code.split('/');
@@ -341,6 +376,8 @@ export class CompetitionFixtureService {
       const participants =
         await this.competitionsService.findNationalTeamCompetitionParticipants(
           competitionEdition.id,
+          careerId,
+          userId,
         );
       const qualifiedNationalTeams = participants
         .filter(({ nationalTeamId }) =>
@@ -412,16 +449,17 @@ export class CompetitionFixtureService {
     const participantClubs =
       await this.competitionsService.findCompetitionParticipants(
         competitionEdition.id,
+        careerId,
+        userId,
       );
     const qualifiedClubs = participantClubs.filter(({ club }) =>
       qualifiedClubIds.has(club.id),
     );
 
-    if (qualifiedClubs.length !== qualifiedClubIds.size) {
+    if (qualifiedClubs.length !== qualifiedClubIds.size)
       throw new BadRequestException(
         'Every qualified club must participate in this competition edition.',
       );
-    }
 
     const participatingClubs: ParticipatingClub[] = qualifiedClubs.map(
       ({ club }) => ({
