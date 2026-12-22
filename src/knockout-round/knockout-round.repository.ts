@@ -93,8 +93,10 @@ export class KnockoutRoundRepository implements KnockoutRoundRepositoryContract 
     return this.prisma.tie.count({
       where: {
         knockoutRoundId,
-        competitionEdition: {
-          season: { careerId },
+        knockoutRound: {
+          competitionEdition: {
+            season: { careerId },
+          },
         },
       },
     });
