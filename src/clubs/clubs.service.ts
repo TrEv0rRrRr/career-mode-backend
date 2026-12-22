@@ -126,7 +126,10 @@ export class ClubsService {
 
     await this.findClubById(clubId);
 
-    const season = await this.seasonsService.findCurrentSeason(careerId);
+    const season = await this.seasonsService.findCurrentSeason(
+      careerId,
+      userId,
+    );
 
     const isThePlayerOnAClub = await this.playersService.findCurrentClub(
       playerId,
@@ -153,6 +156,8 @@ export class ClubsService {
     };
 
     await this.transfersService.completeTransfer(
+      careerId,
+      userId,
       transfer,
       TransferType.FREE_AGENT,
     );
@@ -244,11 +249,13 @@ export class ClubsService {
     clubId: number,
     seasonId: number,
   ) {
-    await this.careersService.findCareerById(careerId, userId);
     await this.findClubById(clubId);
-    await this.seasonsService.findSeasonById(seasonId);
 
-    const season = await this.seasonsService.findSeasonById(seasonId);
+    const season = await this.seasonsService.findSeasonById(
+      seasonId,
+      careerId,
+      userId,
+    );
 
     if (season.careerId !== careerId)
       throw new NotFoundException('Season not found in this career');
@@ -275,11 +282,13 @@ export class ClubsService {
     clubId: number,
     seasonId: number,
   ) {
-    await this.careersService.findCareerById(careerId, userId);
     await this.findClubById(clubId);
-    await this.seasonsService.findSeasonById(seasonId);
 
-    const season = await this.seasonsService.findSeasonById(seasonId);
+    const season = await this.seasonsService.findSeasonById(
+      seasonId,
+      careerId,
+      userId,
+    );
 
     if (season.careerId !== careerId)
       throw new NotFoundException('Season not found in this career');
@@ -329,13 +338,13 @@ export class ClubsService {
     managerId: number,
     data: HireManagerDto,
   ) {
-    await this.careersService.findCareerById(careerId, userId);
     await this.findClubById(clubId);
     await this.managersService.findManagerById(managerId);
 
     const currentClub = await this.managersService.findManagerCurrentClub(
       managerId,
       careerId,
+      userId,
     );
 
     if (!('notFound' in currentClub))
@@ -384,9 +393,9 @@ export class ClubsService {
     managerId: number,
     data: HireManagerDto,
   ) {
-    await this.careersService.findCareerById(careerId, userId);
     await this.findClubById(clubId);
     await this.managersService.findManagerById(managerId);
+
     const currentManager = await this.findCurrentManager(
       careerId,
       userId,
@@ -396,6 +405,7 @@ export class ClubsService {
     const currentClub = await this.managersService.findManagerCurrentClub(
       managerId,
       careerId,
+      userId,
     );
 
     // Manager sacking validations
