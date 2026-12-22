@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { AuthModule } from './auth/auth.module.ts';
-import { CareerModule } from './careers/careers.module.ts';
+import { CareersModule } from './careers/careers.module.ts';
 import { ClubsModule } from './clubs/clubs.module.ts';
 import { CompetitionsModule } from './competitions/competitions.module.ts';
 import { ImagesModule } from './images/images.module.ts';
@@ -25,7 +25,7 @@ import { UsersModule } from './users/users.module.ts';
     ManagersModule,
     StadiumsModule,
     ClubsModule,
-    CareerModule,
+    CareersModule,
     SeasonsModule,
     PositionsModule,
     TransfersModule,

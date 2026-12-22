@@ -12,4 +12,4 @@ import { CareersService } from './careers.service.ts';
   providers: [CareersService, CareersRepository],
   exports: [CareersService],
 })
-export class CareerModule {}
+export class CareersModule {}
