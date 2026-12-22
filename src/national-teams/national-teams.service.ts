@@ -5,7 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { Confederation } from '@prisma/client';
-import { CareersService } from '../careers/careers.service.ts';
+import { CareerAccessService } from '../careers/career-access.service.ts';
 import { FireManagerDto } from '../clubs/dto/managers/fire-manager.dto.ts';
 import { HireManagerDto } from '../clubs/dto/managers/hire-manager.dto.ts';
 import { ManagersService } from '../managers/managers.service.ts';
@@ -25,7 +25,7 @@ export class NationalTeamsService {
     private repo: NationalTeamsRepository,
     private managersService: ManagersService,
     private playersService: PlayersService,
-    private careersService: CareersService,
+    private careerAccessService: CareerAccessService,
   ) {}
 
   async findNationalTeamById(id: number) {
@@ -99,7 +99,7 @@ export class NationalTeamsService {
     careerId: number,
     userId: number,
   ) {
-    await this.careersService.findCareerById(careerId, userId);
+    await this.careerAccessService.assertExists(careerId, userId);
 
     await this.findNationalTeamById(ntId);
 
@@ -111,7 +111,7 @@ export class NationalTeamsService {
   // ! National Team Players Methods
 
   async findCalledUpPlayers(careerId: number, userId: number, ntId: number) {
-    await this.careersService.findCareerById(careerId, userId);
+    await this.careerAccessService.assertExists(careerId, userId);
 
     await this.findNationalTeamById(ntId);
 
@@ -127,7 +127,7 @@ export class NationalTeamsService {
     nationalTeamId: number,
     data: CallUpPlayerDto,
   ) {
-    await this.careersService.findCareerById(careerId, userId);
+    await this.careerAccessService.assertExists(careerId, userId);
 
     const player = await this.playersService.findPlayerById(playerId);
 
@@ -163,7 +163,7 @@ export class NationalTeamsService {
     playerId: number,
     data: DismissPlayerDto,
   ) {
-    await this.careersService.findCareerById(careerId, userId);
+    await this.careerAccessService.assertExists(careerId, userId);
 
     const currentCallUp = await this.playersService.findPlayerCurrentCallUp(
       careerId,
@@ -191,7 +191,7 @@ export class NationalTeamsService {
     userId: number,
     nationalTeamId: number,
   ) {
-    await this.careersService.findCareerById(careerId, userId);
+    await this.careerAccessService.assertExists(careerId, userId);
 
     await this.findNationalTeamById(nationalTeamId);
 
@@ -210,7 +210,7 @@ export class NationalTeamsService {
     userId: number,
     nationalTeamId: number,
   ) {
-    await this.careersService.findCareerById(careerId, userId);
+    await this.careerAccessService.assertExists(careerId, userId);
 
     await this.findNationalTeamById(nationalTeamId);
 
@@ -229,7 +229,7 @@ export class NationalTeamsService {
     managerId: number,
     data: HireManagerDto,
   ) {
-    await this.careersService.findCareerById(careerId, userId);
+    await this.careerAccessService.assertExists(careerId, userId);
 
     await this.findNationalTeamById(nationalTeamId);
 
@@ -261,7 +261,7 @@ export class NationalTeamsService {
     nationalTeamId: number,
     data: FireManagerDto,
   ) {
-    await this.careersService.findCareerById(careerId, userId);
+    await this.careerAccessService.assertExists(careerId, userId);
 
     await this.findNationalTeamById(nationalTeamId);
 
@@ -286,7 +286,7 @@ export class NationalTeamsService {
     managerId: number,
     data: HireManagerDto,
   ) {
-    await this.careersService.findCareerById(careerId, userId);
+    await this.careerAccessService.assertExists(careerId, userId);
 
     await this.findNationalTeamById(nationalTeamId);
 

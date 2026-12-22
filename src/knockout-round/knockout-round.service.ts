@@ -5,10 +5,10 @@ import {
 } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
 import { CompetitionType } from '@prisma/client';
-import { CareersService } from '../careers/careers.service.ts';
+import { CareerAccessService } from '../careers/career-access.service.ts';
 import { validateArrayEquality } from '../common/helpers/validateArrayEquality.ts';
 import { NextKnockoutRoundData } from '../common/types/NextKnockoutRoundData.ts';
-import { CompetitionsService } from '../competitions/competitions.service.ts';
+import { CompetitionEditionQueryService } from '../competitions/services/competition-edition-query.service.ts';
 import { CompetitionFixtureService } from '../competitions/services/competition-fixture.service.ts';
 import { CreateKnockoutRoundPairingsDto } from './dto/create-knockout-pairing.dto.ts';
 import { CreateKnockoutRoundDto } from './dto/create-knockout-round.dto.ts';
@@ -22,8 +22,8 @@ import { KnockoutRoundRepository } from './knockout-round.repository.ts';
 export class KnockoutRoundService {
   constructor(
     private repo: KnockoutRoundRepository,
-    private competitionsService: CompetitionsService,
-    private careersService: CareersService,
+    private competitionEditionQueryService: CompetitionEditionQueryService,
+    private careerAccessService: CareerAccessService,
     private moduleRef: ModuleRef,
   ) {}
 
@@ -32,7 +32,7 @@ export class KnockoutRoundService {
     careerId: number,
     userId: number,
   ): Promise<KnockoutRoundResponseDto> {
-    await this.careersService.findCareerById(careerId, userId);
+    await this.careerAccessService.assertExists(careerId, userId);
     const knockoutRound = await this.repo.findKnockoutRoundById(
       knockoutRoundId,
       careerId,
@@ -49,7 +49,7 @@ export class KnockoutRoundService {
     careerId: number,
     userId: number,
   ) {
-    await this.competitionsService.findCompetitionEditionById(
+    await this.competitionEditionQueryService.findCompetitionEditionById(
       competitionEditionId,
       careerId,
       userId,
@@ -82,11 +82,12 @@ export class KnockoutRoundService {
     careerId: number,
     userId: number,
   ) {
-    const edition = await this.competitionsService.findCompetitionEditionById(
-      data.competitionEditionId,
-      careerId,
-      userId,
-    );
+    const edition =
+      await this.competitionEditionQueryService.findCompetitionEditionById(
+        data.competitionEditionId,
+        careerId,
+        userId,
+      );
 
     const isNationalTeamsCompetition =
       edition.competition.type === CompetitionType.NATIONAL_TEAMS;
@@ -110,10 +111,10 @@ export class KnockoutRoundService {
       ...new Set(qualifiedParticipants),
     ];
     const participants = isNationalTeamsCompetition
-      ? await this.competitionsService
+      ? await this.competitionEditionQueryService
           .findNationalTeamCompetitionParticipants(careerId, userId, edition.id)
           .then((items) => items.map(({ nationalTeamId }) => nationalTeamId))
-      : await this.competitionsService
+      : await this.competitionEditionQueryService
           .findCompetitionParticipants(careerId, userId, edition.id)
           .then((items) => items.map(({ club }) => club.id));
 
@@ -206,11 +207,12 @@ export class KnockoutRoundService {
         'This knockout round is completed, try creating a new one',
       );
 
-    const edition = await this.competitionsService.findCompetitionEditionById(
-      knockoutRound.competitionEditionId,
-      careerId,
-      userId,
-    );
+    const edition =
+      await this.competitionEditionQueryService.findCompetitionEditionById(
+        knockoutRound.competitionEditionId,
+        careerId,
+        userId,
+      );
     const isNationalTeamsCompetition =
       edition.competition.type === CompetitionType.NATIONAL_TEAMS;
     const participantIds = new Set<number>();

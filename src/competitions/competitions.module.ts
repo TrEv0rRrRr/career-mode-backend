@@ -1,4 +1,5 @@
 import { forwardRef, Module } from '@nestjs/common';
+import { CareerAccessModule } from '../careers/career-access.module.ts';
 import { ClubsModule } from '../clubs/clubs.module.ts';
 import { NationalTeamsModule } from '../national-teams/national-teams.module.ts';
 import { PrismaModule } from '../prisma/prisma.module.ts';
@@ -13,6 +14,7 @@ import { CompetitionEditionQueryService } from './services/competition-edition-q
 @Module({
   imports: [
     PrismaModule,
+    CareerAccessModule,
     NationalTeamsModule,
     ClubsModule,
     SeasonsModule,

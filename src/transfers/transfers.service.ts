@@ -4,7 +4,7 @@ import { PlayerNotFoundException } from '../players/exceptions/player-not-found.
 import { SeasonsService } from '../seasons/seasons.service.ts';
 import { CreateTransferDto } from './dto/create-transfer.dto.ts';
 
-import { CareersService } from '../careers/careers.service.ts';
+import { CareerAccessService } from '../careers/career-access.service.ts';
 import { ClubNotFoundException } from '../clubs/exceptions/club-not-found.exception.ts';
 import { SeasonNotFoundException } from '../seasons/exceptions/season-not-found.exception.ts';
 import { TransferNotFoundException } from './exceptions/transfer-not-found.exception.ts';
@@ -15,17 +15,17 @@ export class TransfersService {
   constructor(
     private repo: TransfersRepository,
     private seasonService: SeasonsService,
-    private careersService: CareersService,
+    private careerAccessService: CareerAccessService,
   ) {}
 
   async findTransfers(careerId: number, userId: number) {
-    await this.careersService.findCareerById(careerId, userId);
+    await this.careerAccessService.assertExists(careerId, userId);
 
     return this.repo.findAll(careerId);
   }
 
   async findTransferById(transferId: number, careerId: number, userId: number) {
-    await this.careersService.findCareerById(careerId, userId);
+    await this.careerAccessService.assertExists(careerId, userId);
 
     const transfer = await this.repo.findById(transferId, careerId);
 
@@ -39,7 +39,7 @@ export class TransfersService {
     careerId: number,
     userId: number,
   ) {
-    await this.careersService.findCareerById(careerId, userId);
+    await this.careerAccessService.assertExists(careerId, userId);
 
     return this.repo.findByType(type, careerId);
   }

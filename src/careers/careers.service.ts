@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { ClubsService } from '../clubs/clubs.service.ts';
+import { CareerAccessService } from './career-access.service.ts';
 import { CareersRepository } from './careers.repository.ts';
 import { CreateCareerDto } from './dto/create-career.dto.ts';
 import { CareerNotFoundException } from './exceptions/career-not-found.exception.ts';
@@ -9,6 +10,7 @@ export class CareersService {
   constructor(
     private repo: CareersRepository,
     private clubsService: ClubsService,
+    private careerAccessService: CareerAccessService,
   ) {}
 
   findCurrentCareer(userId: number) {
@@ -26,11 +28,7 @@ export class CareersService {
   }
 
   async findCareerById(id: number, userId: number) {
-    const career = await this.repo.findById(id, userId);
-
-    if (!career) throw new CareerNotFoundException();
-
-    return career;
+    return this.careerAccessService.assertExists(id, userId);
   }
 
   async createCareer(data: CreateCareerDto, userId: number) {

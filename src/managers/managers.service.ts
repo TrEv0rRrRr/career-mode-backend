@@ -1,5 +1,5 @@
 import { ConflictException, Injectable } from '@nestjs/common';
-import { CareersService } from '../careers/careers.service.ts';
+import { CareerAccessService } from '../careers/career-access.service.ts';
 import { CreateManagerDto } from './dto/create-manager.dto.ts';
 import { ManagerMapper } from './dto/mapper/manager.mapper.ts';
 import { UpdateManagerDto } from './dto/update-manager.dto.ts';
@@ -10,7 +10,7 @@ import { ManagersRepository } from './managers.repository.ts';
 export class ManagersService {
   constructor(
     private repo: ManagersRepository,
-    private careersService: CareersService,
+    private careerAccessService: CareerAccessService,
   ) {}
 
   async findManagers() {
@@ -70,7 +70,7 @@ export class ManagersService {
     careerId: number,
     userId: number,
   ) {
-    await this.careersService.findCareerById(careerId, userId);
+    await this.careerAccessService.assertExists(careerId, userId);
     await this.findManagerById(managerId);
 
     const currentClub = await this.repo.findManagerCurrentClub(
@@ -86,7 +86,7 @@ export class ManagersService {
     careerId: number,
     userId: number,
   ) {
-    await this.careersService.findCareerById(careerId, userId);
+    await this.careerAccessService.assertExists(careerId, userId);
     await this.findManagerById(managerId);
     const history = await this.repo.findManagerClubHistory(managerId, careerId);
     return history.map((h) => ManagerMapper.mapClubs(h));
@@ -98,7 +98,7 @@ export class ManagersService {
     careerId: number,
     userId: number,
   ) {
-    await this.careersService.findCareerById(careerId, userId);
+    await this.careerAccessService.assertExists(careerId, userId);
     await this.findManagerById(managerId);
 
     const currentNationalTeam = await this.repo.findManagerCurrentNationalTeam(
@@ -114,7 +114,7 @@ export class ManagersService {
     careerId: number,
     userId: number,
   ) {
-    await this.careersService.findCareerById(careerId, userId);
+    await this.careerAccessService.assertExists(careerId, userId);
     await this.findManagerById(managerId);
     const history = await this.repo.findManagerNationalTeamHistory(
       managerId,

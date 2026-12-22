@@ -4,7 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { CareersService } from '../careers/careers.service.ts';
+import { CareerAccessService } from '../careers/career-access.service.ts';
 import { ClubNotFoundException } from '../clubs/exceptions/club-not-found.exception.ts';
 import { SeasonsService } from '../seasons/seasons.service.ts';
 import { PlayerMapper } from './dto/mapper/player.mapper.ts';
@@ -20,7 +20,7 @@ export class PlayersService {
   constructor(
     private repo: PlayersRepository,
     private seasonsService: SeasonsService,
-    private careersService: CareersService,
+    private careerAccessService: CareerAccessService,
   ) {}
 
   // ! Player Methods
@@ -154,7 +154,7 @@ export class PlayersService {
     careerId: number,
     userId: number,
   ) {
-    await this.careersService.findCareerById(careerId, userId);
+    await this.careerAccessService.assertExists(careerId, userId);
     await this.findPlayerById(playerId);
     const history = await this.repo.findPlayerClubHistory(playerId, careerId);
     return history.map((h) => PlayerMapper.clubsToResponse(h));
@@ -185,7 +185,7 @@ export class PlayersService {
     careerId: number,
     userId: number,
   ) {
-    await this.careersService.findCareerById(careerId, userId);
+    await this.careerAccessService.assertExists(careerId, userId);
     await this.findPlayerById(playerId);
 
     const playerSeasonStats = await this.repo.findPlayerSeasonStats(
@@ -205,7 +205,7 @@ export class PlayersService {
     clubId: number,
     seasonId: number,
   ) {
-    await this.careersService.findCareerById(careerId, userId);
+    await this.careerAccessService.assertExists(careerId, userId);
     await this.findPlayerById(playerId);
     if (!(await this.repo.clubExists(clubId)))
       throw new ClubNotFoundException();
@@ -234,7 +234,7 @@ export class PlayersService {
     careerId: number,
     userId: number,
   ) {
-    await this.careersService.findCareerById(careerId, userId);
+    await this.careerAccessService.assertExists(careerId, userId);
     await this.findPlayerById(playerId);
     const history = await this.repo.findPlayerCallUpHistory(playerId, careerId);
     return history.map((h) => PlayerMapper.nationalTeamsToResponse(h));
@@ -245,7 +245,7 @@ export class PlayersService {
     userId: number,
     playerId: number,
   ) {
-    await this.careersService.findCareerById(careerId, userId);
+    await this.careerAccessService.assertExists(careerId, userId);
     await this.findPlayerById(playerId);
 
     const currentCallUp = await this.repo.findPlayerCurrentCallUp(

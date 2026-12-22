@@ -14,7 +14,7 @@ import {
   MatchStatus,
   MatchType,
 } from '@prisma/client';
-import { CareersService } from '../careers/careers.service.ts';
+import { CareerAccessService } from '../careers/career-access.service.ts';
 import { ClubsService } from '../clubs/clubs.service.ts';
 import { ClubSummary } from '../clubs/dto/response/club-response.dto.ts';
 import { getNextKnockoutRounds } from '../common/helpers/knockouts/getNextKnockoutRounds.ts';
@@ -54,12 +54,12 @@ export class MatchesService {
     private competitionEditionQueryService: CompetitionEditionQueryService,
     @Inject(forwardRef(() => KnockoutRoundService))
     private knockoutRoundService: KnockoutRoundService,
-    private careersService: CareersService,
+    private careerAccessService: CareerAccessService,
   ) {}
 
   // main methods
   async findMatch(matchId: number, careerId: number, userId: number) {
-    await this.careersService.findCareerById(careerId, userId);
+    await this.careerAccessService.assertExists(careerId, userId);
     const match = await this.repo.findOne(matchId, careerId);
 
     if (!match) throw new MatchNotFoundException();
@@ -73,7 +73,7 @@ export class MatchesService {
     careerId: number,
     userId: number,
   ) {
-    await this.careersService.findCareerById(careerId, userId);
+    await this.careerAccessService.assertExists(careerId, userId);
 
     await this.competitionEditionQueryService.findCompetitionEditionById(
       competitionEditionId,
@@ -89,7 +89,7 @@ export class MatchesService {
   }
 
   async findMatchesByTieId(tieId: number, careerId: number, userId: number) {
-    await this.careersService.findCareerById(careerId, userId);
+    await this.careerAccessService.assertExists(careerId, userId);
 
     const matches = await this.repo.findMatchesByTieId(tieId, careerId);
 
@@ -118,7 +118,7 @@ export class MatchesService {
     careerId: number,
     userId: number,
   ) {
-    await this.careersService.findCareerById(careerId, userId);
+    await this.careerAccessService.assertExists(careerId, userId);
 
     await this.competitionEditionQueryService.findCompetitionEditionById(
       competitionEditionId,
@@ -136,7 +136,7 @@ export class MatchesService {
     careerId: number,
     userId: number,
   ) {
-    await this.careersService.findCareerById(careerId, userId);
+    await this.careerAccessService.assertExists(careerId, userId);
 
     await this.competitionEditionQueryService.findCompetitionEditionById(
       competitionEditionId,
@@ -156,7 +156,7 @@ export class MatchesService {
     careerId: number,
     userId: number,
   ) {
-    await this.careersService.findCareerById(careerId, userId);
+    await this.careerAccessService.assertExists(careerId, userId);
 
     await this.competitionEditionQueryService.findCompetitionEditionById(
       competitionEditionId,
@@ -173,7 +173,7 @@ export class MatchesService {
     careerId: number,
     userId: number,
   ) {
-    await this.careersService.findCareerById(careerId, userId);
+    await this.careerAccessService.assertExists(careerId, userId);
     if (
       typeof data.homeClubId !== 'number' ||
       !Number.isInteger(data.homeClubId) ||
@@ -422,7 +422,7 @@ export class MatchesService {
     careerId: number,
     userId: number,
   ) {
-    await this.careersService.findCareerById(careerId, userId);
+    await this.careerAccessService.assertExists(careerId, userId);
 
     return this.repo.findMatchesByRound(competitionEditionId, type, careerId);
   }

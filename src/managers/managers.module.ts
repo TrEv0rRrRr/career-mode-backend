@@ -1,12 +1,12 @@
 import { Module } from '@nestjs/common';
-import { CareersModule } from '../careers/careers.module.ts';
+import { CareerAccessModule } from '../careers/career-access.module.ts';
 import { PrismaModule } from '../prisma/prisma.module.ts';
 import { ManagersController } from './managers.controller.ts';
 import { ManagersRepository } from './managers.repository.ts';
 import { ManagersService } from './managers.service.ts';
 
 @Module({
-  imports: [PrismaModule, CareersModule],
+  imports: [PrismaModule, CareerAccessModule],
   controllers: [ManagersController],
   providers: [ManagersService, ManagersRepository],
   exports: [ManagersService],

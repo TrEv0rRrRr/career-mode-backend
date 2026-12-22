@@ -1,5 +1,5 @@
 import { ConflictException, Injectable } from '@nestjs/common';
-import { CareersService } from '../careers/careers.service.ts';
+import { CareerAccessService } from '../careers/career-access.service.ts';
 import { CreateSeasonDto } from './dto/create-season.dto.ts';
 import { SeasonMapper } from './dto/mapper/season.mapper.ts';
 import { SeasonNotFoundException } from './exceptions/season-not-found.exception.ts';
@@ -9,11 +9,11 @@ import { SeasonsRepository } from './seasons.repository.ts';
 export class SeasonsService {
   constructor(
     private repo: SeasonsRepository,
-    private careersService: CareersService,
+    private careerAccessService: CareerAccessService,
   ) {}
 
   async findSeasons(careerId: number, userId: number) {
-    await this.careersService.findCareerById(careerId, userId);
+    await this.careerAccessService.assertExists(careerId, userId);
 
     const seasons = await this.repo.findAll(careerId);
 
@@ -21,7 +21,7 @@ export class SeasonsService {
   }
 
   async findSeasonById(id: number, careerId: number, userId: number) {
-    await this.careersService.findCareerById(careerId, userId);
+    await this.careerAccessService.assertExists(careerId, userId);
 
     const season = await this.repo.findById(id, careerId);
 
@@ -31,7 +31,7 @@ export class SeasonsService {
   }
 
   async findSeasonByCode(code: string, careerId: number, userId: number) {
-    await this.careersService.findCareerById(careerId, userId);
+    await this.careerAccessService.assertExists(careerId, userId);
 
     const season = await this.repo.findByCode(code, careerId);
 
@@ -41,7 +41,7 @@ export class SeasonsService {
   }
 
   async createSeason(careerId: number, userId: number, data: CreateSeasonDto) {
-    await this.careersService.findCareerById(careerId, userId);
+    await this.careerAccessService.assertExists(careerId, userId);
 
     const existing = await this.repo.findByCode(data.code, careerId);
 
@@ -53,7 +53,7 @@ export class SeasonsService {
   }
 
   async completeCurrentSeason(careerId: number, userId: number) {
-    await this.careersService.findCareerById(careerId, userId);
+    await this.careerAccessService.assertExists(careerId, userId);
 
     const currentSeason = await this.repo.findCurrentSeason(careerId);
 
@@ -63,7 +63,7 @@ export class SeasonsService {
   }
 
   async deleteSeason(id: number, careerId: number, userId: number) {
-    await this.careersService.findCareerById(careerId, userId);
+    await this.careerAccessService.assertExists(careerId, userId);
 
     const season = await this.repo.findById(id, careerId);
 
@@ -73,7 +73,7 @@ export class SeasonsService {
   }
 
   async findAllClubStats(seasonId: number, careerId: number, userId: number) {
-    await this.careersService.findCareerById(careerId, userId);
+    await this.careerAccessService.assertExists(careerId, userId);
 
     const season = await this.repo.findById(seasonId, careerId);
 
@@ -85,7 +85,7 @@ export class SeasonsService {
   }
 
   async findCurrentSeason(careerId: number, userId: number) {
-    await this.careersService.findCareerById(careerId, userId);
+    await this.careerAccessService.assertExists(careerId, userId);
 
     const season = await this.repo.findCurrentSeason(careerId);
 

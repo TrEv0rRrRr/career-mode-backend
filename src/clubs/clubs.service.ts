@@ -5,7 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { TransferType } from '@prisma/client';
-import { CareersService } from '../careers/careers.service.ts';
+import { CareerAccessService } from '../careers/career-access.service.ts';
 import { ManagersService } from '../managers/managers.service.ts';
 import { MatchMapper } from '../matches/dto/mapper/match.mapper.ts';
 import { PlayersService } from '../players/players.service.ts';
@@ -31,7 +31,7 @@ export class ClubsService {
     private seasonsService: SeasonsService,
     private managersService: ManagersService,
     private transfersService: TransfersService,
-    private careersService: CareersService,
+    private careerAccessService: CareerAccessService,
   ) {}
 
   async findClubs() {
@@ -105,7 +105,7 @@ export class ClubsService {
   // ! Player Club Method
 
   async findSquad(clubId: number, careerId: number, userId: number) {
-    await this.careersService.findCareerById(careerId, userId);
+    await this.careerAccessService.assertExists(careerId, userId);
     await this.findClubById(clubId);
 
     const pt = await this.repo.findPlayers(clubId, careerId);
@@ -120,7 +120,7 @@ export class ClubsService {
     playerId: number,
     data: SignPlayerDto,
   ) {
-    await this.careersService.findCareerById(careerId, userId);
+    await this.careerAccessService.assertExists(careerId, userId);
 
     await this.playersService.findPlayerById(playerId);
 
@@ -172,7 +172,7 @@ export class ClubsService {
     playerId: number,
     data: ChangePlayerJerseyNumberDto,
   ) {
-    await this.careersService.findCareerById(careerId, userId);
+    await this.careerAccessService.assertExists(careerId, userId);
     await this.findClubById(clubId);
     await this.playersService.findPlayerById(playerId);
 
@@ -210,7 +210,7 @@ export class ClubsService {
     playerId: number,
     data: ReleasePlayerDto,
   ) {
-    await this.careersService.findCareerById(careerId, userId);
+    await this.careerAccessService.assertExists(careerId, userId);
     await this.playersService.findPlayerById(playerId);
 
     const currentContract = await this.playersService.findCurrentClub(
@@ -234,7 +234,7 @@ export class ClubsService {
   // ! Player Season Stats Methods
 
   async findClubPlayerStats(careerId: number, userId: number, clubId: number) {
-    await this.careersService.findCareerById(careerId, userId);
+    await this.careerAccessService.assertExists(careerId, userId);
 
     await this.findClubById(clubId);
 
@@ -268,7 +268,7 @@ export class ClubsService {
   // ! Club Season Methods
 
   async findClubStats(careerId: number, userId: number, clubId: number) {
-    await this.careersService.findCareerById(careerId, userId);
+    await this.careerAccessService.assertExists(careerId, userId);
     await this.findClubById(clubId);
 
     const tss = await this.repo.findClubStats(clubId);
@@ -304,7 +304,7 @@ export class ClubsService {
   // ! Club Maches Methods
 
   async findClubMatches(careerId: number, userId: number, clubId: number) {
-    await this.careersService.findCareerById(careerId, userId);
+    await this.careerAccessService.assertExists(careerId, userId);
     await this.findClubById(clubId);
     const tm = await this.repo.findClubMatches(clubId);
     return tm.map((tm) => MatchMapper.toResponse(tm));
@@ -313,7 +313,7 @@ export class ClubsService {
   // ! Manager Club Service Methods
 
   async findCurrentManager(careerId: number, userId: number, clubId: number) {
-    await this.careersService.findCareerById(careerId, userId);
+    await this.careerAccessService.assertExists(careerId, userId);
     await this.findClubById(clubId);
     const currentManager = await this.repo.findCurrentManager(clubId, careerId);
 
@@ -324,7 +324,7 @@ export class ClubsService {
   }
 
   async findManagerHistory(careerId: number, userId: number, clubId: number) {
-    await this.careersService.findCareerById(careerId, userId);
+    await this.careerAccessService.assertExists(careerId, userId);
     await this.findClubById(clubId);
 
     const history = await this.repo.findClubManagerHistory(clubId);
@@ -366,7 +366,7 @@ export class ClubsService {
     clubId: number,
     data: FireManagerDto,
   ) {
-    await this.careersService.findCareerById(careerId, userId);
+    await this.careerAccessService.assertExists(careerId, userId);
     await this.findClubById(clubId);
 
     const currentManager = await this.findCurrentManager(
