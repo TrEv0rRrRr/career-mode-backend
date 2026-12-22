@@ -40,11 +40,13 @@
     "dotenv": "^17.4.2",
     "file-type": "^22.3.0",
     "ipaddr.js": "^2.5.0",
+    "mailtrap": "^6.3.1",
     "multer": "^2.5.0",
     "passport": "^0.7.0",
     "passport-jwt": "^4.0.1",
     "prisma": "^7.8.0",
     "reflect-metadata": "^0.2.2",
+    "resend": "^6.50.1",
     "rxjs": "^7.8.1",
     "swagger-ui-express": "^5.0.1",
     "undici": "^8.14.1"
