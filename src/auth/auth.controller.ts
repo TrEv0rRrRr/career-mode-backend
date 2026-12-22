@@ -39,4 +39,36 @@ export class AuthController {
   loginUser(@Body() data: LoginUserDto) {
     return this.authService.loginUser(data);
   }
+
+  @Post('forgot-password')
+  @ApiOperation({
+    summary: 'In case you forgot your password, use this endpoint',
+  })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Email sent successfully!',
+  })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: 'Invalid email',
+  })
+  forgotPassword() {
+    return this.authService.forgotPassword();
+  }
+
+  @Post('reset-password')
+  @ApiOperation({
+    summary: 'Reset your password',
+  })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Password reset successfully!',
+  })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: 'Invalid password',
+  })
+  resetPassword() {
+    return this.authService.resetPassword();
+  }
 }
