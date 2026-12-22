@@ -33,8 +33,8 @@ export class SeasonsController {
     description: 'Gets the seasons',
   })
   getAllSeasons(
-    @Param('careerId', ParseIntPipe) careerId: number,
     @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
   ) {
     return this.seasonsService.findSeasons(careerId, req.user!.userId);
   }
@@ -49,8 +49,8 @@ export class SeasonsController {
     description: 'Get the season',
   })
   getCurrentSeason(
-    @Param('careerId', ParseIntPipe) careerId: number,
     @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
   ) {
     return this.seasonsService.findCurrentSeason(careerId, req.user!.userId);
   }
@@ -69,9 +69,9 @@ export class SeasonsController {
     description: 'Season not found',
   })
   getSeasonById(
-    @Param('id', ParseIntPipe) id: number,
-    @Param('careerId', ParseIntPipe) careerId: number,
     @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
+    @Param('id', ParseIntPipe) id: number,
   ) {
     return this.seasonsService.findSeasonById(id, careerId, req.user!.userId);
   }
@@ -90,9 +90,9 @@ export class SeasonsController {
     description: 'Season not found',
   })
   getSeasonByYear(
-    @Param('code') code: string,
-    @Param('careerId', ParseIntPipe) careerId: number,
     @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
+    @Param('code') code: string,
   ) {
     return this.seasonsService.findSeasonByCode(
       code,
@@ -112,9 +112,9 @@ export class SeasonsController {
     description: 'There is a season with that name already',
   })
   createSeason(
-    @Body() data: CreateSeasonDto,
-    @Param('careerId', ParseIntPipe) careerId: number,
     @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
+    @Body() data: CreateSeasonDto,
   ) {
     return this.seasonsService.createSeason(careerId, req.user!.userId, data);
   }
@@ -126,8 +126,8 @@ export class SeasonsController {
     description: 'Season completed successfully!',
   })
   completeCurrentSeason(
-    @Param('careerId', ParseIntPipe) careerId: number,
     @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
   ) {
     return this.seasonsService.completeCurrentSeason(
       careerId,
@@ -146,9 +146,9 @@ export class SeasonsController {
     description: 'Season not found',
   })
   deleteSeason(
-    @Param('id', ParseIntPipe) id: number,
-    @Param('careerId', ParseIntPipe) careerId: number,
     @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
+    @Param('id', ParseIntPipe) id: number,
   ) {
     return this.seasonsService.deleteSeason(id, careerId, req.user!.userId);
   }
@@ -164,9 +164,9 @@ export class SeasonsController {
     description: 'Season not found',
   })
   getAllTeamStats(
-    @Param('id', ParseIntPipe) id: number,
-    @Param('careerId', ParseIntPipe) careerId: number,
     @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
+    @Param('id', ParseIntPipe) id: number,
   ) {
     return this.seasonsService.findAllClubStats(id, careerId, req.user!.userId);
   }
