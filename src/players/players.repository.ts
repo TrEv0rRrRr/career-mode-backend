@@ -5,6 +5,7 @@ import { CreatePlayerDto } from './dto/player/create-player.dto.ts';
 import { UpdatePlayerDto } from './dto/player/update-player.dto.ts';
 import { AssignPositionsDto } from './dto/positions/assign-positions.dto.ts';
 import { UpdatePlayerPositionDto } from './dto/positions/update-player-position.dto.ts';
+import { PlayersRepositoryContract } from './interfaces/players.repository.contract.ts';
 
 const playerInclude = {
   playerPositions: true,
@@ -25,7 +26,7 @@ export type PlayerWithRelations = Prisma.PlayerGetPayload<{
 }>;
 
 @Injectable()
-export class PlayersRepository {
+export class PlayersRepository implements PlayersRepositoryContract {
   constructor(private prisma: PrismaService) {}
 
   async clubExists(clubId: number) {

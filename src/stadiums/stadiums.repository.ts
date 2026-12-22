@@ -3,6 +3,7 @@ import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service.ts';
 import { CreateStadiumDto } from './dto/create-stadium.dto.ts';
 import { UpdateStadiumDto } from './dto/update-stadium.dto.ts';
+import { StadiumsRepositoryContract } from './interfaces/stadiums.repository.contract.ts';
 
 const stadiumInclude = {
   clubs: true,
@@ -14,7 +15,7 @@ export type StadiumWithRelations = Prisma.StadiumGetPayload<{
 }>;
 
 @Injectable()
-export class StadiumsRepository {
+export class StadiumsRepository implements StadiumsRepositoryContract {
   constructor(private prisma: PrismaService) {}
 
   findById(id: number) {

@@ -1,10 +1,10 @@
 import { KnockoutRound } from '@prisma/client';
-import { NextKnockoutRoundData } from '../common/types/NextKnockoutRoundData.ts';
-import { CreateKnockoutRoundDto } from './dto/create-knockout-round.dto.ts';
-import { KnockoutRoundType } from './enums/KnockoutRoundType.ts';
-import { KnockoutRoundWithRelations } from './knockout-round.repository.ts';
+import { NextKnockoutRoundData } from '../../common/types/NextKnockoutRoundData.ts';
+import { CreateKnockoutRoundDto } from '../dto/create-knockout-round.dto.ts';
+import { KnockoutRoundType } from '../enums/KnockoutRoundType.ts';
+import { KnockoutRoundWithRelations } from '../knockout-round.repository.ts';
 
-export interface IKnockoutRound {
+export interface KnockoutRoundRepositoryContract {
   findKnockoutRoundById(
     knockoutRoundId: number,
   ): Promise<KnockoutRoundWithRelations | null>;

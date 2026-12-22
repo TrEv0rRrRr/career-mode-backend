@@ -1,7 +1,7 @@
 import { Career } from '@prisma/client';
-import { CreateCareerDto } from './dto/create-career.dto.ts';
+import { CreateCareerDto } from '../dto/create-career.dto.ts';
 
-export interface ICareersRepository {
+export interface CareersRepositoryContract {
   findCurrentCareer(userId: number): Promise<Career | null>;
   findCurrentCareerByClubId(
     clubId: number,

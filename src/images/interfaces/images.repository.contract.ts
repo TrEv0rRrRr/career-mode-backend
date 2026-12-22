@@ -1,6 +1,6 @@
 import { Image, ImageEntityType } from '@prisma/client';
 
-export interface IImagesRepository {
+export interface ImagesRepositoryContract {
   findEntityImage(
     entityId: number,
     entityType: ImageEntityType,

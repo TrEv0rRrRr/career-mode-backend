@@ -3,7 +3,7 @@ import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service.ts';
 import { CreateManagerDto } from './dto/create-manager.dto.ts';
 import { UpdateManagerDto } from './dto/update-manager.dto.ts';
-import { IManagersRepository } from './managers.repository.interface.ts';
+import { ManagersRepositoryContract } from './interfaces/managers.repository.contract.ts';
 
 const managerInclude = {
   managerClubs: {
@@ -29,7 +29,7 @@ export type ManagerWithRelations = Prisma.ManagerGetPayload<{
 }>;
 
 @Injectable()
-export class ManagersRepository implements IManagersRepository {
+export class ManagersRepository implements ManagersRepositoryContract {
   constructor(private prisma: PrismaService) {}
 
   findById(id: number) {

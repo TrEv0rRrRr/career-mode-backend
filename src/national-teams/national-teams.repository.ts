@@ -8,6 +8,7 @@ import { CreateNationalTeamDto } from './dto/create-national-team.dto.ts';
 import { CallUpPlayerDto } from './dto/players/callup-player.dto.ts';
 import { DismissPlayerDto } from './dto/players/dismiss-player.dto.ts';
 import { UpdateNationalTeamDto } from './dto/update-national-team.dto.ts';
+import { NationalTeamsRepositoryContract } from './interfaces/national-teams.repository.contract.ts';
 
 const getInclude = (careerId: number) => {
   return {
@@ -24,7 +25,7 @@ export type NationalTeamWithRelations = Prisma.NationalTeamGetPayload<{
 }>;
 
 @Injectable()
-export class NationalTeamsRepository {
+export class NationalTeamsRepository implements NationalTeamsRepositoryContract {
   constructor(private prisma: PrismaService) {}
 
   // ! NT Queries

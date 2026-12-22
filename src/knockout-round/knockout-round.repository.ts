@@ -5,7 +5,7 @@ import { NextKnockoutRoundData } from '../common/types/NextKnockoutRoundData.ts'
 import { PrismaService } from '../prisma/prisma.service.ts';
 import { CreateKnockoutRoundDto } from './dto/create-knockout-round.dto.ts';
 import { KnockoutRoundType } from './enums/KnockoutRoundType.ts';
-import { IKnockoutRound } from './knockout-round.repository.interface.ts';
+import { KnockoutRoundRepositoryContract } from './interfaces/knockout-round.repository.contract.ts';
 
 export const knockoutRoundInclude = {
   qualifiedClubs: {
@@ -37,7 +37,7 @@ type CreatedKnockoutRound = Prisma.KnockoutRoundGetPayload<{
 }>;
 
 @Injectable()
-export class KnockoutRoundRepository implements IKnockoutRound {
+export class KnockoutRoundRepository implements KnockoutRoundRepositoryContract {
   constructor(private prisma: PrismaService) {}
 
   findKnockoutRoundById(

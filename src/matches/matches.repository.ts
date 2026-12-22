@@ -18,8 +18,9 @@ import { PrismaService } from '../prisma/prisma.service.ts';
 import { ChangeMatchStadiumDTO } from './dto/change-match-stadium.dto.ts';
 import { CreateMatchDto } from './dto/create-match.dto.ts';
 import { PlayMatchDto } from './dto/play-match.dto.ts';
+import { MatchesRepositoryContract } from './interfaces/matches.repository.contract.ts';
 
-type fairPlayStatsType = (Prisma.PickEnumerable<
+export type fairPlayStatsType = (Prisma.PickEnumerable<
   Prisma.MatchPlayerStatsGroupByOutputType,
   'clubId'[]
 > & {
@@ -29,7 +30,7 @@ type fairPlayStatsType = (Prisma.PickEnumerable<
   };
 })[];
 
-type txType = Omit<
+export type txType = Omit<
   PrismaClient<Prisma.PrismaClientOptions, never, DefaultArgs>,
   '$connect' | '$disconnect' | '$on' | '$use' | '$extends'
 >;
@@ -64,7 +65,7 @@ export type TieWithMatches = Prisma.TieGetPayload<{
 }>;
 
 @Injectable()
-export class MatchesRepository {
+export class MatchesRepository implements MatchesRepositoryContract {
   constructor(private prisma: PrismaService) {}
 
   findOne(matchId: number): Promise<MatchWithRelations | null> {
@@ -684,6 +685,38 @@ export class MatchesRepository {
     });
   }
 
+  changeStadium(matchId: number, data: ChangeMatchStadiumDTO) {
+    return this.prisma.match.update({
+      where: { id: matchId },
+      data,
+    });
+  }
+
+  // ! Match Player Stats Queries
+  findMatchPlayerStats(matchId: number, playerId: number) {
+    return this.prisma.matchPlayerStats.findUnique({
+      where: {
+        matchId_playerId: {
+          matchId,
+          playerId,
+        },
+      },
+    });
+  }
+
+  // ! Match Club Stats Queries
+
+  findMatchClubStats(matchId: number, clubId: number) {
+    return this.prisma.matchClubStats.findUnique({
+      where: {
+        clubId_matchId: {
+          clubId,
+          matchId,
+        },
+      },
+    });
+  }
+
   private async finalizeGroupStageIfComplete(
     tx: txType,
     competitionEditionId: number,
@@ -716,12 +749,14 @@ export class MatchesRepository {
         },
       },
     });
+
     const participants = await tx.competitionParticipant.findMany({
       where: {
         competitionEditionId,
         group: { not: null },
       },
     });
+
     const groupedParticipants = new Map<string, CompetitionParticipant[]>();
 
     for (const participant of participants) {
@@ -737,13 +772,16 @@ export class MatchesRepository {
       edition.competition.teamsPerGroup === 4 &&
       groupedParticipants.size === 3 &&
       [...groupedParticipants.values()].every((group) => group.length === 4);
+
     const thirdPlaceParticipants = participants.filter(
       ({ position }) => position === 3,
     );
+
     const fairPlayScore = (clubId: number) => {
       const stats = fairPlayStats.find((entry) => entry.clubId === clubId);
       return (stats?._sum.yellowCards ?? 0) + (stats?._sum.redCards ?? 0) * 3;
     };
+
     const bestThirdPlaceIds = isThreeGroupsOfFour
       ? [...thirdPlaceParticipants]
           .sort(
@@ -756,6 +794,7 @@ export class MatchesRepository {
           .slice(0, 2)
           .map(({ clubId }) => clubId)
       : [];
+
     const europaLeagueThirdPlaceIds =
       edition.competition.name === 'UEFA Champions League'
         ? thirdPlaceParticipants.map(({ clubId }) => clubId)
@@ -807,37 +846,5 @@ export class MatchesRepository {
         },
       });
     }
-  }
-
-  changeStadium(matchId: number, data: ChangeMatchStadiumDTO) {
-    return this.prisma.match.update({
-      where: { id: matchId },
-      data,
-    });
-  }
-
-  // ! Match Player Stats Queries
-  findMatchPlayerStats(matchId: number, playerId: number) {
-    return this.prisma.matchPlayerStats.findUnique({
-      where: {
-        matchId_playerId: {
-          matchId,
-          playerId,
-        },
-      },
-    });
-  }
-
-  // ! Match Club Stats Queries
-
-  findMatchClubStats(matchId: number, clubId: number) {
-    return this.prisma.matchClubStats.findUnique({
-      where: {
-        clubId_matchId: {
-          clubId,
-          matchId,
-        },
-      },
-    });
   }
 }

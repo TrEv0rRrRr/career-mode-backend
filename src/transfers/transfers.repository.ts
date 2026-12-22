@@ -2,9 +2,10 @@ import { Injectable } from '@nestjs/common';
 import { PlayerClub, TransferType } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service.ts';
 import { CreateTransferDto } from './dto/create-transfer.dto.ts';
+import { TransfersRepositoryContract } from './interfaces/transfers.repository.contract.ts';
 
 @Injectable()
-export class TransfersRepository {
+export class TransfersRepository implements TransfersRepositoryContract {
   constructor(private prisma: PrismaService) {}
 
   async playerExists(playerId: number) {

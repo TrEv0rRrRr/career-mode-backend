@@ -2,7 +2,6 @@ import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { matchInclude } from '../matches/matches.repository.ts';
 import { PrismaService } from '../prisma/prisma.service.ts';
-import { IClubsRepository } from './clubs.repository.interface.ts';
 import { CreateClubDto } from './dto/create-club.dto.ts';
 import { FireManagerDto } from './dto/managers/fire-manager.dto.ts';
 import { HireManagerDto } from './dto/managers/hire-manager.dto.ts';
@@ -10,6 +9,7 @@ import { ChangePlayerJerseyNumberDto } from './dto/players/change-player-jersey-
 import { ReleasePlayerDto } from './dto/players/release-player.dto.ts';
 import { SignPlayerDto } from './dto/players/sign-player.dto.ts';
 import { UpdateClubDto } from './dto/update-club.dto.ts';
+import { ClubsRepositoryContract } from './interfaces/clubs.repository.contract.ts';
 
 const clubInclude = {
   managerClubs: {
@@ -25,7 +25,7 @@ export type ClubWithRelations = Prisma.ClubGetPayload<{
 }>;
 
 @Injectable()
-export class ClubsRepository implements IClubsRepository {
+export class ClubsRepository implements ClubsRepositoryContract {
   constructor(private prisma: PrismaService) {}
 
   // ! Club Queries

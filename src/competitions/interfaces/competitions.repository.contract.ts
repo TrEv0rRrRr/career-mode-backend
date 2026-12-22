@@ -8,10 +8,10 @@ import {
   NationalTeamCompetitionParticipant,
   Prisma,
 } from '@prisma/client';
-import { ChangeEditionFinalStadiumDto } from './dto/change-edition-final-stadium.dto.ts';
-import { CreateManyEditionsDto } from './dto/create-many-editions.dto.ts';
+import { ChangeEditionFinalStadiumDto } from '../dto/change-edition-final-stadium.dto.ts';
+import { CreateManyEditionsDto } from '../dto/create-many-editions.dto.ts';
 
-export interface ICompetitionsRepository {
+export interface CompetitionsRepositoryContract {
   findById(id: number): Promise<Competition | null>;
   findAll(): Promise<Competition[]>;
   findByType(type: CompetitionType): Promise<Competition[]>;

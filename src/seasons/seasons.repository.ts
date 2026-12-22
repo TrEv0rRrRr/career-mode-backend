@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service.ts';
 import { CreateSeasonDto } from './dto/create-season.dto.ts';
+import { SeasonsRepositoryContract } from './interfaces/seasons.repository.contract.ts';
 
 const seasonInclude = {
   transfers: {
@@ -29,7 +30,7 @@ export type SeasonWithRelations = Prisma.SeasonGetPayload<{
   include: typeof seasonInclude;
 }>;
 @Injectable()
-export class SeasonsRepository {
+export class SeasonsRepository implements SeasonsRepositoryContract {
   constructor(private prisma: PrismaService) {}
 
   findAll(careerId: number) {

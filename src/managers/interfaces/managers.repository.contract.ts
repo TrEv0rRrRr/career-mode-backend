@@ -1,8 +1,8 @@
 import { Manager, ManagerClub, ManagerNationalTeam } from '@prisma/client';
-import { CreateManagerDto } from './dto/create-manager.dto.ts';
-import { UpdateManagerDto } from './dto/update-manager.dto.ts';
+import { CreateManagerDto } from '../dto/create-manager.dto.ts';
+import { UpdateManagerDto } from '../dto/update-manager.dto.ts';
 
-export interface IManagersRepository {
+export interface ManagersRepositoryContract {
   findById(id: number): Promise<Manager | null>;
   findAll(): Promise<Manager[]>;
   findByName(name: string): Promise<Manager | null>;

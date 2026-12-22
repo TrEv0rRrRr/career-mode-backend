@@ -2,9 +2,9 @@ import { Injectable } from '@nestjs/common';
 import { CompetitionFormat, CompetitionType, Prisma } from '@prisma/client';
 import { matchInclude } from '../matches/matches.repository.ts';
 import { PrismaService } from '../prisma/prisma.service.ts';
-import { ICompetitionsRepository } from './competitions.repository.interface.ts';
 import { ChangeEditionFinalStadiumDto } from './dto/change-edition-final-stadium.dto.ts';
 import { CreateManyEditionsDto } from './dto/create-many-editions.dto.ts';
+import { CompetitionsRepositoryContract } from './interfaces/competitions.repository.contract.ts';
 
 const competitionEditionInclude = {
   competition: true,
@@ -42,7 +42,7 @@ export type CompetitionEditionWithRelations =
   }>;
 
 @Injectable()
-export class CompetitionsRepository implements ICompetitionsRepository {
+export class CompetitionsRepository implements CompetitionsRepositoryContract {
   constructor(private prisma: PrismaService) {}
 
   findById(id: number) {

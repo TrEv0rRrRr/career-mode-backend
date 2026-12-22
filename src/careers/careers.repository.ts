@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.ts';
-import { ICareersRepository } from './careers.repository.interface.ts';
 import { CreateCareerDto } from './dto/create-career.dto.ts';
+import { CareersRepositoryContract } from './interfaces/careers.repository.contract.ts';
 
 @Injectable()
-export class CareersRepository implements ICareersRepository {
+export class CareersRepository implements CareersRepositoryContract {
   constructor(private prisma: PrismaService) {}
 
   findCurrentCareer(userId: number) {

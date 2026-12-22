@@ -6,15 +6,15 @@ import {
   PlayerClub,
   PlayerSeasonStats,
 } from '@prisma/client';
-import { CreateClubDto } from './dto/create-club.dto.ts';
-import { FireManagerDto } from './dto/managers/fire-manager.dto.ts';
-import { HireManagerDto } from './dto/managers/hire-manager.dto.ts';
-import { ChangePlayerJerseyNumberDto } from './dto/players/change-player-jersey-number.dto.ts';
-import { ReleasePlayerDto } from './dto/players/release-player.dto.ts';
-import { SignPlayerDto } from './dto/players/sign-player.dto.ts';
-import { UpdateClubDto } from './dto/update-club.dto.ts';
+import { CreateClubDto } from '../dto/create-club.dto.ts';
+import { FireManagerDto } from '../dto/managers/fire-manager.dto.ts';
+import { HireManagerDto } from '../dto/managers/hire-manager.dto.ts';
+import { ChangePlayerJerseyNumberDto } from '../dto/players/change-player-jersey-number.dto.ts';
+import { ReleasePlayerDto } from '../dto/players/release-player.dto.ts';
+import { SignPlayerDto } from '../dto/players/sign-player.dto.ts';
+import { UpdateClubDto } from '../dto/update-club.dto.ts';
 
-export interface IClubsRepository {
+export interface ClubsRepositoryContract {
   findById(id: number): Promise<Club | null>;
 
   findByLeague(leagueId: number): Promise<Club[]>;
