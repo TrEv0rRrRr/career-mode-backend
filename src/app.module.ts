@@ -9,6 +9,7 @@ import { KnockoutRoundModule } from './knockout-round/knockout-round.module.ts';
 import { ManagersModule } from './managers/managers.module.ts';
 import { MatchesModule } from './matches/matches.module.ts';
 import { NationalTeamsModule } from './national-teams/national-teams.module.ts';
+import { PasswordResetTokensModule } from './password-reset-tokens/password-reset-tokens.module.ts';
 import { PlayersModule } from './players/players.module.ts';
 import { PositionsModule } from './positions/positions.module.ts';
 import { PrismaModule } from './prisma/prisma.module.ts';
@@ -39,6 +40,7 @@ import { UsersModule } from './users/users.module.ts';
     }),
     AuthModule,
     UsersModule,
+    PasswordResetTokensModule,
   ],
 })
 export class AppModule {}
