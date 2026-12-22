@@ -111,7 +111,7 @@ export class ClubsController {
     return this.clubsService.createClub(data);
   }
 
-  @Post('/many')
+  @Post('/create-many')
   @ApiOperation({ summary: 'Create as many clubs as you want' })
   @ApiBody({ type: [CreateClubDto] })
   @ApiResponse({
