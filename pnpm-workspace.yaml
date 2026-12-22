@@ -4,3 +4,5 @@ allowBuilds:
   argon2: true
   prisma: true
   unrs-resolver: true
+minimumReleaseAgeExclude:
+  - eslint-plugin-exact-interface-contract@0.1.0
