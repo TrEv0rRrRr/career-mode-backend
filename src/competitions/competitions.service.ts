@@ -57,7 +57,12 @@ export class CompetitionsService {
   }
 
   // ! Competition Edition methods
-  async findEditionsByCompetition(competitionId: number, careerId: number) {
+  async findEditionsByCompetition(
+    competitionId: number,
+    careerId: number,
+    userId: number,
+  ) {
+    await this.careersService.findCareerById(careerId, userId);
     await this.findCompetitionById(competitionId);
 
     const cES = await this.repo.findEditionsByCompetition(
