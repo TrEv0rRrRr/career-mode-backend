@@ -9,6 +9,8 @@ import {
   Patch,
   Post,
   Query,
+  Req,
+  UseGuards,
 } from '@nestjs/common';
 import {
   ApiBody,
@@ -18,6 +20,8 @@ import {
   ApiResponse,
 } from '@nestjs/swagger';
 import { MatchFinishType, MatchType } from '@prisma/client';
+import type { Request } from 'express';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.ts';
 import { ChangeMatchStadiumDTO } from './dto/change-match-stadium.dto.ts';
 import { CreateMatchDto } from './dto/create-match.dto.ts';
 import { PlayMatchQueryDto } from './dto/play-match-query.dto.ts';
@@ -29,10 +33,11 @@ import {
 import { MatchesService } from './matches.service.ts';
 
 @Controller('matches')
+@UseGuards(JwtAuthGuard)
 export class MatchesController {
   constructor(private readonly matchesService: MatchesService) {}
 
-  @Get(':matchId')
+  @Get(':careerId/:matchId')
   @ApiOperation({
     summary: 'Gets a match',
   })
@@ -48,11 +53,15 @@ export class MatchesController {
     status: HttpStatus.NOT_FOUND,
     description: 'Match not found',
   })
-  async getMatch(@Param('matchId', ParseIntPipe) matchId: number) {
-    return this.matchesService.findMatch(matchId);
+  async getMatch(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
+    @Param('matchId', ParseIntPipe) matchId: number,
+  ) {
+    return this.matchesService.findMatch(matchId, careerId, req.user!.userId);
   }
 
-  @Get('/ties/:tieId')
+  @Get(':careerId/ties/:tieId')
   @ApiOperation({
     summary: 'Find matches by tie id',
   })
@@ -64,11 +73,19 @@ export class MatchesController {
     description: 'Matches retrieved',
     type: MatchesWithTieResponseDto,
   })
-  async getMatchesByTie(@Param('tieId', ParseIntPipe) tieId: number) {
-    return this.matchesService.findMatchesByTieId(tieId);
+  async getMatchesByTie(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
+    @Param('tieId', ParseIntPipe) tieId: number,
+  ) {
+    return this.matchesService.findMatchesByTieId(
+      tieId,
+      careerId,
+      req.user!.userId,
+    );
   }
 
-  @Patch(':matchId/stadium')
+  @Patch(':careerId/:matchId/stadium')
   @ApiOperation({
     summary: 'Changes the stadium of the match',
   })
@@ -85,13 +102,20 @@ export class MatchesController {
     description: 'Stadium not found',
   })
   changeMatchStadium(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
     @Param('matchId', ParseIntPipe) matchId: number,
     @Body() data: ChangeMatchStadiumDTO,
   ) {
-    return this.matchesService.changeStadium(matchId, data);
+    return this.matchesService.changeStadium(
+      matchId,
+      data,
+      careerId,
+      req.user!.userId,
+    );
   }
 
-  @Post('/competition/editions/:competitionEditionId/many')
+  @Post(':careerId/competition/editions/:competitionEditionId/many')
   @ApiOperation({
     summary: 'Create as many matches as you want',
   })
@@ -130,6 +154,8 @@ export class MatchesController {
     enum: MatchType,
   })
   createManyMatches(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
     @Param('competitionEditionId', ParseIntPipe) competitionEditionId: number,
     @Query('type') type: MatchType,
     @Body(new ParseArrayPipe({ items: CreateMatchDto }))
@@ -139,10 +165,12 @@ export class MatchesController {
       competitionEditionId,
       type,
       data,
+      careerId,
+      req.user!.userId,
     );
   }
 
-  @Patch(':matchId/play')
+  @Patch(':careerId/:matchId/play')
   @ApiOperation({
     summary: "Updates the match's result",
   })
@@ -200,6 +228,8 @@ export class MatchesController {
     description: 'The tie id associated with this matches',
   })
   playMatch(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
     @Param('matchId', ParseIntPipe) matchId: number,
     @Body() data: PlayMatchDto,
     @Query() query: PlayMatchQueryDto,
@@ -209,13 +239,21 @@ export class MatchesController {
         matchId,
         data,
         query.finishType,
+        careerId,
+        req.user!.userId,
         query.tieId,
       );
     }
-    return this.matchesService.playMatch(matchId, data, query.finishType);
+    return this.matchesService.playMatch(
+      matchId,
+      data,
+      query.finishType,
+      careerId,
+      req.user!.userId,
+    );
   }
 
-  @Get('/competition/editions/:competitionEditionId/matches')
+  @Get(':careerId/competition/editions/:competitionEditionId/matches')
   @ApiOperation({
     summary: 'Counts the number of matches of a competition edition',
   })
@@ -224,10 +262,14 @@ export class MatchesController {
     description: 'Matches counted!',
   })
   countCompetitionEditionMatches(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
     @Param('competitionEditionId', ParseIntPipe) competitionEditionId: number,
   ) {
     return this.matchesService.countMatchesByCompetitionEdition(
       competitionEditionId,
+      careerId,
+      req.user!.userId,
     );
   }
 }
