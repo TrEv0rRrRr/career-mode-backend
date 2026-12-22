@@ -96,9 +96,9 @@ export class SeasonsRepository implements SeasonsRepositoryContract {
     });
   }
 
-  findAllClubStats(seasonId: number) {
+  findAllClubStats(seasonId: number, careerId: number) {
     return this.prisma.clubSeasonStats.findMany({
-      where: { seasonId },
+      where: { seasonId, season: { careerId } },
       include: { club: true },
     });
   }

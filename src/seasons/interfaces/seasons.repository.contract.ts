@@ -10,11 +10,14 @@ export interface SeasonsRepositoryContract {
 
   findByCode(code: string, careerId: number): Promise<Season | null>;
 
-  create(careerId: number, data: CreateSeasonDto): Promise<unknown>;
+  create(careerId: number, data: CreateSeasonDto): Promise<Season>;
 
   completeCurrentSeason(seasonId: number, careerId: number): Promise<unknown>;
 
   delete(id: number, careerId: number): Promise<unknown>;
 
-  findAllClubStats(seasonId: number): Promise<ClubSeasonStats[]>;
+  findAllClubStats(
+    seasonId: number,
+    careerId: number,
+  ): Promise<ClubSeasonStats[]>;
 }

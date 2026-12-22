@@ -79,7 +79,7 @@ export class SeasonsService {
 
     if (!season) throw new SeasonNotFoundException();
 
-    const stats = await this.repo.findAllClubStats(seasonId);
+    const stats = await this.repo.findAllClubStats(seasonId, careerId);
 
     return stats.map((c) => SeasonMapper.clubSeasonStatsToResponse(c));
   }
