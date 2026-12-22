@@ -18,7 +18,7 @@ export class AuthService {
   ) {}
 
   async registerUser(data: RegisterUserDto) {
-    const user = await this.usersService.findUserByEmail(data.email);
+    const user = await this.usersService.findByEmail(data.email);
 
     if (user)
       throw new ConflictException('A user with that email already exists');
@@ -31,7 +31,7 @@ export class AuthService {
   }
 
   async loginUser(data: LoginUserDto) {
-    const user = await this.usersService.findUserByEmail(data.email);
+    const user = await this.usersService.findByEmail(data.email);
 
     if (!user) throw new UnauthorizedException('Invalid email or password');
 
