@@ -162,12 +162,20 @@ export class PlayersService {
 
   async findCurrentClub(playerId: number, careerId: number) {
     await this.findPlayerById(playerId);
+
     const currentClub = await this.repo.findCurrentClub(playerId, careerId);
+
     if (!currentClub)
       throw new NotFoundException(
         'This player is not playing for a club currently',
       );
+
     return currentClub;
+  }
+
+  // ! Dev only
+  async findCurrentClubs(playerIds: number[], careerId: number) {
+    return this.repo.findCurrentClubs(playerIds, careerId);
   }
 
   // ! Player season stats Methods

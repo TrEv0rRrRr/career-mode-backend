@@ -218,6 +218,25 @@ export class PlayersRepository implements PlayersRepositoryContract {
     });
   }
 
+  // ! Dev only!
+
+  async findCurrentClubs(
+    playerIds: number[],
+    careerId: number,
+  ): Promise<Map<number, number>> {
+    const currentClubs = await this.prisma.playerClub.findMany({
+      where: {
+        playerId: {
+          in: playerIds,
+        },
+        careerId,
+        endDate: null,
+      },
+    });
+
+    return new Map(currentClubs.map((pt) => [pt.playerId, pt.clubId]));
+  }
+
   // ! Player season stats Queries
 
   findPlayerSeasonStats(playerId: number, careerId: number) {
