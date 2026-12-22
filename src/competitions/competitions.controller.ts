@@ -10,9 +10,11 @@ import {
   Post,
   Put,
   Query,
+  Req,
 } from '@nestjs/common';
 import { ApiBody, ApiOperation, ApiQuery, ApiResponse } from '@nestjs/swagger';
 import { CompetitionFormat, CompetitionType } from '@prisma/client';
+import type { Request } from 'express';
 import { MatchResponseDto } from '../matches/dto/response/match-response.dto.ts';
 import { CompetitionsService } from './competitions.service.ts';
 import { ChangeEditionFinalStadiumDto } from './dto/change-edition-final-stadium.dto.ts';
@@ -76,7 +78,7 @@ export class CompetitionsController {
 
   // ! Competition Edition Endpoints
 
-  @Get(':competitionId/editions')
+  @Get(':careerId/:competitionId/editions')
   @ApiOperation({
     summary: 'Gets all the editions of a competition',
   })
@@ -89,12 +91,18 @@ export class CompetitionsController {
     description: 'Competition not found',
   })
   getEditionsByCompetition(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
     @Param('competitionId', ParseIntPipe) competitionId: number,
   ) {
-    return this.competitionsService.findEditionsByCompetition(competitionId);
+    return this.competitionsService.findEditionsByCompetition(
+      competitionId,
+      careerId,
+      req.user!.userId,
+    );
   }
 
-  @Get('/editions/:editionId')
+  @Get(':careerId/editions/:editionId')
   @ApiOperation({
     summary: 'Get an specific edition',
   })
@@ -111,12 +119,18 @@ export class CompetitionsController {
     description: 'Edition not found',
   })
   getCompetitionEditionById(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
     @Param('editionId', ParseIntPipe) editionId: number,
   ) {
-    return this.competitionsService.findCompetitionEditionById(editionId);
+    return this.competitionsService.findCompetitionEditionById(
+      editionId,
+      careerId,
+      req.user!.userId,
+    );
   }
 
-  @Get(':competitionId/editions/season/:seasonId')
+  @Get(':careerId/:competitionId/editions/season/:seasonId')
   @ApiOperation({
     summary: 'Get an specific edition by competition and season',
   })
@@ -137,16 +151,20 @@ export class CompetitionsController {
     description: 'Season not found',
   })
   getEditionByCompetitionAndSeason(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
     @Param('competitionId', ParseIntPipe) competitionId: number,
     @Param('seasonId', ParseIntPipe) seasonId: number,
   ) {
     return this.competitionsService.findEditionByCompetitionAndSeason(
+      careerId,
+      req.user!.userId,
       competitionId,
       seasonId,
     );
   }
 
-  @Get('/editions/season/current')
+  @Get(':careerId/editions/season/current')
   @ApiOperation({
     summary: 'Get all the editions that are being played in the current season',
   })
@@ -158,11 +176,17 @@ export class CompetitionsController {
     status: HttpStatus.NOT_FOUND,
     description: 'Season not found',
   })
-  getEditionsOfTheCurrentSeason() {
-    return this.competitionsService.findEditionsOfTheCurrentSeason();
+  getEditionsOfTheCurrentSeason(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
+  ) {
+    return this.competitionsService.findEditionsOfTheCurrentSeason(
+      careerId,
+      req.user!.userId,
+    );
   }
 
-  @Get('/editions/season/:seasonId')
+  @Get(':careerId/editions/season/:seasonId')
   @ApiOperation({
     summary: 'Get all the editions that are being played in the given season',
   })
@@ -174,11 +198,19 @@ export class CompetitionsController {
     status: HttpStatus.NOT_FOUND,
     description: 'Season not found',
   })
-  getEditionsBySeason(@Param('seasonId', ParseIntPipe) seasonId: number) {
-    return this.competitionsService.findEditionsBySeason(seasonId);
+  getEditionsBySeason(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
+    @Param('seasonId', ParseIntPipe) seasonId: number,
+  ) {
+    return this.competitionsService.findEditionsBySeason(
+      seasonId,
+      careerId,
+      req.user!.userId,
+    );
   }
 
-  @Post('/editions/season/current/create')
+  @Post(':careerId/editions/season/current/create')
   @ApiOperation({ summary: 'Create new editions for the current season' })
   @ApiResponse({
     status: HttpStatus.CREATED,
@@ -206,11 +238,19 @@ export class CompetitionsController {
       ],
     },
   })
-  createEditionsForTheCurrentSeason(@Body() data: CreateManyEditionsDto[]) {
-    return this.competitionsService.createEditionsForTheCurrentSeason(data);
+  createEditionsForTheCurrentSeason(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
+    @Body() data: CreateManyEditionsDto[],
+  ) {
+    return this.competitionsService.createEditionsForTheCurrentSeason(
+      careerId,
+      req.user!.userId,
+      data,
+    );
   }
 
-  @Patch('/editions/:editionId/final-stadium')
+  @Patch(':careerId/editions/:editionId/final-stadium')
   @ApiOperation({
     summary: 'Change the edition final stadium for another, if available',
   })
@@ -231,13 +271,20 @@ export class CompetitionsController {
     description: 'This stadium is already set for another competition edition',
   })
   changeEditionFinalStadium(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
     @Param('editionId', ParseIntPipe) editionId: number,
     @Body() data: ChangeEditionFinalStadiumDto,
   ) {
-    return this.competitionsService.changeEditionFinalStadium(editionId, data);
+    return this.competitionsService.changeEditionFinalStadium(
+      careerId,
+      req.user!.userId,
+      editionId,
+      data,
+    );
   }
 
-  @Patch(':competitionId/editions/:editionId')
+  @Patch(':careerId/:competitionId/editions/:editionId')
   @ApiOperation({
     summary:
       'Assign a winner and a runner-up club or national team to a competition edition',
@@ -300,11 +347,15 @@ export class CompetitionsController {
     },
   })
   assignClubsToCompetition(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
     @Param('competitionId', ParseIntPipe) competitionId: number,
     @Param('editionId', ParseIntPipe) editionId: number,
     @Body() data: UpdateCompetitionEditionDto,
   ) {
     return this.competitionsService.assignWinnerAndRunnerUp(
+      careerId,
+      req.user!.userId,
       competitionId,
       editionId,
       data,
@@ -313,7 +364,7 @@ export class CompetitionsController {
 
   // ! Competition Participant Endpoints
 
-  @Get('/editions/:competitionEditionId/clubs')
+  @Get(':careerId/editions/:competitionEditionId/clubs')
   @ApiOperation({
     summary:
       'Get the list of participants that are participating in the given competition',
@@ -331,14 +382,18 @@ export class CompetitionsController {
     description: 'Competition Edition not found',
   })
   getCompetitionParticipants(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
     @Param('competitionEditionId', ParseIntPipe) competitionEditionId: number,
   ) {
     return this.competitionsService.findAllCompetitionParticipants(
+      careerId,
+      req.user!.userId,
       competitionEditionId,
     );
   }
 
-  @Get('/editions/:competitionEditionId/standings')
+  @Get(':careerId/editions/:competitionEditionId/standings')
   @ApiOperation({
     summary: 'Get the standings of a league competition edition',
   })
@@ -355,12 +410,18 @@ export class CompetitionsController {
     description: 'Standings are only available for league competitions.',
   })
   getLeagueStandings(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
     @Param('competitionEditionId', ParseIntPipe) competitionEditionId: number,
   ) {
-    return this.competitionsService.findLeagueStandings(competitionEditionId);
+    return this.competitionsService.findLeagueStandings(
+      competitionEditionId,
+      careerId,
+      req.user!.userId,
+    );
   }
 
-  @Post('/editions/:competitionEditionId/clubs')
+  @Post(':careerId/editions/:competitionEditionId/clubs')
   @ApiOperation({
     summary:
       'Register participants to a competition (clubs, or national teams for NATIONAL_TEAMS competitions)',
@@ -392,16 +453,20 @@ export class CompetitionsController {
     },
   })
   registerParticipant(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
     @Param('competitionEditionId', ParseIntPipe) competitionEditionId: number,
     @Body() participantIds: number[],
   ) {
     return this.competitionsService.registerParticipant(
       competitionEditionId,
       participantIds,
+      careerId,
+      req.user!.userId,
     );
   }
 
-  @Put('/editions/:competitionEditionId/clubs')
+  @Put(':careerId/editions/:competitionEditionId/clubs')
   @ApiOperation({
     summary: 'Updates the entire list of participants for a competition',
   })
@@ -423,16 +488,20 @@ export class CompetitionsController {
     },
   })
   replaceCompetitionParticipants(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
     @Param('competitionEditionId', ParseIntPipe) competitionEditionId: number,
     @Body() participantIds: number[],
   ) {
     return this.competitionsService.replaceCompetitionParticipants(
+      careerId,
+      req.user!.userId,
       competitionEditionId,
       participantIds,
     );
   }
 
-  @Delete('/editions/:competitionEditionId/clubs/:clubId')
+  @Delete(':careerId/editions/:competitionEditionId/clubs/:clubId')
   @ApiOperation({
     summary: 'Deletes a participant from a competition',
   })
@@ -453,10 +522,14 @@ export class CompetitionsController {
     description: 'Competition Edition not found',
   })
   disqualifyParticipant(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
     @Param('competitionEditionId', ParseIntPipe) competitionEditionId: number,
     @Param('clubId', ParseIntPipe) clubId: number,
   ) {
     return this.competitionsService.deleteCompetitionParticipant(
+      careerId,
+      req.user!.userId,
       competitionEditionId,
       clubId,
     );
@@ -537,7 +610,7 @@ export class CompetitionsController {
     );
   }
 
-  @Get(':competitionId/edition/:competitionEditionId/groups')
+  @Get(':careerId/:competitionId/edition/:competitionEditionId/groups')
   @ApiOperation({
     summary: 'Get groups and standings for a competition edition',
   })
@@ -551,16 +624,20 @@ export class CompetitionsController {
       'Groups are only available for GROUPS_AND_KNOCKOUT competitions.',
   })
   getCompetitionGroups(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
     @Param('competitionId', ParseIntPipe) competitionId: number,
     @Param('competitionEditionId', ParseIntPipe) competitionEditionId: number,
   ) {
     return this.competitionsService.findCompetitionGroups(
+      careerId,
+      req.user!.userId,
       competitionId,
       competitionEditionId,
     );
   }
 
-  @Get('/editions/:competitionEditionId/matches')
+  @Get(':careerId/editions/:competitionEditionId/matches')
   @ApiOperation({ summary: 'Gets the fixture of a competition' })
   @ApiResponse({
     status: HttpStatus.OK,
@@ -572,9 +649,13 @@ export class CompetitionsController {
     description: 'Competition Edition not found',
   })
   getCompetitionFixture(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
     @Param('competitionEditionId', ParseIntPipe) competitionEditionId: number,
   ) {
     return this.competitionsService.findCompetitionEditionMatches(
+      careerId,
+      req.user!.userId,
       competitionEditionId,
     );
   }
