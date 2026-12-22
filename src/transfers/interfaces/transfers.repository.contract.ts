@@ -11,11 +11,11 @@ export interface TransfersRepositoryContract {
     careerId: number,
   ): Promise<PlayerClub | null>;
 
-  findById(id: number): Promise<Transfer | null>;
+  findById(id: number, careerId: number): Promise<Transfer | null>;
 
-  findAll(): Promise<Transfer[]>;
+  findAll(careerId: number): Promise<Transfer[]>;
 
-  findByType(type: TransferType): Promise<Transfer[]>;
+  findByType(type: TransferType, careerId: number): Promise<Transfer[]>;
 
   completeTransfer(
     currentClub: PlayerClub | null,
@@ -24,5 +24,5 @@ export interface TransfersRepositoryContract {
     careerId: number,
   ): Promise<unknown>;
 
-  deleteTransfer(id: number): Promise<unknown>;
+  deleteTransfer(id: number, careerId: number): Promise<unknown>;
 }

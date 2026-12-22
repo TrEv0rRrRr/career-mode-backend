@@ -27,17 +27,22 @@ export class TransfersRepository implements TransfersRepositoryContract {
     });
   }
 
-  findById(id: number) {
-    return this.prisma.transfer.findUnique({ where: { id } });
+  findById(id: number, careerId: number) {
+    return this.prisma.transfer.findUnique({
+      where: { id, season: { careerId } },
+    });
   }
 
-  findAll() {
-    return this.prisma.transfer.findMany({ orderBy: { fee: 'desc' } });
-  }
-
-  findByType(type: TransferType) {
+  findAll(careerId: number) {
     return this.prisma.transfer.findMany({
-      where: { type },
+      where: { season: { careerId } },
+      orderBy: { fee: 'desc' },
+    });
+  }
+
+  findByType(type: TransferType, careerId: number) {
+    return this.prisma.transfer.findMany({
+      where: { type, season: { careerId } },
       orderBy: { fee: 'desc' },
     });
   }
@@ -93,7 +98,7 @@ export class TransfersRepository implements TransfersRepositoryContract {
     });
   }
 
-  deleteTransfer(id: number) {
-    return this.prisma.transfer.delete({ where: { id } });
+  deleteTransfer(id: number, careerId: number) {
+    return this.prisma.transfer.delete({ where: { id, season: { careerId } } });
   }
 }

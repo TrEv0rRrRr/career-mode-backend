@@ -8,9 +8,13 @@ import {
   ParseIntPipe,
   Post,
   Query,
+  Req,
+  UseGuards,
 } from '@nestjs/common';
 import { ApiOperation, ApiQuery, ApiResponse } from '@nestjs/swagger';
 import { TransferType } from '@prisma/client';
+import type { Request } from 'express';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.ts';
 import { CreateTransferDto } from './dto/create-transfer.dto.ts';
 import {
   TransferTypeOptionalQueryDto,
@@ -19,10 +23,11 @@ import {
 import { TransfersService } from './transfers.service.ts';
 
 @Controller('transfers')
+@UseGuards(JwtAuthGuard)
 export class TransfersController {
   constructor(private readonly transfersService: TransfersService) {}
 
-  @Get()
+  @Get(':careerId')
   @ApiOperation({
     summary: 'Gets all transfers or filters them by type',
   })
@@ -36,14 +41,22 @@ export class TransfersController {
     enum: TransferType,
     description: 'Filter transfers by type',
   })
-  getTransfers(@Query() query: TransferTypeOptionalQueryDto) {
+  getTransfers(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
+    @Query() query: TransferTypeOptionalQueryDto,
+  ) {
     if (query.type)
-      return this.transfersService.findTransfersByType(query.type);
+      return this.transfersService.findTransfersByType(
+        query.type,
+        careerId,
+        req.user!.userId,
+      );
 
-    return this.transfersService.findTransfers();
+    return this.transfersService.findTransfers(careerId, req.user!.userId);
   }
 
-  @Post()
+  @Post(':careerId')
   @ApiOperation({ summary: 'Completes a new transfer' })
   @ApiResponse({
     status: HttpStatus.CREATED,
@@ -93,13 +106,20 @@ export class TransfersController {
     description: 'Select the transfer type',
   })
   completeTransfer(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
     @Body() data: CreateTransferDto,
     @Query() query: TransferTypeRequiredQueryDto,
   ) {
-    return this.transfersService.completeTransfer(data, query.type);
+    return this.transfersService.completeTransfer(
+      careerId,
+      req.user!.userId,
+      data,
+      query.type,
+    );
   }
 
-  @Delete(':transferId')
+  @Delete(':careerId/:transferId')
   @ApiOperation({ summary: 'Deletes a transfer. Development purposes only!' })
   @ApiResponse({
     status: HttpStatus.NO_CONTENT,
@@ -109,7 +129,15 @@ export class TransfersController {
     status: HttpStatus.NOT_FOUND,
     description: 'Transfer not found',
   })
-  deleteTransfer(@Param('transferId', ParseIntPipe) transferId: number) {
-    return this.transfersService.deleteTransfer(transferId);
+  deleteTransfer(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
+    @Param('transferId', ParseIntPipe) transferId: number,
+  ) {
+    return this.transfersService.deleteTransfer(
+      transferId,
+      careerId,
+      req.user!.userId,
+    );
   }
 }

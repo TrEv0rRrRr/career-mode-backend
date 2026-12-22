@@ -4,6 +4,7 @@ import { PlayerNotFoundException } from '../players/exceptions/player-not-found.
 import { SeasonsService } from '../seasons/seasons.service.ts';
 import { CreateTransferDto } from './dto/create-transfer.dto.ts';
 
+import { CareersService } from '../careers/careers.service.ts';
 import { ClubNotFoundException } from '../clubs/exceptions/club-not-found.exception.ts';
 import { SeasonNotFoundException } from '../seasons/exceptions/season-not-found.exception.ts';
 import { TransferNotFoundException } from './exceptions/transfer-not-found.exception.ts';
@@ -14,22 +15,33 @@ export class TransfersService {
   constructor(
     private repo: TransfersRepository,
     private seasonService: SeasonsService,
+    private careersService: CareersService,
   ) {}
 
-  findTransfers() {
-    return this.repo.findAll();
+  async findTransfers(careerId: number, userId: number) {
+    await this.careersService.findCareerById(careerId, userId);
+
+    return this.repo.findAll(careerId);
   }
 
-  async findTransferById(transferId: number) {
-    const transfer = await this.repo.findById(transferId);
+  async findTransferById(transferId: number, careerId: number, userId: number) {
+    await this.careersService.findCareerById(careerId, userId);
+
+    const transfer = await this.repo.findById(transferId, careerId);
 
     if (!transfer) throw new TransferNotFoundException();
 
     return transfer;
   }
 
-  findTransfersByType(type: TransferType) {
-    return this.repo.findByType(type);
+  async findTransfersByType(
+    type: TransferType,
+    careerId: number,
+    userId: number,
+  ) {
+    await this.careersService.findCareerById(careerId, userId);
+
+    return this.repo.findByType(type, careerId);
   }
 
   async completeTransfer(
@@ -107,9 +119,9 @@ export class TransfersService {
     return this.repo.completeTransfer(currentClub, data, type, season.careerId);
   }
 
-  async deleteTransfer(transferId: number) {
-    await this.findTransferById(transferId);
+  async deleteTransfer(transferId: number, careerId: number, userId: number) {
+    await this.findTransferById(transferId, careerId, userId);
 
-    return this.repo.deleteTransfer(transferId);
+    return this.repo.deleteTransfer(transferId, careerId);
   }
 }
