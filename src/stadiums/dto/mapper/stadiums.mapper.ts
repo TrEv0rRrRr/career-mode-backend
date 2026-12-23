@@ -12,14 +12,14 @@ export class StadiumMapper {
     return {
       id: s.id,
       name: s.name,
-      country: s.country,
+      countryId: s.countryId,
       capacity: s.capacity,
       openingDate: s.openingDate,
       ...(haveHomeClub && {
         homeClub: {
           id: club.id,
           name: club.name,
-          country: club.country,
+          countryId: club.countryId,
           confederation: club.confederation,
         },
       }),

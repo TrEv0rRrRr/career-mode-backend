@@ -8,7 +8,7 @@ export type PlayerNationalTeam = {
     id: number;
     name: string;
     birthDate: Date;
-    nationality: string;
+    countryId: number;
     preferredFoot: PreferredFoot;
     overall: number;
     height: Decimal;
@@ -29,7 +29,7 @@ export type NationalTeamManagerType = {
     id: number;
     name: string;
     birthDate: Date;
-    nationality: string;
+    countryId: number;
   };
 } & {
   id: number;

@@ -12,12 +12,13 @@ export class CreateStadiumDto {
   name!: string;
 
   @ApiProperty({
-    example: 'Spain',
-    description: 'The country where the stadium is located',
+    example: 1,
+    description: 'The ID of the country where the stadium is located',
   })
   @IsNotEmpty()
-  @IsString()
-  country!: string;
+  @IsInt()
+  @Min(1)
+  countryId!: number;
 
   @ApiProperty({
     example: 105000,

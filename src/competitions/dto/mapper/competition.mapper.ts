@@ -40,7 +40,7 @@ export class CompetitionMapper {
         club: {
           id: pt.clubId,
           name: pt.club.name,
-          country: pt.club.country,
+          countryId: pt.club.countryId,
           confederation: pt.club.confederation,
         },
       }),
@@ -69,13 +69,13 @@ export class CompetitionMapper {
     const winnerClub = {
       id: cE.winnerClubId,
       name: cE.winnerClub?.name,
-      country: cE.winnerClub?.country,
+      countryId: cE.winnerClub?.countryId,
       confederation: cE.winnerClub?.confederation,
     };
     const runnerUpClub = {
       id: cE.runnerUpClubId,
       name: cE.runnerUpClub?.name,
-      country: cE.runnerUpClub?.country,
+      countryId: cE.runnerUpClub?.countryId,
       confederation: cE.runnerUpClub?.confederation,
     };
     const winnerNationalTeam = {
@@ -101,7 +101,7 @@ export class CompetitionMapper {
       finalStadium: {
         id: cE.finalStadiumId,
         name: cE.stadium?.name,
-        country: cE.stadium?.country,
+        countryId: cE.stadium?.countryId,
       },
       ...(isANationalTeamsCompetition
         ? {
@@ -128,7 +128,7 @@ export class CompetitionMapper {
       club: {
         id: pt.clubId,
         name: pt.club.name,
-        country: pt.club.country,
+        countryId: pt.club.countryId,
         confederation: pt.club.confederation,
       },
     };
@@ -150,7 +150,7 @@ export class CompetitionMapper {
       club: {
         id: leagueStandings.clubId,
         name: leagueStandings.club.name,
-        country: leagueStandings.club.country,
+        countryId: leagueStandings.club.countryId,
         confederation: leagueStandings.club.confederation,
       },
     };

@@ -44,9 +44,9 @@ export class ClubsRepository implements ClubsRepositoryContract {
     });
   }
 
-  findByCountry(country: string) {
+  findByCountryId(countryId: number) {
     return this.prisma.club.findMany({
-      where: { country },
+      where: { countryId },
       include: clubInclude,
     });
   }

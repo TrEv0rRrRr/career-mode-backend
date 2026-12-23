@@ -17,18 +17,18 @@ export class SeasonMapper {
       player: {
         id: transfer.playerId,
         name: transfer.player.name,
-        nationality: transfer.player.nationality,
+        countryId: transfer.player.countryId,
       },
       fromClub: {
         id: transfer.fromClubId,
         name: transfer.fromClub?.name,
-        country: transfer.fromClub?.country,
+        countryId: transfer.fromClub?.countryId,
         confederation: transfer.fromClub?.confederation,
       },
       toClub: {
         id: transfer.toClubId,
         name: transfer.toClub?.name,
-        country: transfer.toClub?.country,
+        countryId: transfer.toClub?.countryId,
         confederation: transfer.toClub?.confederation,
       },
     }));
@@ -44,7 +44,7 @@ export class SeasonMapper {
         club: {
           id: tss.clubId,
           name: tss.club.name,
-          country: tss.club.country,
+          countryId: tss.club.countryId,
           confederation: tss.club.confederation,
         },
       }));
@@ -58,7 +58,7 @@ export class SeasonMapper {
         winnerClub: {
           id: cE.winnerClubId,
           name: cE.winnerClub?.name,
-          country: cE.winnerClub?.country,
+          countryId: cE.winnerClub?.countryId,
           confederation: cE.winnerClub?.confederation,
         },
         winnerNationalTeam: {
@@ -93,7 +93,7 @@ export class SeasonMapper {
       club: {
         id: c.clubId,
         name: c.club.name,
-        country: c.club.country,
+        countryId: c.club.countryId,
         confederation: c.club.confederation,
       },
     };

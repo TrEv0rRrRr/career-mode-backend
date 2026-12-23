@@ -58,8 +58,8 @@ export class ClubsController {
     description: 'Gets the clubs',
   })
   getAllClubs(@Query() query: ClubQueryDto) {
-    if (query.country) {
-      return this.clubsService.findClubsByCountry(query.country);
+    if (query.countryId) {
+      return this.clubsService.findClubsByCountryId(query.countryId);
     }
 
     if (query.leagueId) {

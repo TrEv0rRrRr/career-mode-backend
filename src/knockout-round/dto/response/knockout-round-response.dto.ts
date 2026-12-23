@@ -11,7 +11,6 @@ export class KnockoutRoundResponseDto {
   qualifiedNationalTeams!: {
     id: number;
     name: string;
-    logo: string | null;
     confederation: Confederation;
   }[];
 }

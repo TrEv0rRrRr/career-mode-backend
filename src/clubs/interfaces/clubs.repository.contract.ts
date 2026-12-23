@@ -19,7 +19,7 @@ export interface ClubsRepositoryContract {
 
   findByLeague(leagueId: number): Promise<Club[]>;
 
-  findByCountry(country: string): Promise<Club[]>;
+  findByCountryId(countryId: number): Promise<Club[]>;
 
   findByName(name: string): Promise<Club | null>;
 

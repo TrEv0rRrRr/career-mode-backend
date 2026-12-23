@@ -72,7 +72,6 @@ describe('knockout winner resolution for national teams', () => {
         name: 'International Cup',
         type: CompetitionType.NATIONAL_TEAMS,
         format: CompetitionFormat.KNOCKOUT,
-        logo: null,
         hasThirdPlaceMatch: false,
         maxTeamsNumber: 32,
         hasTwoLeggedKnockout: false,

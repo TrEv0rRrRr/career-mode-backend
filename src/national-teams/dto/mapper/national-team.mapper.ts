@@ -50,7 +50,7 @@ export class NationalTeamMapper {
       manager: {
         id: mnt.managerId,
         name: mnt.manager.name,
-        nationality: mnt.manager.nationality,
+        countryId: mnt.manager.countryId,
       },
     };
   }

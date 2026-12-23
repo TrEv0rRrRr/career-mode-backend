@@ -20,7 +20,7 @@ export type PlayerClubs = {
     id: number;
     name: string;
     shortName: string;
-    country: string;
+    countryId: number;
     foundationDate: Date;
     primaryColor: string;
     secondaryColor: string;
@@ -63,7 +63,7 @@ export type PlayerClubSeasonStats = {
     id: number;
     name: string;
     shortName: string;
-    country: string;
+    countryId: number;
     foundationDate: Date;
     primaryColor: string;
     secondaryColor: string;
@@ -114,8 +114,7 @@ export type PlayerNationalTeam = {
 export class PlayerResponseDto {
   id!: number;
   name!: string;
-  face!: string | null;
-  nationality!: string;
+  countryId!: number;
   birthDate!: Date;
   preferredFoot!: PreferredFoot;
   overall!: number;

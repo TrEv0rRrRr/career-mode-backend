@@ -7,7 +7,7 @@ import { NationalTeamSummary } from '../../../national-teams/dto/response/nation
 type PlayerTransferResponseDto = {
   id: number;
   name: string;
-  nationality: string;
+  countryId: number;
 };
 
 export type TransfersResponse = {
@@ -25,7 +25,7 @@ export type TSS = {
     id: number;
     name: string;
     shortName: string;
-    country: string;
+    countryId: number;
     foundationDate: Date;
     primaryColor: string;
     secondaryColor: string;

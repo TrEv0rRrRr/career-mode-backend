@@ -28,12 +28,13 @@ export class CreateClubDto {
   shortName!: string;
 
   @ApiProperty({
-    example: 'Spain',
-    description: 'The country were the club was founded',
+    example: 1,
+    description: 'The ID of the country where the club was founded',
   })
   @IsNotEmpty()
-  @IsString()
-  country!: string;
+  @IsInt()
+  @Min(1)
+  countryId!: number;
 
   @ApiProperty({
     enum: Confederation,

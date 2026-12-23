@@ -7,7 +7,7 @@ export type ManagerClubType = {
     name: string;
     id: number;
     confederation: Confederation;
-    country: string;
+    countryId: number;
     shortName: string;
     foundationDate: Date;
     primaryColor: string;
@@ -45,7 +45,7 @@ export type ManagerNationalTeamType = {
 export class ManagerResponseDto {
   id!: number;
   name!: string;
-  nationality!: string;
+  countryId!: number;
   birthDate!: Date;
 }
 

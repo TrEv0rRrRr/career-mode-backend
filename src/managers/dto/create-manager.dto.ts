@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsDate, IsNotEmpty, IsString } from 'class-validator';
+import { IsDate, IsInt, IsNotEmpty, IsString, Min } from 'class-validator';
 
 export class CreateManagerDto {
   @ApiProperty({
@@ -21,10 +21,11 @@ export class CreateManagerDto {
   birthDate!: Date;
 
   @ApiProperty({
-    example: 'Germany',
-    description: 'The nationality of the manger',
+    example: 3,
+    description: 'The ID of the manager country',
   })
   @IsNotEmpty()
-  @IsString()
-  nationality!: string;
+  @IsInt()
+  @Min(1)
+  countryId!: number;
 }

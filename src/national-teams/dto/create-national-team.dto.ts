@@ -69,4 +69,13 @@ export class CreateNationalTeamDto {
   @IsInt()
   @Min(1)
   stadiumId!: number;
+
+  @ApiProperty({
+    example: 1,
+    description: 'The ID of the country represented by the national team',
+  })
+  @IsNotEmpty()
+  @IsInt()
+  @Min(1)
+  countryId!: number;
 }

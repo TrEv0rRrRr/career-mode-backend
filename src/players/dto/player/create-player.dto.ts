@@ -9,7 +9,6 @@ import {
   IsNumber,
   IsString,
   Max,
-  MaxLength,
   Min,
 } from 'class-validator';
 
@@ -32,13 +31,13 @@ export class CreatePlayerDto {
   birthDate!: Date;
 
   @ApiProperty({
-    example: 'Spain',
-    description: 'The nationality of the player',
+    example: 1,
+    description: 'The ID of the player country',
   })
-  @IsString()
   @IsNotEmpty()
-  @MaxLength(50)
-  nationality!: string;
+  @IsInt()
+  @Min(1)
+  countryId!: number;
 
   @ApiProperty({
     example: PreferredFoot.LEFT,

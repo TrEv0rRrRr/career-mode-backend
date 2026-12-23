@@ -10,15 +10,13 @@ export class KnockoutRoundMapper {
     const qualifiedClubs: ClubSummary[] = kR.qualifiedClubs.map(({ club }) => ({
       id: club.id,
       name: club.name,
-      logo: club.logo,
-      country: club.country,
+      countryId: club.countryId,
       confederation: club.confederation,
     }));
     const qualifiedNationalTeams = kR.qualifiedNationalTeams.map(
       ({ nationalTeam }) => ({
         id: nationalTeam.id,
         name: nationalTeam.name,
-        logo: nationalTeam.logo,
         confederation: nationalTeam.confederation,
       }),
     );

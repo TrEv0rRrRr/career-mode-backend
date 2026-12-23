@@ -144,7 +144,7 @@ export class NationalTeamsService {
         'The player is already called up for a national team',
       );
 
-    if (player.nationality !== nt.name)
+    if (player.countryId !== nt.countryId)
       throw new BadRequestException(
         'The player cannot be called up for this national team',
       );

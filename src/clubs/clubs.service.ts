@@ -52,8 +52,8 @@ export class ClubsService {
     return clubs.map((t) => ClubMapper.toResponse(t));
   }
 
-  async findClubsByCountry(country: string) {
-    const clubs = await this.repo.findByCountry(country);
+  async findClubsByCountryId(countryId: number) {
+    const clubs = await this.repo.findByCountryId(countryId);
     return clubs.map((t) => ClubMapper.toResponse(t));
   }
 

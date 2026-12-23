@@ -13,7 +13,7 @@ export type LeagueStandings = {
     id: number;
     name: string;
     shortName: string;
-    country: string;
+    countryId: number;
     foundationDate: Date;
     primaryColor: string;
     secondaryColor: string;
@@ -41,7 +41,7 @@ export type ParticipantClubType = {
     id: number;
     name: string;
     shortName: string;
-    country: string;
+    countryId: number;
     foundationDate: Date;
     primaryColor: string;
     secondaryColor: string;

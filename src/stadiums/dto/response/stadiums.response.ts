@@ -4,7 +4,7 @@ import { NationalTeamSummary } from '../../../national-teams/dto/response/nation
 export class StadiumResponseDto {
   id!: number;
   name!: string;
-  country!: string;
+  countryId!: number;
   capacity!: number;
   openingDate!: Date;
   homeClub?: ClubSummary;

@@ -1,15 +1,17 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsInt, IsOptional, IsString, Min } from 'class-validator';
+import { IsInt, IsOptional, Min } from 'class-validator';
 
 export class ClubQueryDto {
   @ApiPropertyOptional({
-    example: 'Spain',
-    description: 'The country where the club was founded',
+    example: 1,
+    description: 'The ID of the country where the club was founded',
   })
   @IsOptional()
-  @IsString()
-  country?: string;
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  countryId?: number;
 
   @ApiPropertyOptional({
     example: 2,
