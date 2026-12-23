@@ -4,6 +4,7 @@ import { AuthModule } from './auth/auth.module.ts';
 import { CareersModule } from './careers/careers.module.ts';
 import { ClubsModule } from './clubs/clubs.module.ts';
 import { CompetitionsModule } from './competitions/competitions.module.ts';
+import { CountriesModule } from './countries/countries.module.ts';
 import { ImagesModule } from './images/images.module.ts';
 import { KnockoutRoundModule } from './knockout-round/knockout-round.module.ts';
 import { MailModule } from './mail/mail.module.ts';
@@ -43,6 +44,7 @@ import { UsersModule } from './users/users.module.ts';
     UsersModule,
     PasswordResetTokensModule,
     MailModule,
+    CountriesModule,
   ],
 })
 export class AppModule {}
