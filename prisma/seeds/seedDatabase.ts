@@ -1,7 +1,8 @@
-import { PrismaClient } from '@prisma/client';
 import type { Career } from '@prisma/client';
+import { PrismaClient } from '@prisma/client';
 import { clubs } from './data/clubs.ts';
 import { competitions } from './data/competitions.ts';
+import { countries } from './data/countries.ts';
 import { managerClubs } from './data/managerClubs.ts';
 import { managerNationalTeams } from './data/managerNationalTeams.ts';
 import { managers } from './data/managers.ts';
@@ -15,6 +16,7 @@ import { stadiums } from './data/stadiums.ts';
 export const seedDatabase = async (prisma: PrismaClient) => {
   await prisma.$transaction(async (tx) => {
     await Promise.all([
+      tx.country.createMany({ data: countries, skipDuplicates: true }),
       tx.player.createMany({ data: barcelona, skipDuplicates: true }),
       tx.competition.createMany({ data: competitions, skipDuplicates: true }),
       tx.manager.createMany({ data: managers, skipDuplicates: true }),
