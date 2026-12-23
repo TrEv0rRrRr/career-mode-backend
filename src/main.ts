@@ -20,6 +20,7 @@ async function bootstrap() {
       'Backend API for a football career mode simulator, built with NestJS, TypeScript, and Prisma.',
     )
     .setVersion('2.0.0')
+    .addBearerAuth()
     .build();
 
   const document = SwaggerModule.createDocument(app, config);
