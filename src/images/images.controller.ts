@@ -14,12 +14,14 @@ import {
   Put,
   Query,
   UploadedFile,
+  UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import type { Express } from 'express';
 
 import {
+  ApiBearerAuth,
   ApiBody,
   ApiConsumes,
   ApiOperation,
@@ -28,6 +30,7 @@ import {
 } from '@nestjs/swagger';
 import { ImageEntityType } from '@prisma/client';
 import type { Multer } from 'multer';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.ts';
 import { ImageQueryDto } from './dto/image-query.dto.ts';
 import { UpdateImageDto } from './dto/update-image.dto.ts';
 import { ImagesService } from './images.service.ts';
@@ -163,6 +166,8 @@ export class ImagesController {
     );
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
   @Put('/:entityId/create-or-update')
   @ApiOperation({
     summary: 'Upload an image or update an entity image if already exists one',
@@ -219,6 +224,8 @@ export class ImagesController {
     );
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
   @Patch('/update/:entityId')
   @ApiOperation({ summary: 'Update the metadata of an image' })
   @ApiResponse({
@@ -247,6 +254,8 @@ export class ImagesController {
     );
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
   @Delete('/delete/:entityId')
   @ApiOperation({ summary: 'Delete an image' })
   @ApiResponse({
