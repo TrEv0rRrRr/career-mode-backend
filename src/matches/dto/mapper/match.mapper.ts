@@ -24,6 +24,7 @@ export class MatchMapper {
       competition: {
         id: match.competitionEdition.competitionId,
         name: match.competitionEdition.competition.name,
+        countryId: match.competitionEdition.competition.countryId,
       },
       matchday: match.matchday,
       homePenaltyGoals: match.homePenaltyGoals,

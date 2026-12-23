@@ -54,6 +54,7 @@ export class SeasonMapper {
         competition: {
           id: cE.competitionId,
           name: cE.competition.name,
+          countryId: cE.competition.countryId,
         },
         winnerClub: {
           id: cE.winnerClubId,
