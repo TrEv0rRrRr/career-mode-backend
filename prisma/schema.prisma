@@ -83,6 +83,7 @@ enum ImageEntityType {
   COMPETITIONS
   STADIUMS
   MANAGERS
+  COUNTRIES
 }
 
 enum UserRole {
@@ -107,6 +108,9 @@ model Player {
   potential     Int
   height        Decimal       @db.Decimal(3, 2)
   weight        Int
+  countryId     Int           @map("country_id")
+
+  country Country @relation(fields: [countryId], references: [id])
 
   matchPlayerStats      MatchPlayerStats[]
   transfers             Transfer[]
@@ -128,13 +132,15 @@ model Manager {
   managerClubs         ManagerClub[]
   managerNationalTeams ManagerNationalTeam[]
 
+  countryId Int     @map("country_id")
+  country   Country @relation(fields: [countryId], references: [id])
+
   @@map("manager")
 }
 
 model Competition {
   id                   Int               @id @default(autoincrement())
   name                 String            @unique
-  confederation        Confederation?
   type                 CompetitionType
   format               CompetitionFormat
   hasThirdPlaceMatch   Boolean           @default(false)
@@ -142,7 +148,10 @@ model Competition {
   hasTwoLeggedKnockout Boolean           @default(false)
   groups               Int?
   teamsPerGroup        Int?
+  confederation        Confederation?
+  countryId            Int?              @map("country_id")
 
+  country             Country?             @relation(fields: [countryId], references: [id])
   clubs               Club[]
   competitionEditions CompetitionEdition[]
 
@@ -152,10 +161,11 @@ model Competition {
 model Stadium {
   id          Int      @id @default(autoincrement())
   name        String   @unique
-  country     String
   capacity    Int
   openingDate DateTime @map("opening_date") @db.Date
+  countryId   Int      @map("country_id")
 
+  country             Country              @relation(fields: [countryId], references: [id])
   matches             Match[]
   clubs               Club[]
   competitionEditions CompetitionEdition[]
@@ -214,6 +224,22 @@ model Image {
 
   @@unique([entityType, entityId])
   @@map("image")
+}
+
+model Country {
+  id            Int           @id @default(autoincrement())
+  name          String        @unique
+  code          String        @unique
+  confederation Confederation
+
+  clubs         Club[]
+  nationalTeams NationalTeam[]
+  stadiums      Stadium[]
+  competitions  Competition[]
+  managers      Manager[]
+  players       Player[]
+
+  @@map("country")
 }
 
 model Match {
@@ -337,16 +363,17 @@ model Club {
   id             Int           @id @default(autoincrement())
   name           String        @unique
   shortName      String        @map("short_name")
-  country        String
   confederation  Confederation
   foundationDate DateTime      @map("foundation_date") @db.Date
   primaryColor   String        @map("primary_color")
   secondaryColor String        @map("secondary_color")
   stadiumId      Int           @map("stadium_id")
   leagueId       Int           @map("league_id")
+  countryId      Int           @map("country_id")
 
   stadium     Stadium     @relation(fields: [stadiumId], references: [id])
   competition Competition @relation(fields: [leagueId], references: [id])
+  country     Country     @relation(fields: [countryId], references: [id])
 
   homeMatches Match[] @relation("HomeClub")
 
@@ -384,8 +411,10 @@ model NationalTeam {
   secondaryColor String        @map("secondary_color")
   stadiumId      Int           @map("stadium_id")
   confederation  Confederation
+  countryId Int     @map("country_id")
 
-  stadium Stadium @relation(fields: [stadiumId], references: [id])
+  stadium   Stadium @relation(fields: [stadiumId], references: [id])
+  country   Country @relation(fields: [countryId], references: [id])
 
   homeMatches   Match[] @relation("HomeNationalTeam")
   awayMatches   Match[] @relation("AwayNationalTeam")
