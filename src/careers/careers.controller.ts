@@ -35,6 +35,20 @@ export class CareersController {
     return this.careersService.findCareers(req.user!.userId);
   }
 
+  @Get('current')
+  @ApiOperation({ summary: 'Get the current career' })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Gets the career',
+  })
+  @ApiResponse({
+    status: HttpStatus.NOT_FOUND,
+    description: 'Career not found',
+  })
+  getCurrentCareer(@Req() req: Request) {
+    return this.careersService.findCurrentCareer(req.user!.userId);
+  }
+
   @Get(':id')
   @ApiOperation({ summary: 'Get a career by its id' })
   @ApiResponse({
@@ -49,21 +63,7 @@ export class CareersController {
     return this.careersService.findCareerById(id, req.user!.userId);
   }
 
-  @Get('/current')
-  @ApiOperation({ summary: 'Get the current career' })
-  @ApiResponse({
-    status: HttpStatus.OK,
-    description: 'Gets the career',
-  })
-  @ApiResponse({
-    status: HttpStatus.NOT_FOUND,
-    description: 'Career not found',
-  })
-  getCurrentCareer(@Req() req: Request) {
-    return this.careersService.findCurrentCareer(req.user!.userId);
-  }
-
-  @Get('/current/club/:clubId')
+  @Get('current/club/:clubId')
   @ApiOperation({ summary: 'Get the current career by club id' })
   @ApiResponse({
     status: HttpStatus.OK,
@@ -83,7 +83,7 @@ export class CareersController {
     );
   }
 
-  @Patch('/current/complete')
+  @Patch('current/complete')
   @ApiOperation({ summary: 'Complete the current career' })
   @ApiResponse({
     status: HttpStatus.OK,
