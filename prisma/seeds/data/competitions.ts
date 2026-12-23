@@ -5,15 +5,7 @@ import {
 } from '@prisma/client';
 
 export const competitions = [
-  {
-    name: 'Bundesliga',
-    type: CompetitionType.LEAGUE,
-    format: CompetitionFormat.LEAGUE,
-    confederation: Confederation.UEFA,
-    hasThirdPlaceMatch: false,
-    maxTeamsNumber: 18,
-    hasTwoLeggedKnockout: false,
-  },
+  // LEAGUES
   {
     name: 'LaLiga',
     type: CompetitionType.LEAGUE,
@@ -22,6 +14,7 @@ export const competitions = [
     hasThirdPlaceMatch: false,
     maxTeamsNumber: 20,
     hasTwoLeggedKnockout: false,
+    countryId: 1,
   },
   {
     name: 'Premier League',
@@ -31,6 +24,7 @@ export const competitions = [
     hasThirdPlaceMatch: false,
     maxTeamsNumber: 20,
     hasTwoLeggedKnockout: false,
+    countryId: 2,
   },
   {
     name: 'Serie A',
@@ -40,6 +34,7 @@ export const competitions = [
     hasThirdPlaceMatch: false,
     maxTeamsNumber: 20,
     hasTwoLeggedKnockout: false,
+    countryId: 3,
   },
   {
     name: 'Ligue 1',
@@ -49,16 +44,20 @@ export const competitions = [
     hasThirdPlaceMatch: false,
     maxTeamsNumber: 20,
     hasTwoLeggedKnockout: false,
+    countryId: 4,
   },
   {
-    name: 'DFB-Pokal',
-    type: CompetitionType.CUP,
-    format: CompetitionFormat.KNOCKOUT,
+    name: 'Bundesliga',
+    type: CompetitionType.LEAGUE,
+    format: CompetitionFormat.LEAGUE,
     confederation: Confederation.UEFA,
     hasThirdPlaceMatch: false,
     maxTeamsNumber: 18,
     hasTwoLeggedKnockout: false,
+    countryId: 5,
   },
+
+  // NATIONAL CUPS
   {
     name: 'Copa Del Rey',
     type: CompetitionType.CUP,
@@ -67,6 +66,7 @@ export const competitions = [
     hasThirdPlaceMatch: false,
     maxTeamsNumber: 32,
     hasTwoLeggedKnockout: false,
+    countryId: 1,
   },
   {
     name: 'FA Cup',
@@ -76,6 +76,7 @@ export const competitions = [
     hasThirdPlaceMatch: false,
     maxTeamsNumber: 32,
     hasTwoLeggedKnockout: false,
+    countryId: 2,
   },
   {
     name: 'Coppa Italia',
@@ -85,6 +86,7 @@ export const competitions = [
     hasThirdPlaceMatch: false,
     maxTeamsNumber: 32,
     hasTwoLeggedKnockout: false,
+    countryId: 3,
   },
   {
     name: 'Coupe de France',
@@ -94,16 +96,20 @@ export const competitions = [
     hasThirdPlaceMatch: false,
     maxTeamsNumber: 32,
     hasTwoLeggedKnockout: false,
+    countryId: 4,
   },
   {
-    name: 'DFL-Supercup',
-    type: CompetitionType.SUPER_CUP,
-    format: CompetitionFormat.SUPER_CUP,
+    name: 'DFB-Pokal',
+    type: CompetitionType.CUP,
+    format: CompetitionFormat.KNOCKOUT,
     confederation: Confederation.UEFA,
     hasThirdPlaceMatch: false,
-    maxTeamsNumber: 2,
+    maxTeamsNumber: 18,
     hasTwoLeggedKnockout: false,
+    countryId: 5,
   },
+
+  // SUPER CUPS
   {
     name: 'Supercopa De España',
     type: CompetitionType.SUPER_CUP,
@@ -112,6 +118,7 @@ export const competitions = [
     hasThirdPlaceMatch: false,
     maxTeamsNumber: 2,
     hasTwoLeggedKnockout: false,
+    countryId: 1,
   },
   {
     name: 'The FA Community Shield',
@@ -121,6 +128,7 @@ export const competitions = [
     hasThirdPlaceMatch: false,
     maxTeamsNumber: 2,
     hasTwoLeggedKnockout: false,
+    countryId: 2,
   },
   {
     name: 'Supercoppa Italiana',
@@ -130,6 +138,7 @@ export const competitions = [
     hasThirdPlaceMatch: false,
     maxTeamsNumber: 2,
     hasTwoLeggedKnockout: false,
+    countryId: 3,
   },
   {
     name: 'Trophée Des Champions',
@@ -139,7 +148,20 @@ export const competitions = [
     hasThirdPlaceMatch: false,
     maxTeamsNumber: 2,
     hasTwoLeggedKnockout: false,
+    countryId: 4,
   },
+  {
+    name: 'DFL-Supercup',
+    type: CompetitionType.SUPER_CUP,
+    format: CompetitionFormat.SUPER_CUP,
+    confederation: Confederation.UEFA,
+    hasThirdPlaceMatch: false,
+    maxTeamsNumber: 2,
+    hasTwoLeggedKnockout: false,
+    countryId: 5,
+  },
+
+  // INTERNATIONAL
   {
     name: 'UEFA Champions League',
     type: CompetitionType.INTERNATIONAL,

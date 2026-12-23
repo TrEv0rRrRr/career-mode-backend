@@ -4,7 +4,7 @@ export const barcelona = [
   {
     name: 'Joan García',
     birthDate: new Date('2001-05-04'),
-    nationality: 'Spain',
+    countryId: 1,
     preferredFoot: PreferredFoot.RIGHT,
     overall: 84,
     potential: 90,
@@ -14,7 +14,7 @@ export const barcelona = [
   {
     name: 'Wojciech Szczesny',
     birthDate: new Date('1990-04-18'),
-    nationality: 'Poland',
+    countryId: 32,
     preferredFoot: PreferredFoot.RIGHT,
     overall: 82,
     potential: 82,
@@ -24,7 +24,7 @@ export const barcelona = [
   {
     name: 'Ronald Araújo',
     birthDate: new Date('1999-03-07'),
-    nationality: 'Uruguay',
+    countryId: 14,
     preferredFoot: PreferredFoot.RIGHT,
     overall: 84,
     potential: 89,
@@ -34,7 +34,7 @@ export const barcelona = [
   {
     name: 'Pau Cubarsí',
     birthDate: new Date('2007-01-22'),
-    nationality: 'Spain',
+    countryId: 1,
     preferredFoot: PreferredFoot.RIGHT,
     overall: 83,
     potential: 94,
@@ -44,7 +44,7 @@ export const barcelona = [
   {
     name: 'Eric García',
     birthDate: new Date('2001-01-09'),
-    nationality: 'Spain',
+    countryId: 1,
     preferredFoot: PreferredFoot.RIGHT,
     overall: 83,
     potential: 86,
@@ -54,7 +54,7 @@ export const barcelona = [
   {
     name: 'Giorgio Scalvini',
     birthDate: new Date('2003-12-11'),
-    nationality: 'Italy',
+    countryId: 3,
     preferredFoot: PreferredFoot.RIGHT,
     overall: 82,
     potential: 91,
@@ -64,7 +64,7 @@ export const barcelona = [
   {
     name: 'Zeno Debast',
     birthDate: new Date('2003-10-24'),
-    nationality: 'Belgium',
+    countryId: 8,
     preferredFoot: PreferredFoot.RIGHT,
     overall: 79,
     potential: 88,
@@ -74,7 +74,7 @@ export const barcelona = [
   {
     name: 'Alejandro Baldé',
     birthDate: new Date('2003-10-18'),
-    nationality: 'Spain',
+    countryId: 1,
     preferredFoot: PreferredFoot.LEFT,
     overall: 83,
     potential: 90,
@@ -84,7 +84,7 @@ export const barcelona = [
   {
     name: 'Gerard Martín',
     birthDate: new Date('2002-02-26'),
-    nationality: 'Spain',
+    countryId: 1,
     preferredFoot: PreferredFoot.LEFT,
     overall: 79,
     potential: 85,
@@ -94,7 +94,7 @@ export const barcelona = [
   {
     name: 'Jules Koundé',
     birthDate: new Date('1998-11-12'),
-    nationality: 'France',
+    countryId: 4,
     preferredFoot: PreferredFoot.RIGHT,
     overall: 85,
     potential: 87,
@@ -104,7 +104,7 @@ export const barcelona = [
   {
     name: 'Joâo Cancelo',
     birthDate: new Date('1994-05-27'),
-    nationality: 'Portugal',
+    countryId: 6,
     preferredFoot: PreferredFoot.RIGHT,
     overall: 83,
     potential: 83,
@@ -114,7 +114,7 @@ export const barcelona = [
   {
     name: 'Xavi Espart',
     birthDate: new Date('2007-05-21'),
-    nationality: 'Spain',
+    countryId: 1,
     preferredFoot: PreferredFoot.RIGHT,
     overall: 71,
     potential: 86,
@@ -124,7 +124,7 @@ export const barcelona = [
   {
     name: 'Marc Casadó',
     birthDate: new Date('2003-09-14'),
-    nationality: 'Spain',
+    countryId: 1,
     preferredFoot: PreferredFoot.RIGHT,
     overall: 81,
     potential: 87,
@@ -134,7 +134,7 @@ export const barcelona = [
   {
     name: 'Marc Bernal',
     birthDate: new Date('2007-05-26'),
-    nationality: 'Spain',
+    countryId: 1,
     preferredFoot: PreferredFoot.LEFT,
     overall: 78,
     potential: 93,
@@ -144,7 +144,7 @@ export const barcelona = [
   {
     name: 'Pedri',
     birthDate: new Date('2002-11-25'),
-    nationality: 'Spain',
+    countryId: 1,
     preferredFoot: PreferredFoot.RIGHT,
     overall: 87,
     potential: 93,
@@ -154,7 +154,7 @@ export const barcelona = [
   {
     name: 'Frenkie de Jong',
     birthDate: new Date('1997-05-12'),
-    nationality: 'Netherlands',
+    countryId: 7,
     preferredFoot: PreferredFoot.RIGHT,
     overall: 85,
     potential: 87,
@@ -164,7 +164,7 @@ export const barcelona = [
   {
     name: 'Gavi',
     birthDate: new Date('2004-08-05'),
-    nationality: 'Spain',
+    countryId: 1,
     preferredFoot: PreferredFoot.RIGHT,
     overall: 82,
     potential: 92,
@@ -174,7 +174,7 @@ export const barcelona = [
   {
     name: 'Guille Fernández',
     birthDate: new Date('2008-06-18'),
-    nationality: 'Spain',
+    countryId: 1,
     preferredFoot: PreferredFoot.RIGHT,
     overall: 72,
     potential: 90,
@@ -184,7 +184,7 @@ export const barcelona = [
   {
     name: 'Quim Junyent',
     birthDate: new Date('2007-03-25'),
-    nationality: 'Spain',
+    countryId: 1,
     preferredFoot: PreferredFoot.LEFT,
     overall: 72,
     potential: 88,
@@ -194,7 +194,7 @@ export const barcelona = [
   {
     name: 'Dani Olmo',
     birthDate: new Date('1998-05-07'),
-    nationality: 'Spain',
+    countryId: 1,
     preferredFoot: PreferredFoot.RIGHT,
     overall: 83,
     potential: 85,
@@ -204,7 +204,7 @@ export const barcelona = [
   {
     name: 'Fermín López',
     birthDate: new Date('2003-05-11'),
-    nationality: 'Spain',
+    countryId: 1,
     preferredFoot: PreferredFoot.RIGHT,
     overall: 82,
     potential: 88,
@@ -214,7 +214,7 @@ export const barcelona = [
   {
     name: 'Juan Hernández',
     birthDate: new Date('2007-07-21'),
-    nationality: 'Spain',
+    countryId: 1,
     preferredFoot: PreferredFoot.RIGHT,
     overall: 71,
     potential: 87,
@@ -224,7 +224,7 @@ export const barcelona = [
   {
     name: 'Raphinha',
     birthDate: new Date('1996-12-14'),
-    nationality: 'Brazil',
+    countryId: 13,
     preferredFoot: PreferredFoot.LEFT,
     overall: 88,
     potential: 89,
@@ -234,7 +234,7 @@ export const barcelona = [
   {
     name: 'Marcus Rashford',
     birthDate: new Date('1997-10-31'),
-    nationality: 'England',
+    countryId: 2,
     preferredFoot: PreferredFoot.RIGHT,
     overall: 83,
     potential: 85,
@@ -244,7 +244,7 @@ export const barcelona = [
   {
     name: 'Ferrán Torres',
     birthDate: new Date('2000-02-09'),
-    nationality: 'Spain',
+    countryId: 1,
     preferredFoot: PreferredFoot.RIGHT,
     overall: 83,
     potential: 86,
@@ -254,7 +254,7 @@ export const barcelona = [
   {
     name: 'Anthony Gordon',
     birthDate: new Date('2001-02-04'),
-    nationality: 'England',
+    countryId: 2,
     preferredFoot: PreferredFoot.RIGHT,
     overall: 83,
     potential: 88,
@@ -264,7 +264,7 @@ export const barcelona = [
   {
     name: 'Lamine Yamal',
     birthDate: new Date('2007-07-13'),
-    nationality: 'Spain',
+    countryId: 1,
     preferredFoot: PreferredFoot.LEFT,
     overall: 87,
     potential: 97,
@@ -274,7 +274,7 @@ export const barcelona = [
   {
     name: 'Roony Bardghji',
     birthDate: new Date('2005-11-15'),
-    nationality: 'Sweden',
+    countryId: 33,
     preferredFoot: PreferredFoot.LEFT,
     overall: 76,
     potential: 91,
@@ -284,7 +284,7 @@ export const barcelona = [
   {
     name: 'Óscar Ureña',
     birthDate: new Date('2003-05-31'),
-    nationality: 'Spain',
+    countryId: 1,
     preferredFoot: PreferredFoot.RIGHT,
     overall: 74,
     potential: 85,
@@ -294,7 +294,7 @@ export const barcelona = [
   {
     name: 'Dani Rodriguez',
     birthDate: new Date('2005-08-09'),
-    nationality: 'Spain',
+    countryId: 1,
     preferredFoot: PreferredFoot.LEFT,
     overall: 72,
     potential: 86,
@@ -304,7 +304,7 @@ export const barcelona = [
   {
     name: 'Victor Barbará',
     birthDate: new Date('2004-07-19'),
-    nationality: 'Brazil',
+    countryId: 13,
     preferredFoot: PreferredFoot.RIGHT,
     overall: 72,
     potential: 85,
@@ -314,7 +314,7 @@ export const barcelona = [
   {
     name: 'Robert Lewandowski',
     birthDate: new Date('1988-08-21'),
-    nationality: 'Poland',
+    countryId: 32,
     preferredFoot: PreferredFoot.RIGHT,
     overall: 86,
     potential: 86,
@@ -324,7 +324,7 @@ export const barcelona = [
   {
     name: 'Julián Álvarez',
     birthDate: new Date('2000-01-31'),
-    nationality: 'Argentina',
+    countryId: 12,
     preferredFoot: PreferredFoot.RIGHT,
     overall: 86,
     potential: 93,

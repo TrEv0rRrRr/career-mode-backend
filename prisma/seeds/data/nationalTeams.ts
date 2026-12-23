@@ -3,6 +3,7 @@ import { Confederation } from '@prisma/client';
 export const nationalTeams = [
   {
     name: 'Argentina',
+    countryId: 12,
     shortName: 'ARG',
     foundationDate: new Date('1893-02-21'),
     primaryColor: '#75AADB',
@@ -12,6 +13,7 @@ export const nationalTeams = [
   },
   {
     name: 'Brazil',
+    countryId: 13,
     shortName: 'BRA',
     foundationDate: new Date('1914-07-21'),
     primaryColor: '#FFDF00',
@@ -21,6 +23,7 @@ export const nationalTeams = [
   },
   {
     name: 'Uruguay',
+    countryId: 14,
     shortName: 'URU',
     foundationDate: new Date('1900-07-30'),
     primaryColor: '#5CBFEB',
@@ -30,6 +33,7 @@ export const nationalTeams = [
   },
   {
     name: 'Colombia',
+    countryId: 15,
     shortName: 'COL',
     foundationDate: new Date('1924-02-12'),
     primaryColor: '#FCD116',
@@ -39,6 +43,7 @@ export const nationalTeams = [
   },
   {
     name: 'Chile',
+    countryId: 16,
     shortName: 'CHI',
     foundationDate: new Date('1895-06-19'),
     primaryColor: '#D52B1E',
@@ -48,6 +53,7 @@ export const nationalTeams = [
   },
   {
     name: 'Peru',
+    countryId: 17,
     shortName: 'PER',
     foundationDate: new Date('1922-08-23'),
     primaryColor: '#D91023',
@@ -57,6 +63,7 @@ export const nationalTeams = [
   },
   {
     name: 'Paraguay',
+    countryId: 18,
     shortName: 'PAR',
     foundationDate: new Date('1906-11-18'),
     primaryColor: '#D52B1E',
@@ -66,6 +73,7 @@ export const nationalTeams = [
   },
   {
     name: 'Ecuador',
+    countryId: 19,
     shortName: 'ECU',
     foundationDate: new Date('1925-05-30'),
     primaryColor: '#FFD100',
@@ -75,6 +83,7 @@ export const nationalTeams = [
   },
   {
     name: 'Spain',
+    countryId: 1,
     shortName: 'ESP',
     foundationDate: new Date('1913-01-01'),
     primaryColor: '#AA151B',
@@ -84,6 +93,7 @@ export const nationalTeams = [
   },
   {
     name: 'France',
+    countryId: 4,
     shortName: 'FRA',
     foundationDate: new Date('1904-05-01'),
     primaryColor: '#0055A4',
@@ -93,6 +103,7 @@ export const nationalTeams = [
   },
   {
     name: 'Germany',
+    countryId: 5,
     shortName: 'GER',
     foundationDate: new Date('1900-01-28'),
     primaryColor: '#000000',
@@ -102,6 +113,7 @@ export const nationalTeams = [
   },
   {
     name: 'England',
+    countryId: 2,
     shortName: 'ENG',
     foundationDate: new Date('1863-10-26'),
     primaryColor: '#FFFFFF',
@@ -111,6 +123,7 @@ export const nationalTeams = [
   },
   {
     name: 'Italy',
+    countryId: 3,
     shortName: 'ITA',
     foundationDate: new Date('1898-03-15'),
     primaryColor: '#0066B3',
@@ -120,6 +133,7 @@ export const nationalTeams = [
   },
   {
     name: 'Portugal',
+    countryId: 6,
     shortName: 'POR',
     foundationDate: new Date('1914-08-31'),
     primaryColor: '#DA291C',
@@ -129,6 +143,7 @@ export const nationalTeams = [
   },
   {
     name: 'Netherlands',
+    countryId: 7,
     shortName: 'NED',
     foundationDate: new Date('1889-12-08'),
     primaryColor: '#F36C21',
@@ -138,6 +153,7 @@ export const nationalTeams = [
   },
   {
     name: 'Belgium',
+    countryId: 8,
     shortName: 'BEL',
     foundationDate: new Date('1895-09-01'),
     primaryColor: '#ED2939',
@@ -147,6 +163,7 @@ export const nationalTeams = [
   },
   {
     name: 'Croatia',
+    countryId: 9,
     shortName: 'CRO',
     foundationDate: new Date('1912-07-01'),
     primaryColor: '#FF0000',
@@ -156,6 +173,7 @@ export const nationalTeams = [
   },
   {
     name: 'Switzerland',
+    countryId: 10,
     shortName: 'SUI',
     foundationDate: new Date('1895-11-07'),
     primaryColor: '#D52B1E',
@@ -165,6 +183,7 @@ export const nationalTeams = [
   },
   {
     name: 'Denmark',
+    countryId: 11,
     shortName: 'DEN',
     foundationDate: new Date('1889-05-18'),
     primaryColor: '#C8102E',
@@ -174,6 +193,7 @@ export const nationalTeams = [
   },
   {
     name: 'Japan',
+    countryId: 20,
     shortName: 'JPN',
     foundationDate: new Date('1921-09-10'),
     primaryColor: '#00205B',
@@ -183,6 +203,7 @@ export const nationalTeams = [
   },
   {
     name: 'South Korea',
+    countryId: 21,
     shortName: 'KOR',
     foundationDate: new Date('1948-09-04'),
     primaryColor: '#CD2E3A',
@@ -192,6 +213,7 @@ export const nationalTeams = [
   },
   {
     name: 'Australia',
+    countryId: 22,
     shortName: 'AUS',
     foundationDate: new Date('1922-11-01'),
     primaryColor: '#FFCD00',
@@ -201,6 +223,7 @@ export const nationalTeams = [
   },
   {
     name: 'Iran',
+    countryId: 23,
     shortName: 'IRN',
     foundationDate: new Date('1920-08-01'),
     primaryColor: '#239F40',
@@ -210,6 +233,7 @@ export const nationalTeams = [
   },
   {
     name: 'Morocco',
+    countryId: 24,
     shortName: 'MAR',
     foundationDate: new Date('1955-11-19'),
     primaryColor: '#C1272D',
@@ -219,6 +243,7 @@ export const nationalTeams = [
   },
   {
     name: 'Senegal',
+    countryId: 25,
     shortName: 'SEN',
     foundationDate: new Date('1960-04-04'),
     primaryColor: '#00853F',
@@ -228,6 +253,7 @@ export const nationalTeams = [
   },
   {
     name: 'Egypt',
+    countryId: 26,
     shortName: 'EGY',
     foundationDate: new Date('1921-12-01'),
     primaryColor: '#CE1126',
@@ -237,6 +263,7 @@ export const nationalTeams = [
   },
   {
     name: 'Nigeria',
+    countryId: 27,
     shortName: 'NGA',
     foundationDate: new Date('1945-08-21'),
     primaryColor: '#008751',
@@ -246,6 +273,7 @@ export const nationalTeams = [
   },
   {
     name: 'United States',
+    countryId: 28,
     shortName: 'USA',
     foundationDate: new Date('1913-08-21'),
     primaryColor: '#3C3B6E',
@@ -255,6 +283,7 @@ export const nationalTeams = [
   },
   {
     name: 'Mexico',
+    countryId: 29,
     shortName: 'MEX',
     foundationDate: new Date('1927-08-23'),
     primaryColor: '#006847',
@@ -264,6 +293,7 @@ export const nationalTeams = [
   },
   {
     name: 'Canada',
+    countryId: 30,
     shortName: 'CAN',
     foundationDate: new Date('1912-01-01'),
     primaryColor: '#D80621',
@@ -273,6 +303,7 @@ export const nationalTeams = [
   },
   {
     name: 'New Zealand',
+    countryId: 31,
     shortName: 'NZL',
     foundationDate: new Date('1891-11-28'),
     primaryColor: '#000000',
