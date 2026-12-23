@@ -134,6 +134,7 @@ export class ClubsService {
     const isThePlayerOnAClub = await this.playersService.findCurrentClub(
       playerId,
       careerId,
+      userId,
     );
 
     if (isThePlayerOnAClub)
@@ -179,6 +180,7 @@ export class ClubsService {
     const currentContract = await this.playersService.findCurrentClub(
       playerId,
       careerId,
+      userId,
     );
 
     if (!currentContract || currentContract.clubId !== clubId)
@@ -216,6 +218,7 @@ export class ClubsService {
     const currentContract = await this.playersService.findCurrentClub(
       playerId,
       careerId,
+      userId,
     );
 
     if (!currentContract)
