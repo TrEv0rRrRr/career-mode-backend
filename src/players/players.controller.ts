@@ -256,8 +256,8 @@ export class PlayersController {
 
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
-  @Get(':careerId/:playerId/clubs')
-  @ApiOperation({ summary: "Get a player's clubs record" })
+  @Get(':careerId/:playerId/clubs/history')
+  @ApiOperation({ summary: "Get a player's clubs history" })
   @ApiOkResponse({
     type: [PlayerClubsResponseDto],
   })
@@ -275,6 +275,33 @@ export class PlayersController {
     @Param('playerId', ParseIntPipe) playerId: number,
   ) {
     return this.playersService.findPlayerClubHistory(
+      playerId,
+      careerId,
+      req.user!.userId,
+    );
+  }
+
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  @Get(':careerId/:playerId/current')
+  @ApiOperation({ summary: "Get a player's current club" })
+  @ApiOkResponse({
+    type: [PlayerClubsResponseDto],
+  })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Club found',
+  })
+  @ApiResponse({
+    status: HttpStatus.NOT_FOUND,
+    description: 'This player is not playing for a club currently',
+  })
+  getPlayerCurrentClub(
+    @Req() req: Request,
+    @Param('careerId', ParseIntPipe) careerId: number,
+    @Param('playerId', ParseIntPipe) playerId: number,
+  ) {
+    return this.playersService.findCurrentClub(
       playerId,
       careerId,
       req.user!.userId,

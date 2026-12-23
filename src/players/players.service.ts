@@ -155,12 +155,17 @@ export class PlayersService {
     userId: number,
   ) {
     await this.careerAccessService.assertExists(careerId, userId);
+
     await this.findPlayerById(playerId);
+
     const history = await this.repo.findPlayerClubHistory(playerId, careerId);
+
     return history.map((h) => PlayerMapper.clubsToResponse(h));
   }
 
-  async findCurrentClub(playerId: number, careerId: number) {
+  async findCurrentClub(playerId: number, careerId: number, userId: number) {
+    await this.careerAccessService.assertExists(careerId, userId);
+
     await this.findPlayerById(playerId);
 
     const currentClub = await this.repo.findCurrentClub(playerId, careerId);
