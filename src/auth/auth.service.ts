@@ -16,6 +16,7 @@ import { UsersService } from '../users/users.service.ts';
 import { LoginUserDto } from './dto/login-user.dto.ts';
 import { AuthMapper } from './dto/mapper/auth.mapper.ts';
 import { RegisterUserDto } from './dto/register-user.dto.ts';
+import { ResetPasswordDto } from './dto/reset-password.dto.ts';
 
 @Injectable()
 export class AuthService {
@@ -86,16 +87,16 @@ export class AuthService {
     await this.mailService.sendPasswordResetEmail(user.email, token);
   }
 
-  async resetPassword(token: string, newPassword: string) {
+  async resetPassword(data: ResetPasswordDto) {
     const now = new Date();
-    const tokenHash = createHash('sha256').update(token).digest('hex');
+    const tokenHash = createHash('sha256').update(data.token).digest('hex');
 
     const prt = await this.prtService.findPasswordResetTokenByHash(tokenHash);
 
     if (!prt || now >= prt.expiresAt || prt.usedAt)
       throw new BadRequestException('Invalid or expired token');
 
-    const passwordHash = await argon2.hash(newPassword);
+    const passwordHash = await argon2.hash(data.newPassword);
 
     await this.usersService.resetPassword(prt.userId, passwordHash, prt.id);
   }

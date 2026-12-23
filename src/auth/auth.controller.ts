@@ -1,8 +1,9 @@
-import { Body, Controller, HttpStatus, Post } from '@nestjs/common';
+import { Body, Controller, HttpStatus, Param, Post } from '@nestjs/common';
 import { ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { AuthService } from './auth.service.ts';
 import { LoginUserDto } from './dto/login-user.dto.ts';
 import { RegisterUserDto } from './dto/register-user.dto.ts';
+import { ResetPasswordDto } from './dto/reset-password.dto.ts';
 
 @Controller('auth')
 export class AuthController {
@@ -40,7 +41,7 @@ export class AuthController {
     return this.authService.loginUser(data);
   }
 
-  @Post('forgot-password')
+  @Post('forgot-password/:email')
   @ApiOperation({
     summary: 'In case you forgot your password, use this endpoint',
   })
@@ -52,8 +53,8 @@ export class AuthController {
     status: HttpStatus.BAD_REQUEST,
     description: 'Invalid email',
   })
-  forgotPassword() {
-    return this.authService.forgotPassword();
+  forgotPassword(@Param('email') email: string) {
+    return this.authService.forgotPassword(email);
   }
 
   @Post('reset-password')
@@ -68,7 +69,11 @@ export class AuthController {
     status: HttpStatus.BAD_REQUEST,
     description: 'Invalid password',
   })
-  resetPassword() {
-    return this.authService.resetPassword();
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: 'Invalid or expired token',
+  })
+  resetPassword(@Body() data: ResetPasswordDto) {
+    return this.authService.resetPassword(data);
   }
 }
