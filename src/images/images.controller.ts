@@ -39,6 +39,16 @@ import { ImagesService } from './images.service.ts';
 export class ImagesController {
   constructor(private readonly imagesService: ImagesService) {}
 
+  @Get('many')
+  @ApiOperation({ summary: 'Get all the available images by entity type' })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Images retrieved successfully',
+  })
+  getImagesByEntityType(@Query() query: ImageQueryDto) {
+    return this.imagesService.findImagesByEntity(query.entityType);
+  }
+
   @Get('/players/:playerId')
   @ApiOperation({ summary: "Get a player's image" })
   @ApiResponse({

@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ClubsModule } from '../clubs/clubs.module.ts';
 import { CompetitionsModule } from '../competitions/competitions.module.ts';
+import { CountriesModule } from '../countries/countries.module.ts';
 import { ManagersModule } from '../managers/managers.module.ts';
 import { NationalTeamsModule } from '../national-teams/national-teams.module.ts';
 import { PlayersModule } from '../players/players.module.ts';
@@ -20,6 +21,7 @@ import { ImagesService } from './images.service.ts';
     CompetitionsModule,
     ManagersModule,
     StadiumsModule,
+    CountriesModule,
   ],
   controllers: [ImagesController],
   providers: [ImagesService, ImagesRepository, StorageService],

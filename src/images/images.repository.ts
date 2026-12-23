@@ -7,6 +7,14 @@ import { ImagesRepositoryContract } from './interfaces/images.repository.contrac
 export class ImagesRepository implements ImagesRepositoryContract {
   constructor(private prisma: PrismaService) {}
 
+  findImagesByEntity(entityType: ImageEntityType) {
+    return this.prisma.image.findMany({
+      where: {
+        entityType,
+      },
+    });
+  }
+
   findEntityImage(entityId: number, entityType: ImageEntityType) {
     return this.prisma.image.findUnique({
       where: {

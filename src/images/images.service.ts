@@ -9,6 +9,7 @@ import { isIP } from 'node:net';
 import { Agent, fetch as undiciFetch } from 'undici';
 import { ClubsService } from '../clubs/clubs.service.ts';
 import { CompetitionsService } from '../competitions/competitions.service.ts';
+import { CountriesService } from '../countries/countries.service.ts';
 import { ManagersService } from '../managers/managers.service.ts';
 import { NationalTeamsService } from '../national-teams/national-teams.service.ts';
 import { PlayersService } from '../players/players.service.ts';
@@ -28,6 +29,7 @@ export class ImagesService {
     private competitionsService: CompetitionsService,
     private managersService: ManagersService,
     private stadiumsService: StadiumsService,
+    private countriesService: CountriesService,
   ) {}
 
   private readonly logger = new Logger(ImagesService.name);
@@ -35,6 +37,10 @@ export class ImagesService {
   private readonly fileMaxSize = 5 * 1024 * 1024;
 
   private readonly signalLimit = 10_000;
+
+  async findImagesByEntity(entityType: ImageEntityType) {
+    return this.repo.findImagesByEntity(entityType);
+  }
 
   async findEntityImage(entityId: number, entityType: ImageEntityType) {
     switch (entityType) {
@@ -55,6 +61,9 @@ export class ImagesService {
         break;
       case ImageEntityType.STADIUMS:
         await this.stadiumsService.findStadiumById(entityId);
+        break;
+      case ImageEntityType.COUNTRIES:
+        await this.countriesService.findCountryById(entityId);
         break;
       default:
         throw new BadRequestException('Unsupported image entity type');
