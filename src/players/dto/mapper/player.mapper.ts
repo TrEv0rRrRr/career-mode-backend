@@ -1,4 +1,4 @@
-import { PlayerWithRelations } from '../../players.repository.ts';
+import { Player } from '@prisma/client';
 import {
   PlayerClubs,
   PlayerClubSeasonStats,
@@ -14,18 +14,7 @@ import {
 } from '../response/player-response.dto.ts';
 
 export class PlayerMapper {
-  static toResponse(player: PlayerWithRelations): PlayerResponseDto {
-    const currentClub =
-      player.playerClubs.length !== 0
-        ? player.playerClubs.filter((pc) => !pc.endDate)[0].club
-        : null;
-
-    const currentNationalTeam =
-      player.playerNationalTeams.length !== 0
-        ? player.playerNationalTeams.filter((pNT) => !pNT.endDate)[0]
-            .nationalTeam
-        : null;
-
+  static toResponse(player: Player): PlayerResponseDto {
     return {
       id: player.id,
       name: player.name,
@@ -36,8 +25,6 @@ export class PlayerMapper {
       overall: player.overall,
       weight: player.weight,
       height: Number(player.height),
-      currentClub: currentClub?.name || null,
-      currentNationalTeam: currentNationalTeam?.name || null,
     };
   }
 

@@ -1,29 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service.ts';
 import { CreatePlayerDto } from './dto/player/create-player.dto.ts';
 import { UpdatePlayerDto } from './dto/player/update-player.dto.ts';
 import { AssignPositionsDto } from './dto/positions/assign-positions.dto.ts';
 import { UpdatePlayerPositionDto } from './dto/positions/update-player-position.dto.ts';
 import { PlayersRepositoryContract } from './interfaces/players.repository.contract.ts';
-
-const playerInclude = {
-  playerPositions: true,
-  playerClubs: {
-    include: {
-      club: true,
-    },
-  },
-  playerNationalTeams: {
-    include: {
-      nationalTeam: true,
-    },
-  },
-} as const;
-
-export type PlayerWithRelations = Prisma.PlayerGetPayload<{
-  include: typeof playerInclude;
-}>;
 
 @Injectable()
 export class PlayersRepository implements PlayersRepositoryContract {
@@ -43,20 +24,16 @@ export class PlayersRepository implements PlayersRepositoryContract {
   findById(id: number) {
     return this.prisma.player.findUnique({
       where: { id },
-      include: playerInclude,
     });
   }
 
   findAll() {
-    return this.prisma.player.findMany({
-      include: playerInclude,
-    });
+    return this.prisma.player.findMany({});
   }
 
   findByName(name: string) {
     return this.prisma.player.findFirst({
       where: { name },
-      include: playerInclude,
     });
   }
 
@@ -272,7 +249,7 @@ export class PlayersRepository implements PlayersRepositoryContract {
     });
   }
 
-  // ! Player National Club Queries
+  // ! Player National Team Queries
 
   findPlayerCurrentCallUp(playerId: number, careerId: number) {
     return this.prisma.playerNationalTeam.findFirst({

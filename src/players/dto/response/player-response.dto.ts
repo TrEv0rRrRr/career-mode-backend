@@ -124,8 +124,6 @@ export class PlayerResponseDto {
   overall!: number;
   height!: number;
   weight!: number;
-  currentClub!: string | null;
-  currentNationalTeam!: string | null;
 }
 
 export class PlayerPositionsResponseDto {
