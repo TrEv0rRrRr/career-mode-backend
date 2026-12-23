@@ -90,6 +90,7 @@ export class CompetitionResponseDto {
   name!: string;
   type!: CompetitionType;
   format!: CompetitionFormat;
+  countryId!: number | null;
 }
 
 export type CompetitionSummary = Omit<

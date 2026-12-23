@@ -16,6 +16,7 @@ export class CompetitionMapper {
       name: competition.name,
       type: competition.type,
       format: competition.format,
+      countryId: competition.countryId,
     };
   }
 
@@ -97,6 +98,7 @@ export class CompetitionMapper {
         name: cE.competition.name,
         type: cE.competition.type,
         format: cE.competition.format,
+        countryId: cE.competition.countryId,
       },
       finalStadium: {
         id: cE.finalStadiumId,
