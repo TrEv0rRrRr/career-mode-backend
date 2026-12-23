@@ -102,7 +102,6 @@ model Player {
   id            Int           @id @default(autoincrement())
   name          String        @unique
   birthDate     DateTime      @map("birth_date") @db.Date
-  nationality   String
   preferredFoot PreferredFoot @map("preferred_foot")
   overall       Int
   potential     Int
@@ -128,7 +127,6 @@ model Manager {
   id                   Int                   @id @default(autoincrement())
   name                 String                @unique
   birthDate            DateTime              @map("birth_date") @db.Date
-  nationality          String
   managerClubs         ManagerClub[]
   managerNationalTeams ManagerNationalTeam[]
 
@@ -411,10 +409,10 @@ model NationalTeam {
   secondaryColor String        @map("secondary_color")
   stadiumId      Int           @map("stadium_id")
   confederation  Confederation
-  countryId Int     @map("country_id")
+  countryId      Int           @map("country_id")
 
-  stadium   Stadium @relation(fields: [stadiumId], references: [id])
-  country   Country @relation(fields: [countryId], references: [id])
+  stadium Stadium @relation(fields: [stadiumId], references: [id])
+  country Country @relation(fields: [countryId], references: [id])
 
   homeMatches   Match[] @relation("HomeNationalTeam")
   awayMatches   Match[] @relation("AwayNationalTeam")
