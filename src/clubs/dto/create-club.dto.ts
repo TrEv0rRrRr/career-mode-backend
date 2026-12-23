@@ -6,7 +6,6 @@ import {
   IsEnum,
   IsInt,
   IsNotEmpty,
-  IsOptional,
   IsString,
   Min,
 } from 'class-validator';
@@ -44,14 +43,6 @@ export class CreateClubDto {
   @IsNotEmpty()
   @IsEnum(Confederation)
   confederation!: Confederation;
-
-  @ApiProperty({
-    example: '/images/clubs/fc-barcelona.png',
-    description: "The club's logo",
-  })
-  @IsOptional()
-  @IsString()
-  logo?: string;
 
   @ApiProperty({
     example: '1899-11-29',

@@ -5,7 +5,6 @@ export class StadiumResponseDto {
   id!: number;
   name!: string;
   country!: string;
-  image!: string | null;
   capacity!: number;
   openingDate!: Date;
   homeClub?: ClubSummary;

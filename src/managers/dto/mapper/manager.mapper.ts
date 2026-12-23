@@ -17,7 +17,6 @@ export class ManagerMapper {
     return {
       id: m.id,
       name: m.name,
-      face: m.face,
       nationality: m.nationality,
       birthDate: m.birthDate,
     };
@@ -38,7 +37,6 @@ export class ManagerMapper {
       club: {
         id: mc.clubId,
         name: mc.club.name,
-        logo: mc.club.logo,
         country: mc.club.country,
       },
     };
@@ -59,7 +57,6 @@ export class ManagerMapper {
       nationalTeam: {
         id: mnt.nationalTeamId,
         name: mnt.nationalTeam.name,
-        logo: mnt.nationalTeam.logo,
       },
     };
   }

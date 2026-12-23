@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsDate, IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { IsDate, IsNotEmpty, IsString } from 'class-validator';
 
 export class CreateManagerDto {
   @ApiProperty({
@@ -27,12 +27,4 @@ export class CreateManagerDto {
   @IsNotEmpty()
   @IsString()
   nationality!: string;
-
-  @ApiProperty({
-    example: '/images/managers/hansi-flick.png',
-    description: "The manager's face image",
-  })
-  @IsOptional()
-  @IsString()
-  face?: string;
 }

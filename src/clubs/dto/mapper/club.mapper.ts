@@ -16,7 +16,6 @@ export class ClubMapper {
     return {
       id: club.id,
       name: club.name,
-      logo: club.logo,
       country: club.country,
       confederation: club.confederation,
       manager: club.managerClubs[0]?.manager.name ?? null,
@@ -52,7 +51,6 @@ export class ClubMapper {
         name: ts.player.name,
         overall: ts.player.overall,
         nationality: ts.player.nationality,
-        face: ts.player.face,
       },
     };
   }
@@ -81,7 +79,6 @@ export class ClubMapper {
       manager: {
         id: mt.managerId,
         name: mt.manager.name,
-        face: mt.manager.face,
         nationality: mt.manager.nationality,
       },
     };

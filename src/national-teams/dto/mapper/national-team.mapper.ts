@@ -13,7 +13,6 @@ export class NationalTeamMapper {
     return {
       id: nt.id,
       name: nt.name,
-      logo: nt.logo,
       stadium: nt.stadium.name,
       confederation: nt.confederation,
     };
@@ -25,7 +24,6 @@ export class NationalTeamMapper {
     return {
       id: nt.id,
       name: nt.name,
-      logo: nt.logo,
       stadium: nt.stadium.name,
       confederation: nt.confederation,
     };
@@ -52,7 +50,6 @@ export class NationalTeamMapper {
       manager: {
         id: mnt.managerId,
         name: mnt.manager.name,
-        face: mnt.manager.face,
         nationality: mnt.manager.nationality,
       },
     };

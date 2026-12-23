@@ -20,13 +20,6 @@ export class CreateStadiumDto {
   country!: string;
 
   @ApiProperty({
-    example: '/images/stadiums/spotify-camp-nou.png',
-    description: 'The image of the stadium',
-  })
-  @IsString()
-  image?: string;
-
-  @ApiProperty({
     example: 105000,
     description: 'The maximum capacity of the stadium',
   })

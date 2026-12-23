@@ -8,7 +8,6 @@ type PlayerTransferResponseDto = {
   id: number;
   name: string;
   nationality: string;
-  face: string | null;
 };
 
 export type TransfersResponse = {
@@ -27,7 +26,6 @@ export type TSS = {
     name: string;
     shortName: string;
     country: string;
-    logo: string | null;
     foundationDate: Date;
     primaryColor: string;
     secondaryColor: string;

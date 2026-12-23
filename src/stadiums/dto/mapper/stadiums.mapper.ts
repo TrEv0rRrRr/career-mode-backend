@@ -13,14 +13,12 @@ export class StadiumMapper {
       id: s.id,
       name: s.name,
       country: s.country,
-      image: s.image,
       capacity: s.capacity,
       openingDate: s.openingDate,
       ...(haveHomeClub && {
         homeClub: {
           id: club.id,
           name: club.name,
-          logo: club.logo,
           country: club.country,
           confederation: club.confederation,
         },
@@ -29,7 +27,6 @@ export class StadiumMapper {
         homeNationalTeam: {
           id: nt.id,
           name: nt.name,
-          logo: nt.logo,
           confederation: nt.confederation,
         },
       }),

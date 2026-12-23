@@ -21,7 +21,6 @@ export type PlayerClubs = {
     name: string;
     shortName: string;
     country: string;
-    logo: string | null;
     foundationDate: Date;
     primaryColor: string;
     secondaryColor: string;
@@ -65,7 +64,6 @@ export type PlayerClubSeasonStats = {
     name: string;
     shortName: string;
     country: string;
-    logo: string | null;
     foundationDate: Date;
     primaryColor: string;
     secondaryColor: string;
@@ -99,7 +97,6 @@ export type PlayerNationalTeam = {
     id: number;
     shortName: string;
     confederation: Confederation;
-    logo: string | null;
     foundationDate: Date;
     primaryColor: string;
     secondaryColor: string;

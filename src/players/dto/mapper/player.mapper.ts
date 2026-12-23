@@ -18,7 +18,6 @@ export class PlayerMapper {
     return {
       id: player.id,
       name: player.name,
-      face: player.face,
       nationality: player.nationality,
       birthDate: player.birthDate,
       preferredFoot: player.preferredFoot,
@@ -44,7 +43,6 @@ export class PlayerMapper {
       club: {
         id: pt.clubId,
         name: pt.club.name,
-        logo: pt.club.logo,
         country: pt.club.country,
         confederation: pt.club.confederation,
       },
@@ -79,7 +77,6 @@ export class PlayerMapper {
       club: {
         id: ptss.clubId,
         name: ptss.club.name,
-        logo: ptss.club.logo,
         country: ptss.club.country,
         confederation: ptss.club.confederation,
       },
@@ -97,7 +94,6 @@ export class PlayerMapper {
       nationalTeam: {
         id: pnt.nationalTeamId,
         name: pnt.nationalTeam.name,
-        logo: pnt.nationalTeam.logo,
         confederation: pnt.nationalTeam.confederation,
       },
     };

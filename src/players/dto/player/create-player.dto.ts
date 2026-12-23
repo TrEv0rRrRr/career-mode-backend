@@ -7,7 +7,6 @@ import {
   IsInt,
   IsNotEmpty,
   IsNumber,
-  IsOptional,
   IsString,
   Max,
   MaxLength,
@@ -89,12 +88,4 @@ export class CreatePlayerDto {
   @Min(40)
   @Max(150)
   weight!: number;
-
-  @ApiProperty({
-    example: 'images/players/lamine-yamal.png',
-    description: "The player's face image",
-  })
-  @IsOptional()
-  @IsString()
-  face?: string;
 }

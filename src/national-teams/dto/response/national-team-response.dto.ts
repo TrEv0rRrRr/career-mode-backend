@@ -9,7 +9,6 @@ export type PlayerNationalTeam = {
     name: string;
     birthDate: Date;
     nationality: string;
-    face: string | null;
     preferredFoot: PreferredFoot;
     overall: number;
     height: Decimal;
@@ -31,7 +30,6 @@ export type NationalTeamManagerType = {
     name: string;
     birthDate: Date;
     nationality: string;
-    face: string | null;
   };
 } & {
   id: number;
@@ -49,7 +47,6 @@ export type NationalTeamWithoutManager = Omit<
 export class NationalTeamResponseDto {
   id!: number;
   name!: string;
-  logo!: string | null;
   confederation!: Confederation;
   stadium!: string;
 }

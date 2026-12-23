@@ -14,7 +14,6 @@ export class CompetitionMapper {
     return {
       id: competition.id,
       name: competition.name,
-      logo: competition.logo,
       type: competition.type,
       format: competition.format,
     };
@@ -41,7 +40,6 @@ export class CompetitionMapper {
         club: {
           id: pt.clubId,
           name: pt.club.name,
-          logo: pt.club.logo,
           country: pt.club.country,
           confederation: pt.club.confederation,
         },
@@ -63,7 +61,6 @@ export class CompetitionMapper {
         nationalTeam: {
           id: participant.nationalTeamId,
           name: participant.nationalTeam.name,
-          logo: participant.nationalTeam.logo,
           confederation: participant.nationalTeam.confederation,
         },
       }),
@@ -72,27 +69,23 @@ export class CompetitionMapper {
     const winnerClub = {
       id: cE.winnerClubId,
       name: cE.winnerClub?.name,
-      logo: cE.winnerClub?.logo,
       country: cE.winnerClub?.country,
       confederation: cE.winnerClub?.confederation,
     };
     const runnerUpClub = {
       id: cE.runnerUpClubId,
       name: cE.runnerUpClub?.name,
-      logo: cE.runnerUpClub?.logo,
       country: cE.runnerUpClub?.country,
       confederation: cE.runnerUpClub?.confederation,
     };
     const winnerNationalTeam = {
       id: cE.winnerNationalTeamId,
       name: cE.winnerNationalTeam?.name,
-      logo: cE.winnerNationalTeam?.logo,
       confederation: cE.winnerNationalTeam?.confederation,
     };
     const runnerUpNationalTeam = {
       id: cE.runnerUpNationalTeamId,
       name: cE.runnerUpNationalTeam?.name,
-      logo: cE.runnerUpNationalTeam?.logo,
       confederation: cE.runnerUpNationalTeam?.confederation,
     };
 
@@ -102,14 +95,12 @@ export class CompetitionMapper {
       competition: {
         id: cE.competitionId,
         name: cE.competition.name,
-        logo: cE.competition.logo,
         type: cE.competition.type,
         format: cE.competition.format,
       },
       finalStadium: {
         id: cE.finalStadiumId,
         name: cE.stadium?.name,
-        image: cE.stadium?.image,
         country: cE.stadium?.country,
       },
       ...(isANationalTeamsCompetition
@@ -137,7 +128,6 @@ export class CompetitionMapper {
       club: {
         id: pt.clubId,
         name: pt.club.name,
-        logo: pt.club.logo,
         country: pt.club.country,
         confederation: pt.club.confederation,
       },
@@ -160,7 +150,6 @@ export class CompetitionMapper {
       club: {
         id: leagueStandings.clubId,
         name: leagueStandings.club.name,
-        logo: leagueStandings.club.logo,
         country: leagueStandings.club.country,
         confederation: leagueStandings.club.confederation,
       },

@@ -12,7 +12,6 @@ export type LeagueStandings = {
   club: {
     id: number;
     name: string;
-    logo: string | null;
     shortName: string;
     country: string;
     foundationDate: Date;
@@ -41,7 +40,6 @@ export type ParticipantClubType = {
   club: {
     id: number;
     name: string;
-    logo: string | null;
     shortName: string;
     country: string;
     foundationDate: Date;
@@ -90,7 +88,6 @@ export class ParticipantNationalTeam extends ParticipantTeam {
 export class CompetitionResponseDto {
   id!: number;
   name!: string;
-  logo!: string | null;
   type!: CompetitionType;
   format!: CompetitionFormat;
 }

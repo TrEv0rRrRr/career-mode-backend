@@ -7,7 +7,6 @@ export type PlayerType = {
   name: string;
   overall: number;
   nationality: string;
-  face: string | null;
 };
 
 export type ClubSeasonStatsType = {
@@ -37,7 +36,6 @@ export type ClubPlayerSquadType = {
     name: string;
     birthDate: Date;
     nationality: string;
-    face: string | null;
     preferredFoot: PreferredFoot;
     overall: number;
     height: Decimal;
@@ -61,7 +59,7 @@ export type PlayerClubType = {
     id: number;
     birthDate: Date;
     nationality: string;
-    face: string | null;
+
     preferredFoot: PreferredFoot;
     overall: number;
     height: Decimal;
@@ -83,7 +81,6 @@ export type ManagerClubType = {
     name: string;
     birthDate: Date;
     nationality: string;
-    face: string | null;
   };
 } & {
   id: number;
@@ -96,7 +93,6 @@ export type ManagerClubType = {
 export class ClubResponseDto {
   id!: number;
   name!: string;
-  logo!: string | null;
   country!: string;
   confederation!: Confederation;
   manager!: string | null;
