@@ -107,7 +107,6 @@ model Player {
   potential     Int
   height        Decimal       @db.Decimal(3, 2)
   weight        Int
-  face          String?
 
   matchPlayerStats      MatchPlayerStats[]
   transfers             Transfer[]
@@ -126,7 +125,6 @@ model Manager {
   name                 String                @unique
   birthDate            DateTime              @map("birth_date") @db.Date
   nationality          String
-  face                 String?
   managerClubs         ManagerClub[]
   managerNationalTeams ManagerNationalTeam[]
 
@@ -139,7 +137,6 @@ model Competition {
   confederation        Confederation?
   type                 CompetitionType
   format               CompetitionFormat
-  logo                 String?
   hasThirdPlaceMatch   Boolean           @default(false)
   maxTeamsNumber       Int
   hasTwoLeggedKnockout Boolean           @default(false)
@@ -156,7 +153,6 @@ model Stadium {
   id          Int      @id @default(autoincrement())
   name        String   @unique
   country     String
-  image       String?
   capacity    Int
   openingDate DateTime @map("opening_date") @db.Date
 
@@ -343,7 +339,6 @@ model Club {
   shortName      String        @map("short_name")
   country        String
   confederation  Confederation
-  logo           String?
   foundationDate DateTime      @map("foundation_date") @db.Date
   primaryColor   String        @map("primary_color")
   secondaryColor String        @map("secondary_color")
@@ -384,7 +379,6 @@ model NationalTeam {
   id             Int           @id @default(autoincrement())
   name           String        @unique
   shortName      String        @map("short_name")
-  logo           String?
   foundationDate DateTime      @map("foundation_date") @db.Date
   primaryColor   String        @map("primary_color")
   secondaryColor String        @map("secondary_color")
