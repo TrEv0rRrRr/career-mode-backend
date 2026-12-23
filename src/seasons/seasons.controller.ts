@@ -11,15 +11,21 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
-import { ApiOkResponse, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiOkResponse,
+  ApiOperation,
+  ApiResponse,
+} from '@nestjs/swagger';
 import type { Request } from 'express';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.ts';
 import { CreateSeasonDto } from './dto/create-season.dto.ts';
 import { SeasonResponseDto } from './dto/response/season-response.dto.ts';
 import { SeasonsService } from './seasons.service.ts';
 
-@Controller('seasons')
+@ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
+@Controller('seasons')
 export class SeasonsController {
   constructor(private readonly seasonsService: SeasonsService) {}
 

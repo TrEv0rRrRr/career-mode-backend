@@ -11,7 +11,12 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
-import { ApiOperation, ApiQuery, ApiResponse } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiQuery,
+  ApiResponse,
+} from '@nestjs/swagger';
 import type { Request } from 'express';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.ts';
 import { CreateKnockoutRoundPairingsDto } from './dto/create-knockout-pairing.dto.ts';
@@ -22,6 +27,7 @@ import { KnockoutRoundType } from './enums/KnockoutRoundType.ts';
 import { KnockoutRoundService } from './knockout-round.service.ts';
 
 @Controller('knockout-round')
+@ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
 export class KnockoutRoundController {
   constructor(private readonly knockoutRoundService: KnockoutRoundService) {}
@@ -51,7 +57,6 @@ export class KnockoutRoundController {
   }
 
   @Get(':careerId/competitionEdition/:competitionEditionId')
-  @UseGuards(JwtAuthGuard)
   @ApiOperation({
     summary: 'Gets a knockout round by its round and competition edition id',
   })
@@ -84,7 +89,6 @@ export class KnockoutRoundController {
   }
 
   @Post(':careerId/create')
-  @UseGuards(JwtAuthGuard)
   @ApiOperation({
     summary: 'Creates a knockout round',
   })
@@ -149,7 +153,6 @@ export class KnockoutRoundController {
   }
 
   @Post(':careerId/:knockoutRoundId/pairings')
-  @UseGuards(JwtAuthGuard)
   @ApiOperation({
     summary: 'Generate the matches for a knockout round',
   })

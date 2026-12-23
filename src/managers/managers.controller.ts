@@ -12,7 +12,12 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
-import { ApiBody, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiBody,
+  ApiOperation,
+  ApiResponse,
+} from '@nestjs/swagger';
 import type { Request } from 'express';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.ts';
 import { CreateManagerDto } from './dto/create-manager.dto.ts';
@@ -61,7 +66,7 @@ export class ManagersController {
     return this.managersService.createManager(data);
   }
 
-  @Post('/many')
+  @Post('create-many')
   @ApiOperation({ summary: 'Create as many managers as you want' })
   @ApiBody({ type: [CreateManagerDto] })
   @ApiResponse({
@@ -111,8 +116,9 @@ export class ManagersController {
   }
 
   // ! Manager Club Endpoints
-  @Get(':careerId/:managerId/clubs/current')
+  @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
+  @Get(':careerId/:managerId/clubs/current')
   @ApiOperation({ summary: "Get a manager's current club" })
   @ApiResponse({
     status: HttpStatus.NOT_FOUND,
@@ -130,8 +136,9 @@ export class ManagersController {
     );
   }
 
-  @Get(':careerId/:managerId/clubs/history')
+  @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
+  @Get(':careerId/:managerId/clubs/history')
   @ApiOperation({ summary: "Get a manager's club history" })
   @ApiResponse({
     status: HttpStatus.NOT_FOUND,
@@ -150,8 +157,9 @@ export class ManagersController {
   }
 
   // ! Manager National Club Endpoints
-  @Get(':careerId/:managerId/national-teams/current')
+  @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
+  @Get(':careerId/:managerId/national-teams/current')
   @ApiOperation({ summary: "Get a manager's current national team" })
   @ApiResponse({
     status: HttpStatus.NOT_FOUND,
@@ -169,8 +177,9 @@ export class ManagersController {
     );
   }
 
-  @Get(':careerId/:managerId/national-teams/history')
+  @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
+  @Get(':careerId/:managerId/national-teams/history')
   @ApiOperation({ summary: "Get a manager's national team history" })
   @ApiResponse({
     status: HttpStatus.NOT_FOUND,

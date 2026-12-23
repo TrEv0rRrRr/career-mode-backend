@@ -13,6 +13,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import {
+  ApiBearerAuth,
   ApiBody,
   ApiOkResponse,
   ApiOperation,
@@ -32,8 +33,9 @@ import {
 } from './dto/response/match-response.dto.ts';
 import { MatchesService } from './matches.service.ts';
 
-@Controller('matches')
+@ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
+@Controller('matches')
 export class MatchesController {
   constructor(private readonly matchesService: MatchesService) {}
 

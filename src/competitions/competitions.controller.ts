@@ -13,7 +13,13 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
-import { ApiBody, ApiOperation, ApiQuery, ApiResponse } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiBody,
+  ApiOperation,
+  ApiQuery,
+  ApiResponse,
+} from '@nestjs/swagger';
 import { CompetitionFormat, CompetitionType } from '@prisma/client';
 import type { Request } from 'express';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.ts';
@@ -27,7 +33,6 @@ import { UpdateCompetitionEditionDto } from './dto/update-competition-edition.dt
 import { CompetitionFixtureService } from './services/competition-fixture.service.ts';
 
 @Controller('competitions')
-@UseGuards(JwtAuthGuard)
 export class CompetitionsController {
   constructor(
     private readonly competitionsService: CompetitionsService,
@@ -105,6 +110,8 @@ export class CompetitionsController {
     );
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
   @Get(':careerId/editions/:editionId')
   @ApiOperation({
     summary: 'Get an specific edition',
@@ -133,6 +140,8 @@ export class CompetitionsController {
     );
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
   @Get(':careerId/:competitionId/editions/season/:seasonId')
   @ApiOperation({
     summary: 'Get an specific edition by competition and season',
@@ -167,6 +176,8 @@ export class CompetitionsController {
     );
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
   @Get(':careerId/editions/season/current')
   @ApiOperation({
     summary: 'Get all the editions that are being played in the current season',
@@ -189,6 +200,8 @@ export class CompetitionsController {
     );
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
   @Get(':careerId/editions/season/:seasonId')
   @ApiOperation({
     summary: 'Get all the editions that are being played in the given season',
@@ -213,6 +226,8 @@ export class CompetitionsController {
     );
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
   @Post(':careerId/editions/season/current/create')
   @ApiOperation({ summary: 'Create new editions for the current season' })
   @ApiResponse({
@@ -253,6 +268,8 @@ export class CompetitionsController {
     );
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
   @Patch(':careerId/editions/:editionId/final-stadium')
   @ApiOperation({
     summary: 'Change the edition final stadium for another, if available',
@@ -287,6 +304,8 @@ export class CompetitionsController {
     );
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
   @Patch(':careerId/:competitionId/editions/:editionId')
   @ApiOperation({
     summary:
@@ -367,6 +386,8 @@ export class CompetitionsController {
 
   // ! Competition Participant Endpoints
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
   @Get(':careerId/editions/:competitionEditionId/clubs')
   @ApiOperation({
     summary:
@@ -396,6 +417,8 @@ export class CompetitionsController {
     );
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
   @Get(':careerId/editions/:competitionEditionId/standings')
   @ApiOperation({
     summary: 'Get the standings of a league competition edition',
@@ -424,6 +447,8 @@ export class CompetitionsController {
     );
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
   @Post(':careerId/editions/:competitionEditionId/clubs')
   @ApiOperation({
     summary:
@@ -469,6 +494,8 @@ export class CompetitionsController {
     );
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
   @Put(':careerId/editions/:competitionEditionId/clubs')
   @ApiOperation({
     summary: 'Updates the entire list of participants for a competition',
@@ -504,6 +531,8 @@ export class CompetitionsController {
     );
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
   @Delete(':careerId/editions/:competitionEditionId/clubs/:clubId')
   @ApiOperation({
     summary: 'Deletes a participant from a competition',
@@ -621,6 +650,8 @@ export class CompetitionsController {
     );
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
   @Get(':careerId/:competitionId/edition/:competitionEditionId/groups')
   @ApiOperation({
     summary: 'Get groups and standings for a competition edition',
@@ -648,6 +679,8 @@ export class CompetitionsController {
     );
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
   @Get(':careerId/editions/:competitionEditionId/matches')
   @ApiOperation({ summary: 'Gets the fixture of a competition' })
   @ApiResponse({

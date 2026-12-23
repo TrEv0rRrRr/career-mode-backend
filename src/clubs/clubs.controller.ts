@@ -15,6 +15,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import {
+  ApiBearerAuth,
   ApiBody,
   ApiOkResponse,
   ApiOperation,
@@ -41,7 +42,6 @@ import {
 import { UpdateClubDto } from './dto/update-club.dto.ts';
 
 @Controller('clubs')
-@UseGuards(JwtAuthGuard)
 export class ClubsController {
   constructor(private readonly clubsService: ClubsService) {}
 
@@ -161,6 +161,8 @@ export class ClubsController {
 
   // ! Player Club Endpoint
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
   @Get(':clubId/:careerId/squad')
   @ApiOperation({
     summary: "Gets the club's current squad",
@@ -184,6 +186,8 @@ export class ClubsController {
     return this.clubsService.findSquad(clubId, careerId, req.user!.userId);
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
   @Post(':clubId/:careerId/sign/:playerId')
   @ApiOperation({ summary: 'Sign a player for a club' })
   @ApiResponse({
@@ -222,6 +226,8 @@ export class ClubsController {
     );
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
   @Patch(':clubId/:careerId/squad/:playerId')
   @ApiOperation({ summary: 'Change the jersey number for the given player' })
   @ApiResponse({
@@ -260,6 +266,8 @@ export class ClubsController {
     );
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
   @Patch(':clubId/:careerId/squad/:playerId/release')
   @ApiOperation({ summary: 'Release the given player from the given club' })
   @ApiResponse({
@@ -298,6 +306,8 @@ export class ClubsController {
 
   // ! Player Season Stats Endpoints
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
   @Get(':clubId/:careerId/player-stats')
   @ApiOperation({
     summary: 'Gets the squad stats',
@@ -325,6 +335,8 @@ export class ClubsController {
     );
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
   @Get(':clubId/:careerId/player-stats/:seasonId')
   @ApiOperation({
     summary: 'Gets the squad stats by season',
@@ -360,6 +372,8 @@ export class ClubsController {
 
   // ! Club Season Endpoints
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
   @Get(':clubId/:careerId/club-stats')
   @ApiOperation({
     summary: 'Gets the club stats',
@@ -383,6 +397,8 @@ export class ClubsController {
     return this.clubsService.findClubStats(careerId, req.user!.userId, clubId);
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
   @Get(':clubId/:careerId/club-stats/:seasonId')
   @ApiOperation({
     summary: 'Gets the club stats by season',
@@ -418,6 +434,8 @@ export class ClubsController {
 
   // ! Club Matches Endpoint
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
   @Get(':clubId/:careerId/matches')
   @ApiOperation({
     summary: 'Gets the club matches or filter them by home or away',
@@ -446,6 +464,8 @@ export class ClubsController {
   }
 
   // ! Manager Club Endpoints
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
   @Get(':clubId/:careerId/managers/current')
   @ApiOperation({
     summary: "Get the club's current manager",
@@ -466,6 +486,8 @@ export class ClubsController {
     );
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
   @Get(':clubId/:careerId/managers/history')
   @ApiOperation({
     summary: "Get the club's manager history",
@@ -486,6 +508,8 @@ export class ClubsController {
     );
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
   @Post(':clubId/:careerId/managers/:managerId/hire')
   @ApiOperation({
     summary: 'Hire a new manager',
@@ -526,6 +550,8 @@ export class ClubsController {
     );
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
   @Patch(':clubId/:careerId/managers/fire')
   @ApiOperation({
     summary: 'Fire the current manager',
@@ -560,6 +586,8 @@ export class ClubsController {
     );
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
   @Put(':clubId/:careerId/managers/replace/:managerId')
   @ApiOperation({
     summary: 'Fire the current manager and immediately hire a new one',

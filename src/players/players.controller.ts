@@ -14,6 +14,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import {
+  ApiBearerAuth,
   ApiBody,
   ApiOkResponse,
   ApiOperation,
@@ -251,8 +252,9 @@ export class PlayersController {
 
   // ! Player Club Endpoints
 
-  @Get(':careerId/:playerId/clubs')
+  @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
+  @Get(':careerId/:playerId/clubs')
   @ApiOperation({ summary: "Get a player's clubs record" })
   @ApiOkResponse({
     type: [PlayerClubsResponseDto],
@@ -278,9 +280,9 @@ export class PlayersController {
   }
 
   // ! Player season stats Endpoints
-
-  @Get(':careerId/:playerId/stats')
+  @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
+  @Get(':careerId/:playerId/stats')
   @ApiOperation({ summary: "Get the player's stats from all seasons" })
   @ApiResponse({
     status: HttpStatus.OK,
@@ -302,8 +304,9 @@ export class PlayersController {
     );
   }
 
-  @Get(':careerId/:playerId/club/:clubId/stats/:seasonId')
+  @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
+  @Get(':careerId/:playerId/club/:clubId/stats/:seasonId')
   @ApiOperation({
     summary: "Get the player's stats from a specific club of a specific season",
   })
@@ -340,8 +343,9 @@ export class PlayersController {
   }
 
   // ! Player NT Endpoints
-  @Get(':careerId/:playerId/national-team/call-up/history')
+  @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
+  @Get(':careerId/:playerId/national-team/call-up/history')
   @ApiOperation({
     summary: "Get the player's call-up history",
   })
@@ -361,8 +365,9 @@ export class PlayersController {
     );
   }
 
-  @Get(':careerId/:playerId/national-team/call-up/current')
+  @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
+  @Get(':careerId/:playerId/national-team/call-up/current')
   @ApiOperation({
     summary: "Get the player's current call up",
   })

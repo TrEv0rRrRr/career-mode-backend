@@ -11,7 +11,12 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
-import { ApiOperation, ApiQuery, ApiResponse } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiQuery,
+  ApiResponse,
+} from '@nestjs/swagger';
 import { TransferType } from '@prisma/client';
 import type { Request } from 'express';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.ts';
@@ -22,8 +27,9 @@ import {
 } from './dto/transfer-query.dto.ts';
 import { TransfersService } from './transfers.service.ts';
 
-@Controller('transfers')
+@ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
+@Controller('transfers')
 export class TransfersController {
   constructor(private readonly transfersService: TransfersService) {}
 

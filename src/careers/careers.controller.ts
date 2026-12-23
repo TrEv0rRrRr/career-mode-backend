@@ -11,14 +11,15 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
-import { ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import type { Request } from 'express';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.ts';
 import { CareersService } from './careers.service.ts';
 import { CreateCareerDto } from './dto/create-career.dto.ts';
 
-@Controller('careers')
+@ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
+@Controller('careers')
 export class CareersController {
   constructor(private readonly careersService: CareersService) {}
 

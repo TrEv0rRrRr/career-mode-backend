@@ -8,7 +8,7 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
-import { ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import type { Request } from 'express';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.ts';
 import { ChangePasswordDto } from './dto/change-password.dto.ts';
@@ -34,8 +34,9 @@ export class UsersController {
     return this.usersService.findByEmail(email);
   }
 
-  @Patch('/me/change')
+  @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
+  @Patch('me/change')
   @ApiOperation({
     summary: 'Change your password',
   })
