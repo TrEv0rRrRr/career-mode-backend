@@ -4,7 +4,6 @@ export const nationalTeams = [
   {
     name: 'Argentina',
     shortName: 'ARG',
-    logo: '/images/nt/argentina.png',
     foundationDate: new Date('1893-02-21'),
     primaryColor: '#75AADB',
     secondaryColor: '#FFFFFF',
@@ -14,7 +13,6 @@ export const nationalTeams = [
   {
     name: 'Brazil',
     shortName: 'BRA',
-    logo: '/images/nt/brazil.png',
     foundationDate: new Date('1914-07-21'),
     primaryColor: '#FFDF00',
     secondaryColor: '#009739',
@@ -24,7 +22,6 @@ export const nationalTeams = [
   {
     name: 'Uruguay',
     shortName: 'URU',
-    logo: '/images/nt/uruguay.png',
     foundationDate: new Date('1900-07-30'),
     primaryColor: '#5CBFEB',
     secondaryColor: '#FFFFFF',
@@ -34,7 +31,6 @@ export const nationalTeams = [
   {
     name: 'Colombia',
     shortName: 'COL',
-    logo: '/images/nt/colombia.png',
     foundationDate: new Date('1924-02-12'),
     primaryColor: '#FCD116',
     secondaryColor: '#003893',
@@ -44,7 +40,6 @@ export const nationalTeams = [
   {
     name: 'Chile',
     shortName: 'CHI',
-    logo: '/images/nt/chile.png',
     foundationDate: new Date('1895-06-19'),
     primaryColor: '#D52B1E',
     secondaryColor: '#FFFFFF',
@@ -54,7 +49,6 @@ export const nationalTeams = [
   {
     name: 'Peru',
     shortName: 'PER',
-    logo: '/images/nt/peru.png',
     foundationDate: new Date('1922-08-23'),
     primaryColor: '#D91023',
     secondaryColor: '#FFFFFF',
@@ -64,7 +58,6 @@ export const nationalTeams = [
   {
     name: 'Paraguay',
     shortName: 'PAR',
-    logo: '/images/nt/paraguay.png',
     foundationDate: new Date('1906-11-18'),
     primaryColor: '#D52B1E',
     secondaryColor: '#FFFFFF',
@@ -74,7 +67,6 @@ export const nationalTeams = [
   {
     name: 'Ecuador',
     shortName: 'ECU',
-    logo: '/images/nt/ecuador.png',
     foundationDate: new Date('1925-05-30'),
     primaryColor: '#FFD100',
     secondaryColor: '#034EA2',
@@ -84,7 +76,6 @@ export const nationalTeams = [
   {
     name: 'Spain',
     shortName: 'ESP',
-    logo: '/images/nt/spain.png',
     foundationDate: new Date('1913-01-01'),
     primaryColor: '#AA151B',
     secondaryColor: '#F1BF00',
@@ -94,7 +85,6 @@ export const nationalTeams = [
   {
     name: 'France',
     shortName: 'FRA',
-    logo: '/images/nt/france.png',
     foundationDate: new Date('1904-05-01'),
     primaryColor: '#0055A4',
     secondaryColor: '#FFFFFF',
@@ -104,7 +94,6 @@ export const nationalTeams = [
   {
     name: 'Germany',
     shortName: 'GER',
-    logo: '/images/nt/germany.png',
     foundationDate: new Date('1900-01-28'),
     primaryColor: '#000000',
     secondaryColor: '#FFFFFF',
@@ -114,7 +103,6 @@ export const nationalTeams = [
   {
     name: 'England',
     shortName: 'ENG',
-    logo: '/images/nt/england.png',
     foundationDate: new Date('1863-10-26'),
     primaryColor: '#FFFFFF',
     secondaryColor: '#CE1124',
@@ -124,7 +112,6 @@ export const nationalTeams = [
   {
     name: 'Italy',
     shortName: 'ITA',
-    logo: '/images/nt/italy.png',
     foundationDate: new Date('1898-03-15'),
     primaryColor: '#0066B3',
     secondaryColor: '#FFFFFF',
@@ -134,7 +121,6 @@ export const nationalTeams = [
   {
     name: 'Portugal',
     shortName: 'POR',
-    logo: '/images/nt/portugal.png',
     foundationDate: new Date('1914-08-31'),
     primaryColor: '#DA291C',
     secondaryColor: '#006600',
@@ -144,7 +130,6 @@ export const nationalTeams = [
   {
     name: 'Netherlands',
     shortName: 'NED',
-    logo: '/images/nt/netherlands.png',
     foundationDate: new Date('1889-12-08'),
     primaryColor: '#F36C21',
     secondaryColor: '#FFFFFF',
@@ -154,7 +139,6 @@ export const nationalTeams = [
   {
     name: 'Belgium',
     shortName: 'BEL',
-    logo: '/images/nt/belgium.png',
     foundationDate: new Date('1895-09-01'),
     primaryColor: '#ED2939',
     secondaryColor: '#000000',
@@ -164,7 +148,6 @@ export const nationalTeams = [
   {
     name: 'Croatia',
     shortName: 'CRO',
-    logo: '/images/nt/croatia.png',
     foundationDate: new Date('1912-07-01'),
     primaryColor: '#FF0000',
     secondaryColor: '#FFFFFF',
@@ -174,7 +157,6 @@ export const nationalTeams = [
   {
     name: 'Switzerland',
     shortName: 'SUI',
-    logo: '/images/nt/switzerland.png',
     foundationDate: new Date('1895-11-07'),
     primaryColor: '#D52B1E',
     secondaryColor: '#FFFFFF',
@@ -184,7 +166,6 @@ export const nationalTeams = [
   {
     name: 'Denmark',
     shortName: 'DEN',
-    logo: '/images/nt/denmark.png',
     foundationDate: new Date('1889-05-18'),
     primaryColor: '#C8102E',
     secondaryColor: '#FFFFFF',
@@ -194,7 +175,6 @@ export const nationalTeams = [
   {
     name: 'Japan',
     shortName: 'JPN',
-    logo: '/images/nt/japan.png',
     foundationDate: new Date('1921-09-10'),
     primaryColor: '#00205B',
     secondaryColor: '#FFFFFF',
@@ -204,7 +184,6 @@ export const nationalTeams = [
   {
     name: 'South Korea',
     shortName: 'KOR',
-    logo: '/images/nt/south-korea.png',
     foundationDate: new Date('1948-09-04'),
     primaryColor: '#CD2E3A',
     secondaryColor: '#0047A0',
@@ -214,7 +193,6 @@ export const nationalTeams = [
   {
     name: 'Australia',
     shortName: 'AUS',
-    logo: '/images/nt/australia.png',
     foundationDate: new Date('1922-11-01'),
     primaryColor: '#FFCD00',
     secondaryColor: '#00843D',
@@ -224,7 +202,6 @@ export const nationalTeams = [
   {
     name: 'Iran',
     shortName: 'IRN',
-    logo: '/images/nt/iran.png',
     foundationDate: new Date('1920-08-01'),
     primaryColor: '#239F40',
     secondaryColor: '#FFFFFF',
@@ -234,7 +211,6 @@ export const nationalTeams = [
   {
     name: 'Morocco',
     shortName: 'MAR',
-    logo: '/images/nt/morocco.png',
     foundationDate: new Date('1955-11-19'),
     primaryColor: '#C1272D',
     secondaryColor: '#006233',
@@ -244,7 +220,6 @@ export const nationalTeams = [
   {
     name: 'Senegal',
     shortName: 'SEN',
-    logo: '/images/nt/senegal.png',
     foundationDate: new Date('1960-04-04'),
     primaryColor: '#00853F',
     secondaryColor: '#FDEF42',
@@ -254,7 +229,6 @@ export const nationalTeams = [
   {
     name: 'Egypt',
     shortName: 'EGY',
-    logo: '/images/nt/egypt.png',
     foundationDate: new Date('1921-12-01'),
     primaryColor: '#CE1126',
     secondaryColor: '#FFFFFF',
@@ -264,7 +238,6 @@ export const nationalTeams = [
   {
     name: 'Nigeria',
     shortName: 'NGA',
-    logo: '/images/nt/nigeria.png',
     foundationDate: new Date('1945-08-21'),
     primaryColor: '#008751',
     secondaryColor: '#FFFFFF',
@@ -274,7 +247,6 @@ export const nationalTeams = [
   {
     name: 'United States',
     shortName: 'USA',
-    logo: '/images/nt/united-states.png',
     foundationDate: new Date('1913-08-21'),
     primaryColor: '#3C3B6E',
     secondaryColor: '#B22234',
@@ -284,7 +256,6 @@ export const nationalTeams = [
   {
     name: 'Mexico',
     shortName: 'MEX',
-    logo: '/images/nt/mexico.png',
     foundationDate: new Date('1927-08-23'),
     primaryColor: '#006847',
     secondaryColor: '#CE1126',
@@ -294,7 +265,6 @@ export const nationalTeams = [
   {
     name: 'Canada',
     shortName: 'CAN',
-    logo: '/images/nt/canada.png',
     foundationDate: new Date('1912-01-01'),
     primaryColor: '#D80621',
     secondaryColor: '#FFFFFF',
@@ -304,7 +274,6 @@ export const nationalTeams = [
   {
     name: 'New Zealand',
     shortName: 'NZL',
-    logo: '/images/nt/new-zealand.png',
     foundationDate: new Date('1891-11-28'),
     primaryColor: '#000000',
     secondaryColor: '#FFFFFF',

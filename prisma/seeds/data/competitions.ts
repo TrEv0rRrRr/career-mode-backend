@@ -13,7 +13,6 @@ export const competitions = [
     hasThirdPlaceMatch: false,
     maxTeamsNumber: 18,
     hasTwoLeggedKnockout: false,
-    logo: '/images/competitions/bundesliga.png',
   },
   {
     name: 'LaLiga',
@@ -23,7 +22,6 @@ export const competitions = [
     hasThirdPlaceMatch: false,
     maxTeamsNumber: 20,
     hasTwoLeggedKnockout: false,
-    logo: '/images/competitions/la-liga.png',
   },
   {
     name: 'Premier League',
@@ -33,7 +31,6 @@ export const competitions = [
     hasThirdPlaceMatch: false,
     maxTeamsNumber: 20,
     hasTwoLeggedKnockout: false,
-    logo: '/images/competitions/premier-league.png',
   },
   {
     name: 'Serie A',
@@ -43,7 +40,6 @@ export const competitions = [
     hasThirdPlaceMatch: false,
     maxTeamsNumber: 20,
     hasTwoLeggedKnockout: false,
-    logo: '/images/competitions/serie-a.png',
   },
   {
     name: 'Ligue 1',
@@ -53,7 +49,6 @@ export const competitions = [
     hasThirdPlaceMatch: false,
     maxTeamsNumber: 20,
     hasTwoLeggedKnockout: false,
-    logo: '/images/competitions/ligue-1.png',
   },
   {
     name: 'DFB-Pokal',
@@ -63,7 +58,6 @@ export const competitions = [
     hasThirdPlaceMatch: false,
     maxTeamsNumber: 18,
     hasTwoLeggedKnockout: false,
-    logo: '/images/competitions/dfb-pokal.png',
   },
   {
     name: 'Copa Del Rey',
@@ -73,7 +67,6 @@ export const competitions = [
     hasThirdPlaceMatch: false,
     maxTeamsNumber: 32,
     hasTwoLeggedKnockout: false,
-    logo: '/images/competitions/copa-del-rey.png',
   },
   {
     name: 'FA Cup',
@@ -83,7 +76,6 @@ export const competitions = [
     hasThirdPlaceMatch: false,
     maxTeamsNumber: 32,
     hasTwoLeggedKnockout: false,
-    logo: '/images/competitions/fa-cup.png',
   },
   {
     name: 'Coppa Italia',
@@ -93,7 +85,6 @@ export const competitions = [
     hasThirdPlaceMatch: false,
     maxTeamsNumber: 32,
     hasTwoLeggedKnockout: false,
-    logo: '/images/competitions/coppa-italia.png',
   },
   {
     name: 'Coupe de France',
@@ -103,7 +94,6 @@ export const competitions = [
     hasThirdPlaceMatch: false,
     maxTeamsNumber: 32,
     hasTwoLeggedKnockout: false,
-    logo: '/images/competitions/coupe-de-france.png',
   },
   {
     name: 'DFL-Supercup',
@@ -113,7 +103,6 @@ export const competitions = [
     hasThirdPlaceMatch: false,
     maxTeamsNumber: 2,
     hasTwoLeggedKnockout: false,
-    logo: '/images/competitions/dfl-supercup.png',
   },
   {
     name: 'Supercopa De España',
@@ -123,7 +112,6 @@ export const competitions = [
     hasThirdPlaceMatch: false,
     maxTeamsNumber: 2,
     hasTwoLeggedKnockout: false,
-    logo: '/images/competitions/supercopa-espana.png',
   },
   {
     name: 'The FA Community Shield',
@@ -133,7 +121,6 @@ export const competitions = [
     hasThirdPlaceMatch: false,
     maxTeamsNumber: 2,
     hasTwoLeggedKnockout: false,
-    logo: '/images/competitions/community-shield.png',
   },
   {
     name: 'Supercoppa Italiana',
@@ -143,7 +130,6 @@ export const competitions = [
     hasThirdPlaceMatch: false,
     maxTeamsNumber: 2,
     hasTwoLeggedKnockout: false,
-    logo: '/images/competitions/supercoppa-italia.png',
   },
   {
     name: 'Trophée Des Champions',
@@ -153,7 +139,6 @@ export const competitions = [
     hasThirdPlaceMatch: false,
     maxTeamsNumber: 2,
     hasTwoLeggedKnockout: false,
-    logo: '/images/competitions/supercopa-francia.png',
   },
   {
     name: 'UEFA Champions League',
@@ -165,7 +150,6 @@ export const competitions = [
     teamsPerGroup: 4,
     maxTeamsNumber: 32,
     hasTwoLeggedKnockout: true,
-    logo: '/images/competitions/ucl.png',
   },
   {
     name: 'UEFA Europa League',
@@ -177,7 +161,6 @@ export const competitions = [
     teamsPerGroup: 4,
     maxTeamsNumber: 32,
     hasTwoLeggedKnockout: true,
-    logo: '/images/competitions/uel.png',
   },
   {
     name: 'UEFA Super Cup',
@@ -187,7 +170,6 @@ export const competitions = [
     hasThirdPlaceMatch: false,
     maxTeamsNumber: 2,
     hasTwoLeggedKnockout: false,
-    logo: '/images/competitions/usc.png',
   },
   {
     name: 'FIFA Club World Cup',
@@ -196,7 +178,6 @@ export const competitions = [
     hasThirdPlaceMatch: true,
     maxTeamsNumber: 4,
     hasTwoLeggedKnockout: false,
-    logo: '/images/competitions/fifa-club-world-cup.png',
   },
   {
     name: 'Copa CONMEBOL Libertadores',
@@ -208,7 +189,6 @@ export const competitions = [
     teamsPerGroup: 4,
     maxTeamsNumber: 32,
     hasTwoLeggedKnockout: true,
-    logo: '/images/competitions/libertadores.png',
   },
   {
     name: 'FIFA World Cup',
@@ -217,7 +197,6 @@ export const competitions = [
     hasThirdPlaceMatch: true,
     maxTeamsNumber: 32,
     hasTwoLeggedKnockout: false,
-    logo: '/images/competitions/fifa-world-cup.png',
   },
   {
     name: 'Copa América',
@@ -229,7 +208,6 @@ export const competitions = [
     teamsPerGroup: 4,
     maxTeamsNumber: 12,
     hasTwoLeggedKnockout: false,
-    logo: '/images/competitions/copa-america.png',
   },
   {
     name: 'Eurocopa',
@@ -241,7 +219,6 @@ export const competitions = [
     teamsPerGroup: 4,
     maxTeamsNumber: 24,
     hasTwoLeggedKnockout: false,
-    logo: '/images/competitions/eurocopa.png',
   },
   {
     name: 'Eliminatorias Sudamericanas',
@@ -251,6 +228,5 @@ export const competitions = [
     hasThirdPlaceMatch: false,
     maxTeamsNumber: 10,
     hasTwoLeggedKnockout: false,
-    logo: '/images/competitions/elim-sud.png',
   },
 ];

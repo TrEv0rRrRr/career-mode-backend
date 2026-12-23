@@ -10,7 +10,6 @@ export const barcelona = [
     potential: 90,
     height: 1.91,
     weight: 77,
-    face: '/images/players/joan-garcia.png',
   },
   {
     name: 'Wojciech Szczesny',
@@ -21,7 +20,6 @@ export const barcelona = [
     potential: 82,
     height: 1.96,
     weight: 90,
-    face: '/images/players/wojciech-szczesny.png',
   },
   {
     name: 'Ronald Araújo',
@@ -32,7 +30,6 @@ export const barcelona = [
     potential: 89,
     height: 1.91,
     weight: 96,
-    face: '/images/players/ronald-araujo.png',
   },
   {
     name: 'Pau Cubarsí',
@@ -43,7 +40,6 @@ export const barcelona = [
     potential: 94,
     height: 1.84,
     weight: 75,
-    face: '/images/players/pau-cubarsi.png',
   },
   {
     name: 'Eric García',
@@ -54,7 +50,6 @@ export const barcelona = [
     potential: 86,
     height: 1.8,
     weight: 76,
-    face: '/images/players/eric-garcia.png',
   },
   {
     name: 'Giorgio Scalvini',
@@ -65,7 +60,6 @@ export const barcelona = [
     potential: 91,
     height: 1.94,
     weight: 76,
-    face: '/images/players/giorgio-scalvini.png',
   },
   {
     name: 'Zeno Debast',
@@ -76,7 +70,6 @@ export const barcelona = [
     potential: 88,
     height: 1.88,
     weight: 73,
-    face: '/images/players/zeno-debast.png',
   },
   {
     name: 'Alejandro Baldé',
@@ -87,7 +80,6 @@ export const barcelona = [
     potential: 90,
     height: 1.75,
     weight: 69,
-    face: '/images/players/alejandro-balde.png',
   },
   {
     name: 'Gerard Martín',
@@ -98,7 +90,6 @@ export const barcelona = [
     potential: 85,
     height: 1.86,
     weight: 76,
-    face: '/images/players/gerard-martin.png',
   },
   {
     name: 'Jules Koundé',
@@ -109,7 +100,6 @@ export const barcelona = [
     potential: 87,
     height: 1.81,
     weight: 84,
-    face: '/images/players/jules-kounde.png',
   },
   {
     name: 'Joâo Cancelo',
@@ -120,7 +110,6 @@ export const barcelona = [
     potential: 83,
     height: 1.82,
     weight: 74,
-    face: '/images/players/joao-cancelo.png',
   },
   {
     name: 'Xavi Espart',
@@ -131,7 +120,6 @@ export const barcelona = [
     potential: 86,
     height: 1.75,
     weight: 65,
-    face: '/images/players/xavi-espart.png',
   },
   {
     name: 'Marc Casadó',
@@ -142,7 +130,6 @@ export const barcelona = [
     potential: 87,
     height: 1.71,
     weight: 65,
-    face: '/images/players/marc-casado.png',
   },
   {
     name: 'Marc Bernal',
@@ -153,7 +140,6 @@ export const barcelona = [
     potential: 93,
     height: 1.93,
     weight: 87,
-    face: '/images/players/marc-bernal.png',
   },
   {
     name: 'Pedri',
@@ -164,7 +150,6 @@ export const barcelona = [
     potential: 93,
     height: 1.74,
     weight: 60,
-    face: '/images/players/pedri.png',
   },
   {
     name: 'Frenkie de Jong',
@@ -175,7 +160,6 @@ export const barcelona = [
     potential: 87,
     height: 1.81,
     weight: 74,
-    face: '/images/players/frenkie-de-jong.png',
   },
   {
     name: 'Gavi',
@@ -186,7 +170,6 @@ export const barcelona = [
     potential: 92,
     height: 1.73,
     weight: 70,
-    face: '/images/players/gavi.png',
   },
   {
     name: 'Guille Fernández',
@@ -197,7 +180,6 @@ export const barcelona = [
     potential: 90,
     height: 1.81,
     weight: 66,
-    face: '/images/players/guille-fernandez.png',
   },
   {
     name: 'Quim Junyent',
@@ -208,7 +190,6 @@ export const barcelona = [
     potential: 88,
     height: 1.71,
     weight: 65,
-    face: '/images/players/quim-junyent.png',
   },
   {
     name: 'Dani Olmo',
@@ -219,7 +200,6 @@ export const barcelona = [
     potential: 85,
     height: 1.82,
     weight: 73,
-    face: '/images/players/dani-olmo.png',
   },
   {
     name: 'Fermín López',
@@ -230,7 +210,6 @@ export const barcelona = [
     potential: 88,
     height: 1.74,
     weight: 73,
-    face: '/images/players/fermin-lopez.png',
   },
   {
     name: 'Juan Hernández',
@@ -241,7 +220,6 @@ export const barcelona = [
     potential: 87,
     height: 1.78,
     weight: 66,
-    face: '/images/players/juan-hernandez.png',
   },
   {
     name: 'Raphinha',
@@ -252,7 +230,6 @@ export const barcelona = [
     potential: 89,
     height: 1.76,
     weight: 72,
-    face: '/images/players/raphinha.png',
   },
   {
     name: 'Marcus Rashford',
@@ -263,7 +240,6 @@ export const barcelona = [
     potential: 85,
     height: 1.88,
     weight: 80,
-    face: '/images/players/marcus-rashford.png',
   },
   {
     name: 'Ferrán Torres',
@@ -274,7 +250,6 @@ export const barcelona = [
     potential: 86,
     height: 1.84,
     weight: 77,
-    face: '/images/players/ferran-torres.png',
   },
   {
     name: 'Anthony Gordon',
@@ -285,7 +260,6 @@ export const barcelona = [
     potential: 88,
     height: 1.83,
     weight: 72,
-    face: '/images/players/anthony-gordon.png',
   },
   {
     name: 'Lamine Yamal',
@@ -296,7 +270,6 @@ export const barcelona = [
     potential: 97,
     height: 1.83,
     weight: 72,
-    face: '/images/players/lamine-yamal.png',
   },
   {
     name: 'Roony Bardghji',
@@ -307,7 +280,6 @@ export const barcelona = [
     potential: 91,
     height: 1.73,
     weight: 73,
-    face: '/images/players/roony-bardghji.png',
   },
   {
     name: 'Óscar Ureña',
@@ -318,7 +290,6 @@ export const barcelona = [
     potential: 85,
     height: 1.8,
     weight: 75,
-    face: '/images/players/oscar-ureña.png',
   },
   {
     name: 'Dani Rodriguez',
@@ -329,7 +300,6 @@ export const barcelona = [
     potential: 86,
     height: 1.75,
     weight: 60,
-    face: '/images/players/dani-rodriguez.png',
   },
   {
     name: 'Victor Barbará',
@@ -340,7 +310,6 @@ export const barcelona = [
     potential: 85,
     height: 1.7,
     weight: 67,
-    face: '/images/players/victor-barbara.png',
   },
   {
     name: 'Robert Lewandowski',
@@ -351,7 +320,6 @@ export const barcelona = [
     potential: 86,
     height: 1.85,
     weight: 81,
-    face: '/images/players/robert-lewandowski.png',
   },
   {
     name: 'Julián Álvarez',
@@ -362,6 +330,5 @@ export const barcelona = [
     potential: 93,
     height: 1.7,
     weight: 70,
-    face: '/images/players/julian-alvarez.png',
   },
 ];
