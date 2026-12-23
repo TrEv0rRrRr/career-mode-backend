@@ -9,8 +9,15 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  UseGuards,
 } from '@nestjs/common';
-import { ApiBody, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiBody,
+  ApiOperation,
+  ApiResponse,
+} from '@nestjs/swagger';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.ts';
 import { CreateStadiumDto } from './dto/create-stadium.dto.ts';
 import { UpdateStadiumDto } from './dto/update-stadium.dto.ts';
 import { StadiumsService } from './stadiums.service.ts';
@@ -57,7 +64,7 @@ export class StadiumsController {
     return this.stadiumsService.createStadium(data);
   }
 
-  @Post('/many')
+  @Post('many')
   @ApiOperation({ summary: 'Create as many stadiums as you want' })
   @ApiBody({ type: [CreateStadiumDto] })
   @ApiResponse({
@@ -92,6 +99,8 @@ export class StadiumsController {
     return this.stadiumsService.updateStadium(id, data);
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
   @Delete(':id')
   @ApiOperation({ summary: 'Delete a stadium' })
   @ApiResponse({

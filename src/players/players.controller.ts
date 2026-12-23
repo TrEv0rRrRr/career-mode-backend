@@ -134,6 +134,8 @@ export class PlayersController {
     return this.playersService.updatePlayer(id, data);
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
   @Delete(':id')
   @ApiOperation({ summary: 'Delete a player' })
   @ApiResponse({

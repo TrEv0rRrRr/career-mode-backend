@@ -145,6 +145,8 @@ export class ClubsController {
     return this.clubsService.updateClub(id, data);
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
   @Delete(':id')
   @ApiOperation({ summary: 'Delete a club' })
   @ApiResponse({

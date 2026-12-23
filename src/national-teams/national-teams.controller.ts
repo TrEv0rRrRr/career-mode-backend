@@ -141,6 +141,8 @@ export class NationalTeamsController {
     return this.nationalTeamsService.updateNationalTeam(id, data);
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
   @Delete(':id')
   @ApiOperation({ summary: 'Delete a NT' })
   @ApiResponse({

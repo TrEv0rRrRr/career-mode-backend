@@ -101,6 +101,8 @@ export class ManagersController {
     return this.managersService.updateManager(id, data);
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
   @Delete(':id')
   @ApiOperation({ summary: 'Delete a manager' })
   @ApiResponse({
