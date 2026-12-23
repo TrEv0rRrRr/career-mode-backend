@@ -1,4 +1,5 @@
 import { PrismaClient } from '@prisma/client';
+import type { Career } from '@prisma/client';
 import { clubs } from './data/clubs.ts';
 import { competitions } from './data/competitions.ts';
 import { managerClubs } from './data/managerClubs.ts';
@@ -35,19 +36,59 @@ export const seedDatabase = async (prisma: PrismaClient) => {
       skipDuplicates: true,
     });
 
-    await tx.playerClub.createMany({
-      data: playerClubs,
-      skipDuplicates: true,
+    const user = await tx.user.findUnique({
+      where: {
+        email: 'trevor@gmail.com',
+      },
     });
 
-    await tx.managerClub.createMany({
-      data: managerClubs,
-      skipDuplicates: true,
-    });
+    let career: Career | null = null;
 
-    await tx.managerNationalTeam.createMany({
-      data: managerNationalTeams,
-      skipDuplicates: true,
-    });
+    if (user) {
+      const fcBarcelona = 1;
+
+      career = await tx.career.create({
+        data: {
+          managerName: 'Trevor',
+          clubId: fcBarcelona,
+          startDate: new Date(),
+          endDate: null,
+          completed: false,
+          userId: user.id,
+        },
+      });
+    }
+
+    if (career) {
+      const finalPlayerClubs = playerClubs.map((pc) => ({
+        ...pc,
+        careerId: career.id,
+      }));
+
+      const finalManagerClubs = managerClubs.map((mc) => ({
+        ...mc,
+        careerId: career.id,
+      }));
+
+      const finalManagerNationalTeams = managerNationalTeams.map((nt) => ({
+        ...nt,
+        careerId: career.id,
+      }));
+
+      await tx.playerClub.createMany({
+        data: finalPlayerClubs,
+        skipDuplicates: true,
+      });
+
+      await tx.managerClub.createMany({
+        data: finalManagerClubs,
+        skipDuplicates: true,
+      });
+
+      await tx.managerNationalTeam.createMany({
+        data: finalManagerNationalTeams,
+        skipDuplicates: true,
+      });
+    }
   });
 };
