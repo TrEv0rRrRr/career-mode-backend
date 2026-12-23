@@ -157,7 +157,7 @@ export const barcelona = [
   },
   {
     name: 'Pedri',
-    birthDate: new Date('2002-25-11'),
+    birthDate: new Date('2002-11-25'),
     nationality: 'Spain',
     preferredFoot: PreferredFoot.RIGHT,
     overall: 87,
