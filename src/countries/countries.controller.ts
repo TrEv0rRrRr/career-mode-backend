@@ -64,7 +64,7 @@ export class CountriesController {
     return this.countriesService.findCountryById(id);
   }
 
-  @Get(':name')
+  @Get('name/:name')
   @ApiOperation({ summary: 'Get a country by its name' })
   @ApiResponse({
     status: HttpStatus.OK,
@@ -78,7 +78,7 @@ export class CountriesController {
     return this.countriesService.findCountryByName(name);
   }
 
-  @Get(':isoCode')
+  @Get('code/:isoCode')
   @ApiOperation({ summary: 'Get a country by its ISO Code' })
   @ApiResponse({
     status: HttpStatus.OK,
