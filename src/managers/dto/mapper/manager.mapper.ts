@@ -1,15 +1,28 @@
-import { Manager } from '@prisma/client';
+import {
+  Club,
+  Manager,
+  ManagerClub,
+  ManagerNationalTeam,
+  NationalTeam,
+} from '@prisma/client';
+
 import {
   ManagerClubResponseDto,
-  ManagerClubType,
   ManagerNationalTeamResponseDto,
-  ManagerNationalTeamType,
   ManagerResponseDto,
 } from '../response/manager-response.dto.ts';
 
-export type NotFoundDto = {
+type NotFoundDto = {
   message: string;
   notFound: true;
+};
+
+type ManagerClubType = ManagerClub & {
+  club: Club;
+};
+
+type ManagerNationalTeamType = ManagerNationalTeam & {
+  nationalTeam: NationalTeam;
 };
 
 export class ManagerMapper {

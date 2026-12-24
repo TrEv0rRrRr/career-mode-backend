@@ -1,19 +1,5 @@
-import {
-  Club,
-  ManagerClub,
-  ManagerNationalTeam,
-  NationalTeam,
-} from '@prisma/client';
 import { ClubSummary } from '../../../clubs/dto/response/club-response.dto.ts';
 import { NationalTeamSummary } from '../../../national-teams/dto/response/national-team-response.dto.ts';
-
-export type ManagerClubType = ManagerClub & {
-  club: Club;
-};
-
-export type ManagerNationalTeamType = ManagerNationalTeam & {
-  nationalTeam: NationalTeam;
-};
 
 export class ManagerResponseDto {
   id!: number;
