@@ -1,21 +1,8 @@
-import {
-  Club,
-  CompetitionFormat,
-  CompetitionParticipant,
-  CompetitionType,
-} from '@prisma/client';
+import { CompetitionFormat, CompetitionType } from '@prisma/client';
 import { ClubSummary } from '../../../clubs/dto/response/club-response.dto.ts';
 import { Optional } from '../../../common/types/Optional.ts';
 import { NationalTeamSummary } from '../../../national-teams/dto/response/national-team-response.dto.ts';
 import { StadiumSummary } from '../../../stadiums/dto/response/stadiums.response.ts';
-
-export type LeagueStandings = CompetitionParticipant & {
-  club: Club;
-};
-
-export type ParticipantClubType = CompetitionParticipant & {
-  club: Club;
-};
 
 class ParticipantTeam {
   points!: number | null;

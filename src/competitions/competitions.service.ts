@@ -263,7 +263,7 @@ export class CompetitionsService {
       await this.repo.findLeagueStandings(competitionEditionId);
 
     return leagueStandings.map((lS) =>
-      CompetitionMapper.mapLeagueStandings(lS),
+      CompetitionMapper.mapParticipantClubs(lS),
     );
   }
 

@@ -1,13 +1,19 @@
-import { Competition, CompetitionType } from '@prisma/client';
+import {
+  Club,
+  Competition,
+  CompetitionParticipant,
+  CompetitionType,
+} from '@prisma/client';
 import { CompetitionEditionWithRelations } from '../../competitions.repository.ts';
 import {
   CompetitionEditionResponseDto,
   CompetitionResponseDto,
-  LeagueStandings,
-  LeagueStandingsResponseDto,
   ParticipantClub,
-  ParticipantClubType,
 } from '../response/competition-response.dto.ts';
+
+type ParticipantClubType = CompetitionParticipant & {
+  club: Club;
+};
 
 export class CompetitionMapper {
   static toResponse(competition: Competition): CompetitionResponseDto {
@@ -132,28 +138,6 @@ export class CompetitionMapper {
         name: pt.club.name,
         countryId: pt.club.countryId,
         confederation: pt.club.confederation,
-      },
-    };
-  }
-
-  static mapLeagueStandings(
-    leagueStandings: LeagueStandings,
-  ): LeagueStandingsResponseDto {
-    return {
-      points: leagueStandings.points,
-      position: leagueStandings.position,
-      played: leagueStandings.played,
-      wins: leagueStandings.wins,
-      draws: leagueStandings.draws,
-      losses: leagueStandings.losses,
-      gf: leagueStandings.gf,
-      ga: leagueStandings.ga,
-      gd: leagueStandings.gd,
-      club: {
-        id: leagueStandings.clubId,
-        name: leagueStandings.club.name,
-        countryId: leagueStandings.club.countryId,
-        confederation: leagueStandings.club.confederation,
       },
     };
   }
