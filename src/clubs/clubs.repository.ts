@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
+import { CompetitionType, Prisma } from '@prisma/client';
 import { matchInclude } from '../matches/matches.repository.ts';
 import { PrismaService } from '../prisma/prisma.service.ts';
 import { CreateClubDto } from './dto/create-club.dto.ts';
@@ -67,6 +67,7 @@ export class ClubsRepository implements ClubsRepositoryContract {
   findClubCurrentLeague(clubId: number, careerId: number) {
     return this.prisma.competition.findFirst({
       where: {
+        type: CompetitionType.LEAGUE,
         competitionEditions: {
           some: {
             season: {
