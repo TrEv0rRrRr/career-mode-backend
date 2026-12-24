@@ -16,11 +16,6 @@ export interface NationalTeamsRepositoryContract {
   // ! NT Queries
   findById(id: number): Promise<NationalTeam | null>;
 
-  findByIdWithCareer(
-    id: number,
-    careerId: number,
-  ): Promise<NationalTeam | null>;
-
   findByConfederation(confederation: Confederation): Promise<NationalTeam[]>;
 
   findByName(name: string): Promise<NationalTeam | null>;

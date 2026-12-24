@@ -10,18 +10,10 @@ import { DismissPlayerDto } from './dto/players/dismiss-player.dto.ts';
 import { UpdateNationalTeamDto } from './dto/update-national-team.dto.ts';
 import { NationalTeamsRepositoryContract } from './interfaces/national-teams.repository.contract.ts';
 
-const getInclude = (careerId: number) => {
-  return {
-    managerNationalTeams: {
-      where: { endDate: null, careerId },
-      include: { manager: true },
-    },
-    stadium: true,
-  } as const;
-};
-
 export type NationalTeamWithRelations = Prisma.NationalTeamGetPayload<{
-  include: ReturnType<typeof getInclude>;
+  include: {
+    stadium: true;
+  };
 }>;
 
 @Injectable()
@@ -35,13 +27,6 @@ export class NationalTeamsRepository implements NationalTeamsRepositoryContract 
       include: {
         stadium: true,
       },
-    });
-  }
-
-  findByIdWithCareer(id: number, careerId: number) {
-    return this.prisma.nationalTeam.findUnique({
-      where: { id },
-      include: getInclude(careerId),
     });
   }
 
