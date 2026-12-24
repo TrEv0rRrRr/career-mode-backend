@@ -1,45 +1,18 @@
-import { Confederation } from '@prisma/client';
+import {
+  Club,
+  ManagerClub,
+  ManagerNationalTeam,
+  NationalTeam,
+} from '@prisma/client';
 import { ClubSummary } from '../../../clubs/dto/response/club-response.dto.ts';
 import { NationalTeamSummary } from '../../../national-teams/dto/response/national-team-response.dto.ts';
 
-export type ManagerClubType = {
-  club: {
-    name: string;
-    id: number;
-    confederation: Confederation;
-    countryId: number;
-    shortName: string;
-    foundationDate: Date;
-    primaryColor: string;
-    secondaryColor: string;
-    stadiumId: number;
-    leagueId: number;
-  };
-} & {
-  id: number;
-  managerId: number;
-  clubId: number;
-  startDate: Date;
-  endDate: Date | null;
+export type ManagerClubType = ManagerClub & {
+  club: Club;
 };
 
-export type ManagerNationalTeamType = {
-  nationalTeam: {
-    name: string;
-    id: number;
-    confederation: Confederation;
-    shortName: string;
-    foundationDate: Date;
-    primaryColor: string;
-    secondaryColor: string;
-    stadiumId: number;
-  };
-} & {
-  id: number;
-  managerId: number;
-  startDate: Date;
-  endDate: Date | null;
-  nationalTeamId: number;
+export type ManagerNationalTeamType = ManagerNationalTeam & {
+  nationalTeam: NationalTeam;
 };
 
 export class ManagerResponseDto {
