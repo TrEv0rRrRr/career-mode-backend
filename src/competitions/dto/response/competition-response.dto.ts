@@ -1,67 +1,20 @@
 import {
+  Club,
   CompetitionFormat,
+  CompetitionParticipant,
   CompetitionType,
-  Confederation,
 } from '@prisma/client';
 import { ClubSummary } from '../../../clubs/dto/response/club-response.dto.ts';
 import { Optional } from '../../../common/types/Optional.ts';
 import { NationalTeamSummary } from '../../../national-teams/dto/response/national-team-response.dto.ts';
 import { StadiumSummary } from '../../../stadiums/dto/response/stadiums.response.ts';
 
-export type LeagueStandings = {
-  club: {
-    id: number;
-    name: string;
-    shortName: string;
-    countryId: number;
-    foundationDate: Date;
-    primaryColor: string;
-    secondaryColor: string;
-    stadiumId: number;
-    leagueId: number;
-    confederation: Confederation;
-  };
-} & {
-  clubId: number;
-  competitionEditionId: number;
-  points: number | null;
-  position: number | null;
-  group: string | null;
-  played: number;
-  wins: number;
-  draws: number;
-  losses: number;
-  gf: number;
-  ga: number;
-  gd: number;
+export type LeagueStandings = CompetitionParticipant & {
+  club: Club;
 };
 
-export type ParticipantClubType = {
-  club: {
-    id: number;
-    name: string;
-    shortName: string;
-    countryId: number;
-    foundationDate: Date;
-    primaryColor: string;
-    secondaryColor: string;
-    stadiumId: number;
-    leagueId: number;
-    confederation: Confederation;
-  };
-} & {
-  clubId: number;
-  competitionEditionId: number;
-  points: number | null;
-  position: number | null;
-  group: string | null;
-  played: number;
-  wins: number;
-  draws: number;
-  losses: number;
-  gf: number;
-  ga: number;
-  gd: number;
+export type ParticipantClubType = CompetitionParticipant & {
+  club: Club;
 };
 
 class ParticipantTeam {
