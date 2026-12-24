@@ -13,8 +13,16 @@ Backend API for a football career mode simulator, built with NestJS, TypeScript,
 - **Knockout System:** Manage knockout rounds, pairings, one-legged and two-legged ties, and round progression.
 - **Statistics:** Track player and club performance across seasons and individual matches.
 - **Transfers:** Manage player transfers, loans, free-agent signings, and youth promotions.
-- **National Teams:** Manage national club rosters, call-ups, managers, fixtures, and historical records.
-- **National Team Competitions:** Support national-club participants and national club competition formats.
+- **National Teams:** Manage national-team rosters, call-ups, managers, fixtures, and historical records.
+- **National Team Competitions:** Support national-team participants and national-team competition formats.
+
+## Version 2 Highlights
+
+- **Account creation and authentication:** The Auth and Users modules support account registration and authentication.
+- **Multiple career modes:** The Career module lets users create and manage multiple career saves.
+- **Password reset by email:** The Auth module supports password resets through the Mail service.
+- **Cloudflare image uploads:** The Image module handles image uploads and integrates with Cloudflare for storage.
+- **Country management:** The Country module manages country data used across the backend.
 
 ## Tech Stack
 
@@ -167,7 +175,7 @@ Once the application is running, access the Swagger UI at:
 
 **Complete — 100%**
 
-The backend implementation is complete, including national club management, national club competitions, competition helpers, response DTO coverage, API documentation, and final validation.
+The backend implementation is complete, including national-team management, national-team competitions, competition helpers, response DTO coverage, API documentation, and final validation.
 
 ## License
 
