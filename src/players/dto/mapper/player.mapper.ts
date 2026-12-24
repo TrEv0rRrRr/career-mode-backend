@@ -1,17 +1,43 @@
-import { Player } from '@prisma/client';
 import {
-  PlayerClubs,
-  PlayerClubSeasonStats,
+  Club,
+  NationalTeam,
+  Player,
+  PlayerClub,
+  PlayerNationalTeam,
+  PlayerPosition,
+  PlayerSeasonStats,
+  Position,
+  Season,
+} from '@prisma/client';
+import {
   PlayerClubSeasonStatsResponseDto,
   PlayerClubsResponseDto,
-  PlayerNationalTeam,
   PlayerNationalTeamResponseDto,
-  PlayerPositions,
   PlayerPositionsResponseDto,
   PlayerResponseDto,
-  PlayerSeasonStats,
   PlayerSeasonStatsResponseDto,
 } from '../response/player-response.dto.ts';
+
+type PlayerPositionsType = PlayerPosition & {
+  position: Position;
+};
+
+type PlayerClubType = PlayerClub & {
+  club: Club;
+};
+
+type PlayerSeasonStatsType = PlayerSeasonStats & {
+  season: Season;
+};
+
+type PlayerClubSeasonStatsType = PlayerSeasonStats & {
+  club: Club;
+  season: Season;
+};
+
+type PlayerNationalTeamType = PlayerNationalTeam & {
+  nationalTeam: NationalTeam;
+};
 
 export class PlayerMapper {
   static toResponse(player: Player): PlayerResponseDto {
@@ -27,7 +53,9 @@ export class PlayerMapper {
     };
   }
 
-  static positionsToResponse(pp: PlayerPositions): PlayerPositionsResponseDto {
+  static positionsToResponse(
+    pp: PlayerPositionsType,
+  ): PlayerPositionsResponseDto {
     return {
       name: pp.position.name,
       code: pp.position.code,
@@ -35,7 +63,7 @@ export class PlayerMapper {
     };
   }
 
-  static clubsToResponse(pt: PlayerClubs): PlayerClubsResponseDto {
+  static clubsToResponse(pt: PlayerClubType): PlayerClubsResponseDto {
     return {
       jerseyNumber: pt.jerseyNumber,
       startDate: pt.startDate,
@@ -50,7 +78,7 @@ export class PlayerMapper {
   }
 
   static seasonStatsToResponse(
-    pss: PlayerSeasonStats,
+    pss: PlayerSeasonStatsType,
   ): PlayerSeasonStatsResponseDto {
     return {
       matches: pss.matches,
@@ -64,7 +92,7 @@ export class PlayerMapper {
   }
 
   static clubSeasonStatsToResponse(
-    ptss: PlayerClubSeasonStats,
+    ptss: PlayerClubSeasonStatsType,
   ): PlayerClubSeasonStatsResponseDto {
     return {
       matches: ptss.matches,
@@ -84,7 +112,7 @@ export class PlayerMapper {
   }
 
   static nationalTeamsToResponse(
-    pnt: PlayerNationalTeam,
+    pnt: PlayerNationalTeamType,
   ): PlayerNationalTeamResponseDto {
     return {
       id: pnt.id,
