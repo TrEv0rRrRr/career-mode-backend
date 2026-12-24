@@ -45,6 +45,12 @@ export class ImagesController {
     status: HttpStatus.OK,
     description: 'Images retrieved successfully',
   })
+  @ApiQuery({
+    name: 'entityType',
+    required: true,
+    enum: ImageEntityType,
+    description: 'Select the entity type',
+  })
   getImagesByEntityType(@Query() query: ImageQueryDto) {
     return this.imagesService.findImagesByEntity(query.entityType);
   }
