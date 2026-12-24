@@ -66,6 +66,18 @@ export class ClubsService {
     return club;
   }
 
+  async findClubCurrentLeague(
+    clubId: number,
+    careerId: number,
+    userId: number,
+  ) {
+    await this.careerAccessService.assertExists(careerId, userId);
+
+    await this.findClubById(clubId);
+
+    return this.repo.findClubCurrentLeague(clubId, careerId);
+  }
+
   async createClub(data: CreateClubDto) {
     const existing = await this.repo.findByName(data.name);
 
@@ -330,7 +342,7 @@ export class ClubsService {
     await this.careerAccessService.assertExists(careerId, userId);
     await this.findClubById(clubId);
 
-    const history = await this.repo.findClubManagerHistory(clubId);
+    const history = await this.repo.findClubManagerHistory(clubId, careerId);
     return history.map((h) => ClubMapper.mapManagers(h));
   }
 

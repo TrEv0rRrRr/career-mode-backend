@@ -18,7 +18,6 @@ export class ClubMapper {
       name: club.name,
       countryId: club.countryId,
       confederation: club.confederation,
-      manager: club.managerClubs[0]?.manager.name ?? null,
       stadium: club.stadium.name,
       league: club.competition.name,
       primaryColor: club.primaryColor,

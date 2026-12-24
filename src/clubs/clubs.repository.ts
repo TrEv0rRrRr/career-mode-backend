@@ -64,6 +64,26 @@ export class ClubsRepository implements ClubsRepositoryContract {
     });
   }
 
+  findClubCurrentLeague(clubId: number, careerId: number) {
+    return this.prisma.competition.findFirst({
+      where: {
+        competitionEditions: {
+          some: {
+            season: {
+              careerId,
+              completed: false,
+            },
+            competitionParticipants: {
+              some: {
+                clubId,
+              },
+            },
+          },
+        },
+      },
+    });
+  }
+
   create(data: CreateClubDto) {
     return this.prisma.club.create({ data });
   }
@@ -218,10 +238,11 @@ export class ClubsRepository implements ClubsRepositoryContract {
     });
   }
 
-  findClubManagerHistory(clubId: number) {
+  findClubManagerHistory(clubId: number, careerId: number) {
     return this.prisma.managerClub.findMany({
       where: {
         clubId,
+        careerId,
       },
       include: {
         manager: true,

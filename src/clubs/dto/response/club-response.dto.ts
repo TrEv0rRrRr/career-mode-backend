@@ -1,5 +1,13 @@
-import { Confederation, Player, PreferredFoot } from '@prisma/client';
-import { Decimal } from '@prisma/client/runtime/client';
+import {
+  ClubSeasonStats,
+  Confederation,
+  Manager,
+  ManagerClub,
+  Player,
+  PlayerClub,
+  PlayerSeasonStats,
+  Season,
+} from '@prisma/client';
 import { ManagerSummary } from '../../../managers/dto/response/manager-response.dto.ts';
 
 export type PlayerType = {
@@ -9,85 +17,20 @@ export type PlayerType = {
   countryId: number;
 };
 
-export type ClubSeasonStatsType = {
-  season: {
-    id: number;
-    startDate: Date;
-    endDate: Date;
-    code: string;
-    notes: string | null;
-    careerId: number;
-  };
-} & {
-  clubId: number;
-  seasonId: number;
-  played: number;
-  wins: number;
-  draws: number;
-  losses: number;
-  gf: number;
-  ga: number;
-  gd: number;
+export type ClubSeasonStatsType = ClubSeasonStats & {
+  season: Season;
 };
 
-export type ClubPlayerSquadType = {
-  player: {
-    id: number;
-    name: string;
-    birthDate: Date;
-    countryId: number;
-    preferredFoot: PreferredFoot;
-    overall: number;
-    height: Decimal;
-    weight: number;
-  };
-} & {
-  matches: number;
-  playerId: number;
-  clubId: number;
-  seasonId: number;
-  goals: number;
-  assists: number;
-  yellowCards: number;
-  redCards: number;
-  rating: Decimal;
+export type ClubPlayerSquadType = PlayerSeasonStats & {
+  player: Player;
 };
 
-export type PlayerClubType = {
-  player: {
-    name: string;
-    id: number;
-    birthDate: Date;
-    countryId: number;
-
-    preferredFoot: PreferredFoot;
-    overall: number;
-    height: Decimal;
-    weight: number;
-    potential: number;
-  };
-} & {
-  id: number;
-  playerId: number;
-  clubId: number;
-  jerseyNumber: number;
-  startDate: Date;
-  endDate: Date | null;
+export type PlayerClubType = PlayerClub & {
+  player: Player;
 };
 
-export type ManagerClubType = {
-  manager: {
-    id: number;
-    name: string;
-    birthDate: Date;
-    countryId: number;
-  };
-} & {
-  id: number;
-  managerId: number;
-  startDate: Date;
-  endDate: Date | null;
-  clubId: number;
+export type ManagerClubType = ManagerClub & {
+  manager: Manager;
 };
 
 export class ClubResponseDto {
@@ -95,7 +38,6 @@ export class ClubResponseDto {
   name!: string;
   countryId!: number;
   confederation!: Confederation;
-  manager!: string | null;
   stadium!: string;
   league!: string;
   primaryColor!: string;
@@ -104,7 +46,7 @@ export class ClubResponseDto {
 
 export type ClubSummary = Omit<
   ClubResponseDto,
-  'manager' | 'stadium' | 'league' | 'primaryColor' | 'secondaryColor'
+  'stadium' | 'league' | 'primaryColor' | 'secondaryColor'
 >;
 
 export class ClubPlayersResponseDto {

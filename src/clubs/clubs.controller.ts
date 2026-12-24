@@ -97,6 +97,28 @@ export class ClubsController {
     return this.clubsService.findClubByName(name);
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  @Get(':careerId/:clubId/current-league')
+  @ApiOperation({
+    summary: 'Get the league where the club is currently playing',
+  })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'League retrieved!',
+  })
+  getClubCurrentLeague(
+    @Req() req: Request,
+    @Param('clubId', ParseIntPipe) clubId: number,
+    @Param('careerId', ParseIntPipe) careerId: number,
+  ) {
+    return this.clubsService.findClubCurrentLeague(
+      clubId,
+      careerId,
+      req.user!.userId,
+    );
+  }
+
   @Post()
   @ApiOperation({ summary: 'Create a club' })
   @ApiResponse({

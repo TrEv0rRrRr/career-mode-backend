@@ -1,6 +1,7 @@
 import {
   Club,
   ClubSeasonStats,
+  Competition,
   ManagerClub,
   Match,
   PlayerClub,
@@ -18,6 +19,11 @@ export interface ClubsRepositoryContract {
   findById(id: number): Promise<Club | null>;
 
   findByLeague(leagueId: number): Promise<Club[]>;
+
+  findClubCurrentLeague(
+    clubId: number,
+    careerId: number,
+  ): Promise<Competition | null>;
 
   findByCountryId(countryId: number): Promise<Club[]>;
 
@@ -82,7 +88,10 @@ export interface ClubsRepositoryContract {
     careerId: number,
   ): Promise<ManagerClub | null>;
 
-  findClubManagerHistory(clubId: number): Promise<ManagerClub[]>;
+  findClubManagerHistory(
+    clubId: number,
+    careerId: number,
+  ): Promise<ManagerClub[]>;
 
   hireManager(
     clubId: number,
