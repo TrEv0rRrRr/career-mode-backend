@@ -328,6 +328,7 @@ export class CompetitionsService {
     );
 
     if (
+      edition.competition.confederation !== null &&
       participants.some(
         (p) =>
           p?.competitionEdition.competition.confederation !==
@@ -414,6 +415,7 @@ export class CompetitionsService {
       );
 
       if (
+        edition.competition.confederation !== null &&
         nationalTeams.some(
           (nt) => nt.confederation !== edition.competition.confederation,
         )
