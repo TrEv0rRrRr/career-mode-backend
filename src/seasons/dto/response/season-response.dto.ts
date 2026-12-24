@@ -1,4 +1,4 @@
-import { Confederation, TransferType } from '@prisma/client';
+import { TransferType } from '@prisma/client';
 import { ClubSummary } from '../../../clubs/dto/response/club-response.dto.ts';
 import { Optional } from '../../../common/types/Optional.ts';
 import { CompetitionSummary } from '../../../competitions/dto/response/competition-response.dto.ts';
@@ -18,31 +18,6 @@ export type TransfersResponse = {
   player: PlayerTransferResponseDto;
   fromClub: Optional<ClubSummary>;
   toClub: Optional<ClubSummary>;
-};
-
-export type TSS = {
-  club: {
-    id: number;
-    name: string;
-    shortName: string;
-    countryId: number;
-    foundationDate: Date;
-    primaryColor: string;
-    secondaryColor: string;
-    stadiumId: number;
-    leagueId: number;
-    confederation: Confederation;
-  };
-} & {
-  seasonId: number;
-  clubId: number;
-  played: number;
-  wins: number;
-  draws: number;
-  losses: number;
-  gf: number;
-  ga: number;
-  gd: number;
 };
 
 export class ClubSeasonStatsResponse {
