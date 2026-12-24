@@ -1,15 +1,36 @@
+import {
+  ClubSeasonStats,
+  Manager,
+  ManagerClub,
+  Player,
+  PlayerClub,
+  PlayerSeasonStats,
+  Season,
+} from '@prisma/client';
 import { ClubWithRelations } from '../../clubs.repository.ts';
 import {
-  ClubPlayerSquadType,
   ClubPlayersResponseDto,
   ClubResponseDto,
   ClubSeasonStatsResponseDto,
-  ClubSeasonStatsType,
   ClubSquadStatsResponseDto,
   CurrentManagerClubResponseDto,
-  ManagerClubType,
-  PlayerClubType,
 } from '../response/club-response.dto.ts';
+
+type ClubSeasonStatsType = ClubSeasonStats & {
+  season: Season;
+};
+
+type ClubPlayerSquadType = PlayerSeasonStats & {
+  player: Player;
+};
+
+type ClubPlayerType = PlayerClub & {
+  player: Player;
+};
+
+type ManagerClubType = ManagerClub & {
+  manager: Manager;
+};
 
 export class ClubMapper {
   static toResponse(club: ClubWithRelations): ClubResponseDto {
@@ -25,7 +46,7 @@ export class ClubMapper {
     };
   }
 
-  static clubPlayerToResponse(pt: PlayerClubType): ClubPlayersResponseDto {
+  static clubPlayerToResponse(pt: ClubPlayerType): ClubPlayersResponseDto {
     return {
       id: pt.id,
       jerseyNumber: pt.jerseyNumber,

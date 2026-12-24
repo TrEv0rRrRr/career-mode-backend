@@ -1,37 +1,11 @@
-import {
-  ClubSeasonStats,
-  Confederation,
-  Manager,
-  ManagerClub,
-  Player,
-  PlayerClub,
-  PlayerSeasonStats,
-  Season,
-} from '@prisma/client';
+import { Confederation, Player } from '@prisma/client';
 import { ManagerSummary } from '../../../managers/dto/response/manager-response.dto.ts';
+import { PlayerResponseDto } from '../../../players/dto/response/player-response.dto.ts';
 
-export type PlayerType = {
-  id: number;
-  name: string;
-  overall: number;
-  countryId: number;
-};
-
-export type ClubSeasonStatsType = ClubSeasonStats & {
-  season: Season;
-};
-
-export type ClubPlayerSquadType = PlayerSeasonStats & {
-  player: Player;
-};
-
-export type PlayerClubType = PlayerClub & {
-  player: Player;
-};
-
-export type ManagerClubType = ManagerClub & {
-  manager: Manager;
-};
+type PlayerType = Pick<
+  PlayerResponseDto,
+  'id' | 'name' | 'overall' | 'countryId'
+>;
 
 export class ClubResponseDto {
   id!: number;
