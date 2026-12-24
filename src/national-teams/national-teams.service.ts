@@ -45,15 +45,11 @@ export class NationalTeamsService {
   }
 
   async findAllNationalTeams() {
-    const nt = await this.repo.findAll();
-
-    return nt.map((nt) => NationalTeamMapper.toResponseWithoutManager(nt));
+    return this.repo.findAll();
   }
 
   async findNationalTeamsByConfederation(conf: Confederation) {
-    const nt = await this.repo.findByConfederation(conf);
-
-    return nt.map((nt) => NationalTeamMapper.toResponseWithoutManager(nt));
+    return this.repo.findByConfederation(conf);
   }
 
   async createNationalTeam(data: CreateNationalTeamDto) {

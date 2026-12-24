@@ -4,8 +4,7 @@ import {
   CurrentNationalTeamManagerResponseDto,
   NationalTeamManagerType,
   NationalTeamResponseDto,
-  NationalTeamWithoutManager,
-  PlayerNationalTeam,
+  PlayerNationalTeamType,
 } from '../response/national-team-response.dto.ts';
 
 export class NationalTeamMapper {
@@ -18,19 +17,8 @@ export class NationalTeamMapper {
     };
   }
 
-  static toResponseWithoutManager(
-    nt: NationalTeamWithoutManager,
-  ): NationalTeamResponseDto {
-    return {
-      id: nt.id,
-      name: nt.name,
-      stadium: nt.stadium.name,
-      confederation: nt.confederation,
-    };
-  }
-
   static calledUpPlayersToResponse(
-    pnt: PlayerNationalTeam,
+    pnt: PlayerNationalTeamType,
   ): CurrentCallUpPlayersResponseDto {
     return {
       jerseyNumber: pnt.jerseyNumber,

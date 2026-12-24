@@ -1,48 +1,19 @@
-import { Confederation, Player, PreferredFoot } from '@prisma/client';
-import { Decimal } from '@prisma/client/runtime/wasm-compiler-edge';
+import {
+  Confederation,
+  Manager,
+  ManagerNationalTeam,
+  Player,
+  PlayerNationalTeam,
+} from '@prisma/client';
 import { ManagerSummary } from '../../../managers/dto/response/manager-response.dto.ts';
-import { NationalTeamWithRelations } from '../../national-teams.repository.ts';
 
-export type PlayerNationalTeam = {
-  player: {
-    id: number;
-    name: string;
-    birthDate: Date;
-    countryId: number;
-    preferredFoot: PreferredFoot;
-    overall: number;
-    height: Decimal;
-    weight: number;
-    potential: number;
-  };
-} & {
-  id: number;
-  playerId: number;
-  nationalTeamId: number;
-  jerseyNumber: number;
-  startDate: Date;
-  endDate: Date | null;
+export type PlayerNationalTeamType = PlayerNationalTeam & {
+  player: Player;
 };
 
-export type NationalTeamManagerType = {
-  manager: {
-    id: number;
-    name: string;
-    birthDate: Date;
-    countryId: number;
-  };
-} & {
-  id: number;
-  managerId: number;
-  nationalTeamId: number;
-  startDate: Date;
-  endDate: Date | null;
+export type NationalTeamManagerType = ManagerNationalTeam & {
+  manager: Manager;
 };
-
-export type NationalTeamWithoutManager = Omit<
-  NationalTeamWithRelations,
-  'managerNationalTeams'
->;
 
 export class NationalTeamResponseDto {
   id!: number;
@@ -51,10 +22,7 @@ export class NationalTeamResponseDto {
   stadium!: string;
 }
 
-export type NationalTeamSummary = Omit<
-  NationalTeamResponseDto,
-  'manager' | 'stadium'
->;
+export type NationalTeamSummary = Omit<NationalTeamResponseDto, 'stadium'>;
 
 export class CurrentCallUpPlayersResponseDto {
   jerseyNumber!: number;
