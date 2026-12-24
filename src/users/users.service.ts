@@ -18,11 +18,7 @@ export class UsersService {
   }
 
   async findByEmail(email: string) {
-    const user = await this.repo.findByEmail(email);
-
-    if (!user) throw new UserNotFoundException();
-
-    return user;
+    return this.repo.findByEmail(email);
   }
 
   async changePassword(userId: number, data: ChangePasswordDto) {
