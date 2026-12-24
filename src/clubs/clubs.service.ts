@@ -343,6 +343,7 @@ export class ClubsService {
     await this.findClubById(clubId);
 
     const history = await this.repo.findClubManagerHistory(clubId, careerId);
+
     return history.map((h) => ClubMapper.mapManagers(h));
   }
 

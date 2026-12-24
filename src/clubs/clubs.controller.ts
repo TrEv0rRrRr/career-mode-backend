@@ -109,8 +109,8 @@ export class ClubsController {
   })
   getClubCurrentLeague(
     @Req() req: Request,
-    @Param('clubId', ParseIntPipe) clubId: number,
     @Param('careerId', ParseIntPipe) careerId: number,
+    @Param('clubId', ParseIntPipe) clubId: number,
   ) {
     return this.clubsService.findClubCurrentLeague(
       clubId,

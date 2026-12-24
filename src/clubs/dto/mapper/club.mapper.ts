@@ -19,7 +19,6 @@ export class ClubMapper {
       countryId: club.countryId,
       confederation: club.confederation,
       stadium: club.stadium.name,
-      league: club.competition.name,
       primaryColor: club.primaryColor,
       secondaryColor: club.secondaryColor,
     };
