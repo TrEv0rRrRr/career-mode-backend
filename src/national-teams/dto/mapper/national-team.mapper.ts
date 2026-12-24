@@ -1,11 +1,23 @@
+import {
+  Manager,
+  ManagerNationalTeam,
+  Player,
+  PlayerNationalTeam,
+} from '@prisma/client';
 import { NationalTeamWithRelations } from '../../national-teams.repository.ts';
 import {
   CurrentCallUpPlayersResponseDto,
   CurrentNationalTeamManagerResponseDto,
-  NationalTeamManagerType,
   NationalTeamResponseDto,
-  PlayerNationalTeamType,
 } from '../response/national-team-response.dto.ts';
+
+type NationalTeamPlayerType = PlayerNationalTeam & {
+  player: Player;
+};
+
+type NationalTeamManagerType = ManagerNationalTeam & {
+  manager: Manager;
+};
 
 export class NationalTeamMapper {
   static toResponse(nt: NationalTeamWithRelations): NationalTeamResponseDto {
@@ -18,7 +30,7 @@ export class NationalTeamMapper {
   }
 
   static calledUpPlayersToResponse(
-    pnt: PlayerNationalTeamType,
+    pnt: NationalTeamPlayerType,
   ): CurrentCallUpPlayersResponseDto {
     return {
       jerseyNumber: pnt.jerseyNumber,
