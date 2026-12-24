@@ -26,15 +26,18 @@ const competitionEditionInclude = {
   },
 } as const;
 
-// const competitionEditionByIdInclude = {
-//   competition: true,
-//   season: true,
-//   winnerClub: true,
-//   runnerUpClub: true,
-//   winnerNationalTeam: true,
-//   runnerUpNationalTeam: true,
-//   competitionParticipants: true,
-// } as const;
+const competitionCountryAndConfederationInclude = {
+  competitionEdition: {
+    select: {
+      competition: {
+        select: {
+          country: true,
+          confederation: true,
+        },
+      },
+    },
+  },
+} as const;
 
 export type CompetitionEditionWithRelations =
   Prisma.CompetitionEditionGetPayload<{
@@ -179,6 +182,14 @@ export class CompetitionsRepository implements CompetitionsRepositoryContract {
           clubId,
         },
       },
+      include: {
+        club: {
+          include: {
+            country: true,
+          },
+        },
+        ...competitionCountryAndConfederationInclude,
+      },
     });
   }
 
@@ -192,6 +203,14 @@ export class CompetitionsRepository implements CompetitionsRepositoryContract {
           competitionEditionId,
           nationalTeamId,
         },
+      },
+      include: {
+        nationalTeam: {
+          include: {
+            country: true,
+          },
+        },
+        ...competitionCountryAndConfederationInclude,
       },
     });
   }

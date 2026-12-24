@@ -299,11 +299,10 @@ export class CompetitionsService {
     const isNationalTeamsCompetition =
       edition.competition.type === CompetitionType.NATIONAL_TEAMS;
 
-    if (new Set(participantIds).size !== participantIds.length) {
+    if (new Set(participantIds).size !== participantIds.length)
       throw new ConflictException(
         'A participant cannot be registered more than once',
       );
-    }
 
     if (isNationalTeamsCompetition) {
       await Promise.all(
@@ -327,6 +326,31 @@ export class CompetitionsService {
           : this.repo.findCompetitionParticipant(competitionEditionId, id),
       ),
     );
+
+    if (
+      participants.some(
+        (p) =>
+          p?.competitionEdition.competition.confederation !==
+          edition.competition.confederation,
+      )
+    )
+      throw new BadRequestException(
+        "You can't register a participant from a different confederation",
+      );
+
+    const isANationalCupCompetition = edition.competition.countryId !== null;
+
+    if (
+      isANationalCupCompetition &&
+      participants.some(
+        (p) =>
+          p?.competitionEdition.competition.country?.id !==
+          edition.competition.countryId,
+      )
+    )
+      throw new BadRequestException(
+        "You can't register a participant from a different country",
+      );
 
     if (participants.some((participant) => participant))
       throw new ConflictException(
@@ -368,36 +392,63 @@ export class CompetitionsService {
       careerId,
       userId,
     );
+
     const isNationalTeamsCompetition =
       edition.competition.type === CompetitionType.NATIONAL_TEAMS;
 
-    if (participantIds.length > edition.competition.maxTeamsNumber) {
+    if (participantIds.length > edition.competition.maxTeamsNumber)
       throw new BadRequestException(
         "You can't register more participants, the maximum number has been reached",
       );
-    }
 
-    if (new Set(participantIds).size !== participantIds.length) {
+    if (new Set(participantIds).size !== participantIds.length)
       throw new ConflictException(
         'A participant cannot be registered more than once',
       );
-    }
 
     if (isNationalTeamsCompetition) {
-      await Promise.all(
+      const nationalTeams = await Promise.all(
         participantIds.map((id) =>
           this.nationalTeamsService.findNationalTeamById(id),
         ),
       );
+
+      if (
+        nationalTeams.some(
+          (nt) => nt.confederation !== edition.competition.confederation,
+        )
+      )
+        throw new BadRequestException(
+          "You can't register a participant from a different confederation",
+        );
+
       return this.repo.replaceNationalTeamCompetitionParticipants(
         competitionEditionId,
         participantIds,
       );
     }
 
-    await Promise.all(
+    const clubs = await Promise.all(
       participantIds.map((id) => this.clubsService.findClubById(id)),
     );
+
+    if (
+      edition.competition.confederation !== null &&
+      clubs.some(
+        (club) => club.confederation !== edition.competition.confederation,
+      )
+    )
+      throw new BadRequestException(
+        "You can't register a participant from a different confederation",
+      );
+
+    if (
+      edition.competition.countryId !== null &&
+      clubs.some((club) => club.countryId !== edition.competition.countryId)
+    )
+      throw new BadRequestException(
+        "You can't register a participant from a different country",
+      );
 
     return this.repo.replaceCompetitionParticipants(
       competitionEditionId,
