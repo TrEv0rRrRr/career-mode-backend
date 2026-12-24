@@ -10,7 +10,7 @@ export const clubs = [
     secondaryColor: '#8c0035',
     stadiumId: 1,
     confederation: Confederation.UEFA,
-    leagueId: 2,
+    leagueId: 1,
   },
   {
     name: 'Real Madrid CF',
@@ -21,7 +21,7 @@ export const clubs = [
     secondaryColor: '#222222',
     stadiumId: 2,
     confederation: Confederation.UEFA,
-    leagueId: 2,
+    leagueId: 1,
   },
   {
     name: 'Club Atlético de Madrid',
@@ -32,7 +32,7 @@ export const clubs = [
     secondaryColor: '#272E61',
     stadiumId: 17,
     confederation: Confederation.UEFA,
-    leagueId: 2,
+    leagueId: 1,
   },
   {
     name: 'Real Sociedad',
@@ -43,7 +43,7 @@ export const clubs = [
     secondaryColor: '#ffffff',
     stadiumId: 12,
     confederation: Confederation.UEFA,
-    leagueId: 2,
+    leagueId: 1,
   },
   {
     name: 'Liverpool FC',
@@ -54,7 +54,7 @@ export const clubs = [
     secondaryColor: '#00B2A9',
     stadiumId: 3,
     confederation: Confederation.UEFA,
-    leagueId: 3,
+    leagueId: 2,
   },
 
   {
@@ -66,7 +66,7 @@ export const clubs = [
     secondaryColor: '#FBE122',
     stadiumId: 4,
     confederation: Confederation.UEFA,
-    leagueId: 3,
+    leagueId: 2,
   },
   {
     name: 'Aston Villa FC',
@@ -77,7 +77,7 @@ export const clubs = [
     secondaryColor: '#95bfe5',
     stadiumId: 11,
     confederation: Confederation.UEFA,
-    leagueId: 3,
+    leagueId: 2,
   },
   {
     name: 'Arsenal FC',
@@ -88,7 +88,7 @@ export const clubs = [
     secondaryColor: '#FFFFFF',
     stadiumId: 18,
     confederation: Confederation.UEFA,
-    leagueId: 3,
+    leagueId: 2,
   },
   {
     name: 'FC Internazionale Milano',
@@ -99,7 +99,7 @@ export const clubs = [
     secondaryColor: '#000000',
     stadiumId: 9,
     confederation: Confederation.UEFA,
-    leagueId: 4,
+    leagueId: 3,
   },
   {
     name: 'AC Milan',
@@ -110,7 +110,7 @@ export const clubs = [
     secondaryColor: '#000000',
     stadiumId: 10,
     confederation: Confederation.UEFA,
-    leagueId: 4,
+    leagueId: 3,
   },
   {
     name: 'SSC Napoli',
@@ -121,7 +121,7 @@ export const clubs = [
     secondaryColor: '#ffffff',
     stadiumId: 14,
     confederation: Confederation.UEFA,
-    leagueId: 4,
+    leagueId: 3,
   },
   {
     name: 'ACF Fiorentina',
@@ -132,7 +132,7 @@ export const clubs = [
     secondaryColor: '#ffffff',
     stadiumId: 15,
     confederation: Confederation.UEFA,
-    leagueId: 4,
+    leagueId: 3,
   },
   {
     name: 'Paris Saint-Germain FC',
@@ -143,7 +143,7 @@ export const clubs = [
     secondaryColor: '#DA291C',
     stadiumId: 5,
     confederation: Confederation.UEFA,
-    leagueId: 5,
+    leagueId: 4,
   },
   {
     name: 'Olympique de Marseille',
@@ -154,7 +154,7 @@ export const clubs = [
     secondaryColor: '#FFFFFF',
     stadiumId: 6,
     confederation: Confederation.UEFA,
-    leagueId: 5,
+    leagueId: 4,
   },
   {
     name: 'LOSC Lille',
@@ -165,7 +165,7 @@ export const clubs = [
     secondaryColor: '#ffffff',
     stadiumId: 16,
     confederation: Confederation.UEFA,
-    leagueId: 5,
+    leagueId: 4,
   },
   {
     name: 'Olympique Lyonnais',
@@ -176,7 +176,7 @@ export const clubs = [
     secondaryColor: '#DA291C',
     stadiumId: 20,
     confederation: Confederation.UEFA,
-    leagueId: 5,
+    leagueId: 4,
   },
   {
     name: 'FC Bayern München',
@@ -187,7 +187,7 @@ export const clubs = [
     secondaryColor: '#FFFFFF',
     stadiumId: 7,
     confederation: Confederation.UEFA,
-    leagueId: 1,
+    leagueId: 5,
   },
   {
     name: 'Borussia Dortmund',
@@ -198,7 +198,7 @@ export const clubs = [
     secondaryColor: '#000000',
     stadiumId: 8,
     confederation: Confederation.UEFA,
-    leagueId: 1,
+    leagueId: 5,
   },
   {
     name: 'Bayer 04 Leverkusen',
@@ -209,7 +209,7 @@ export const clubs = [
     secondaryColor: '#000000',
     stadiumId: 13,
     confederation: Confederation.UEFA,
-    leagueId: 1,
+    leagueId: 5,
   },
   {
     name: 'RB Leipzig',
@@ -220,6 +220,6 @@ export const clubs = [
     secondaryColor: '#FFFFFF',
     stadiumId: 19,
     confederation: Confederation.UEFA,
-    leagueId: 1,
+    leagueId: 5,
   },
 ];
