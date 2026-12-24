@@ -37,6 +37,7 @@ export class ClubResponseDto {
   id!: number;
   name!: string;
   countryId!: number;
+  league!: string;
   confederation!: Confederation;
   stadium!: string;
   primaryColor!: string;
@@ -45,7 +46,7 @@ export class ClubResponseDto {
 
 export type ClubSummary = Omit<
   ClubResponseDto,
-  'stadium' | 'primaryColor' | 'secondaryColor'
+  'stadium' | 'league' | 'primaryColor' | 'secondaryColor'
 >;
 
 export class ClubPlayersResponseDto {
