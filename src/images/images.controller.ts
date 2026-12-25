@@ -182,6 +182,27 @@ export class ImagesController {
     );
   }
 
+  @Get('/countries/:countryId')
+  @ApiOperation({ summary: "Get a country's image" })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Gets the image',
+  })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: 'Country not found',
+  })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: 'Unsupported image entity type',
+  })
+  getCountryImage(@Param('countryId', ParseIntPipe) countryId: number) {
+    return this.imagesService.findEntityImage(
+      countryId,
+      ImageEntityType.COUNTRIES,
+    );
+  }
+
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
   @Put('/:entityId/create-or-update')
