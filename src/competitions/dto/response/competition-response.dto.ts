@@ -1,4 +1,8 @@
-import { CompetitionFormat, CompetitionType } from '@prisma/client';
+import {
+  CompetitionFormat,
+  CompetitionType,
+  Confederation,
+} from '@prisma/client';
 import { ClubSummary } from '../../../clubs/dto/response/club-response.dto.ts';
 import { Optional } from '../../../common/types/Optional.ts';
 import { NationalTeamSummary } from '../../../national-teams/dto/response/national-team-response.dto.ts';
@@ -31,6 +35,7 @@ export class CompetitionResponseDto {
   type!: CompetitionType;
   format!: CompetitionFormat;
   countryId!: number | null;
+  confederation!: Confederation | null;
 }
 
 export type CompetitionSummary = Omit<
