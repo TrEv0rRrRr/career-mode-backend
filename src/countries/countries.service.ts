@@ -41,7 +41,10 @@ export class CountriesService {
   }
 
   // ! Dev only
-  async createManyCountries(data: CreateCountryDto[]) {
+  async createManyCountries(
+    data: CreateCountryDto[],
+    confederation: Confederation,
+  ) {
     const countries = data.map((country) => country.name);
 
     const existingCountries = await Promise.all(
@@ -55,6 +58,6 @@ export class CountriesService {
     if (isFullOfNulls)
       throw new ConflictException("There's a country that already exists");
 
-    return this.repo.createManyCountries(data);
+    return this.repo.createManyCountries(data, confederation);
   }
 }

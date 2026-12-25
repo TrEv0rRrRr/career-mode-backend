@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Get,
@@ -105,11 +106,27 @@ export class CountriesController {
     status: HttpStatus.CONFLICT,
     description: "There's a country that already exists",
   })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: 'Confederation is required',
+  })
+  @ApiQuery({
+    name: 'confederation',
+    required: true,
+    enum: Confederation,
+    description: 'The confederation where the country belongs',
+  })
   @ApiBody({ type: [CreateCountryDto] })
   createManyCountries(
     @Body(new ParseArrayPipe({ items: CreateCountryDto }))
     data: CreateCountryDto[],
+    @Query() query: CountryQueryDto,
   ) {
-    return this.countriesService.createManyCountries(data);
+    if (query.confederation)
+      return this.countriesService.createManyCountries(
+        data,
+        query.confederation,
+      );
+    else throw new BadRequestException('Confederation is required');
   }
 }

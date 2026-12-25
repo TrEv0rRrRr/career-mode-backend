@@ -12,5 +12,8 @@ export interface CountriesRepositoryContract {
 
   findCountryByISOCode(isoCode: string): Promise<Country | null>;
 
-  createManyCountries(data: CreateCountryDto[]): Promise<unknown>;
+  createManyCountries(
+    data: CreateCountryDto[],
+    confederation: Confederation,
+  ): Promise<unknown>;
 }

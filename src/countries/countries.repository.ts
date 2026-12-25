@@ -46,9 +46,14 @@ export class CountriesRepository implements CountriesRepositoryContract {
 
   // ! Dev only
 
-  createManyCountries(data: CreateCountryDto[]) {
+  createManyCountries(data: CreateCountryDto[], confederation: Confederation) {
+    const createManyData = data.map((c) => ({
+      ...c,
+      confederation,
+    }));
+
     return this.prisma.country.createMany({
-      data,
+      data: createManyData,
     });
   }
 }

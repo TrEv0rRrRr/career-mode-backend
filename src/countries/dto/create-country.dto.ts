@@ -1,7 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { Confederation } from '@prisma/client';
 import {
-  IsEnum,
   IsISO31661Alpha2,
   IsNotEmpty,
   IsString,
@@ -28,13 +26,4 @@ export class CreateCountryDto {
   @IsString()
   @IsISO31661Alpha2()
   code!: string;
-
-  @ApiProperty({
-    enum: Confederation,
-    example: Confederation.UEFA,
-    description: 'The confederation where the country belongs',
-  })
-  @IsNotEmpty()
-  @IsEnum(Confederation)
-  confederation!: Confederation;
 }
