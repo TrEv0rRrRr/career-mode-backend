@@ -38,35 +38,11 @@ export class StorageService {
     contentType: string,
     storageKey: string,
   ) {
-    await this.s3.send(
-      new PutObjectCommand({
-        Bucket: this.bucketName,
-        Key: storageKey,
-        Body: file.buffer,
-        ContentType: contentType,
-      }),
-    );
-
-    return {
-      url: `${this.publicUrl}/${storageKey}`,
-      storageKey,
-    };
+    return this.upload(file.buffer, contentType, storageKey);
   }
 
   async uploadBuffer(buffer: Buffer, contentType: string, storageKey: string) {
-    await this.s3.send(
-      new PutObjectCommand({
-        Bucket: this.bucketName,
-        Key: storageKey,
-        Body: buffer,
-        ContentType: contentType,
-      }),
-    );
-
-    return {
-      url: `${this.publicUrl}/${storageKey}`,
-      storageKey,
-    };
+    return this.upload(buffer, contentType, storageKey);
   }
 
   async deleteFile(storageKey: string): Promise<void> {
@@ -76,5 +52,22 @@ export class StorageService {
         Key: storageKey,
       }),
     );
+  }
+
+  private async upload(body: Buffer, contentType: string, storageKey: string) {
+    await this.s3.send(
+      new PutObjectCommand({
+        Bucket: this.bucketName,
+        Key: storageKey,
+        Body: body,
+        ContentType: contentType,
+        CacheControl: 'public, max-age=31536000, immutable',
+      }),
+    );
+
+    return {
+      url: `${this.publicUrl}/${storageKey}`,
+      storageKey,
+    };
   }
 }
