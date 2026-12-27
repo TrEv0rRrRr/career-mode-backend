@@ -339,13 +339,13 @@ export class CompetitionsService {
         "You can't register a participant from a different confederation",
       );
 
-    const isANationalCupCompetition =
+    const isANationalCompetition =
       edition.competition.type === CompetitionType.CUP ||
       edition.competition.type === CompetitionType.LEAGUE ||
       edition.competition.type === CompetitionType.SUPER_CUP;
 
     if (
-      isANationalCupCompetition &&
+      isANationalCompetition &&
       participants.some(
         (p) =>
           p?.competitionEdition.competition.country?.id !==
@@ -396,6 +396,11 @@ export class CompetitionsService {
       careerId,
       userId,
     );
+
+    const isANationalCompetition =
+      edition.competition.type === CompetitionType.CUP ||
+      edition.competition.type === CompetitionType.LEAGUE ||
+      edition.competition.type === CompetitionType.SUPER_CUP;
 
     const isNationalTeamsCompetition =
       edition.competition.type === CompetitionType.NATIONAL_TEAMS;
@@ -448,7 +453,7 @@ export class CompetitionsService {
       );
 
     if (
-      edition.competition.countryId !== null &&
+      isANationalCompetition &&
       clubs.some((club) => club.countryId !== edition.competition.countryId)
     )
       throw new BadRequestException(

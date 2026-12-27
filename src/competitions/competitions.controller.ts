@@ -468,7 +468,25 @@ export class CompetitionsController {
   })
   @ApiResponse({
     status: HttpStatus.BAD_REQUEST,
-    description: 'A club has already been registered',
+    description: "You can't register a participant from a different country",
+  })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description:
+      "You can't register a participant from a different confederation",
+  })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description:
+      "You can't register more participants, the maximum number has been reached",
+  })
+  @ApiResponse({
+    status: HttpStatus.CONFLICT,
+    description: 'This participant has already been registered',
+  })
+  @ApiResponse({
+    status: HttpStatus.CONFLICT,
+    description: 'A participant cannot be registered more than once',
   })
   @ApiResponse({
     status: HttpStatus.BAD_REQUEST,
@@ -511,6 +529,24 @@ export class CompetitionsController {
   @ApiResponse({
     status: HttpStatus.NOT_FOUND,
     description: 'Competition Edition not found',
+  })
+  @ApiResponse({
+    status: HttpStatus.CONFLICT,
+    description: 'A participant cannot be registered more than once',
+  })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description:
+      "You can't register more participants, the maximum number has been reached",
+  })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: "You can't register a participant from a different country",
+  })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description:
+      "You can't register a participant from a different confederation",
   })
   @ApiBody({
     schema: {
