@@ -296,6 +296,7 @@ export class CompetitionsService {
       careerId,
       userId,
     );
+
     const isNationalTeamsCompetition =
       edition.competition.type === CompetitionType.NATIONAL_TEAMS;
 
