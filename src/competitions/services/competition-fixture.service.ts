@@ -375,9 +375,9 @@ export class CompetitionFixtureService {
       );
       const participants =
         await this.competitionEditionQueryService.findNationalTeamCompetitionParticipants(
-          competitionEdition.id,
           careerId,
           userId,
+          competitionEdition.id,
         );
       const qualifiedNationalTeams = participants
         .filter(({ nationalTeamId }) =>
@@ -448,9 +448,9 @@ export class CompetitionFixtureService {
     );
     const participantClubs =
       await this.competitionEditionQueryService.findCompetitionParticipants(
-        competitionEdition.id,
         careerId,
         userId,
+        competitionEdition.id,
       );
     const qualifiedClubs = participantClubs.filter(({ club }) =>
       qualifiedClubIds.has(club.id),
