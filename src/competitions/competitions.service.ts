@@ -363,9 +363,9 @@ export class CompetitionsService {
       );
 
     const registeredParticipants = await this.countCompetitionParticipants(
-      competitionEditionId,
       careerId,
       userId,
+      competitionEditionId,
     );
 
     if (
