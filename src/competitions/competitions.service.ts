@@ -339,7 +339,10 @@ export class CompetitionsService {
         "You can't register a participant from a different confederation",
       );
 
-    const isANationalCupCompetition = edition.competition.countryId !== null;
+    const isANationalCupCompetition =
+      edition.competition.type === CompetitionType.CUP ||
+      edition.competition.type === CompetitionType.LEAGUE ||
+      edition.competition.type === CompetitionType.SUPER_CUP;
 
     if (
       isANationalCupCompetition &&
