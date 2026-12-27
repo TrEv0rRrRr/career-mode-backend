@@ -304,17 +304,19 @@ export class CompetitionsService {
         'A participant cannot be registered more than once',
       );
 
-    if (isNationalTeamsCompetition) {
-      await Promise.all(
-        participantIds.map((id) =>
-          this.nationalTeamsService.findNationalTeamById(id),
-        ),
-      );
-    } else {
-      await Promise.all(
-        participantIds.map((id) => this.clubsService.findClubById(id)),
-      );
-    }
+    const nationalTeams = isNationalTeamsCompetition
+      ? await Promise.all(
+          participantIds.map((id) =>
+            this.nationalTeamsService.findNationalTeamById(id),
+          ),
+        )
+      : [];
+
+    const clubs = isNationalTeamsCompetition
+      ? []
+      : await Promise.all(
+          participantIds.map((id) => this.clubsService.findClubById(id)),
+        );
 
     const participants = await Promise.all(
       participantIds.map((id) =>
@@ -329,11 +331,13 @@ export class CompetitionsService {
 
     if (
       edition.competition.confederation !== null &&
-      participants.some(
-        (p) =>
-          p?.competitionEdition.competition.confederation !==
-          edition.competition.confederation,
-      )
+      (nationalTeams.some(
+        (nationalTeam) =>
+          nationalTeam.confederation !== edition.competition.confederation,
+      ) ||
+        clubs.some(
+          (club) => club.confederation !== edition.competition.confederation,
+        ))
     )
       throw new BadRequestException(
         "You can't register a participant from a different confederation",
@@ -346,11 +350,7 @@ export class CompetitionsService {
 
     if (
       isANationalCompetition &&
-      participants.some(
-        (p) =>
-          p?.competitionEdition.competition.country?.id !==
-          edition.competition.countryId,
-      )
+      clubs.some((club) => club.countryId !== edition.competition.countryId)
     )
       throw new BadRequestException(
         "You can't register a participant from a different country",
