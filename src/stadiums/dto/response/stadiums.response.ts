@@ -13,5 +13,5 @@ export class StadiumResponseDto {
 
 export type StadiumSummary = Omit<
   StadiumResponseDto,
-  'capacity' | 'openingDate' | 'homeClub' | 'homeNationalTeam'
+  'openingDate' | 'homeClub' | 'homeNationalTeam'
 >;

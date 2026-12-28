@@ -1,11 +1,12 @@
 import { Confederation, Player } from '@prisma/client';
 import { ManagerSummary } from '../../../managers/dto/response/manager-response.dto.ts';
+import { StadiumSummary } from '../../../stadiums/dto/response/stadiums.response.ts';
 
 export class NationalTeamResponseDto {
   id!: number;
   name!: string;
   confederation!: Confederation;
-  stadium!: string;
+  stadium!: StadiumSummary;
 }
 
 export type NationalTeamSummary = Omit<NationalTeamResponseDto, 'stadium'>;
