@@ -44,7 +44,7 @@ export class ClubsService {
 
     if (!club) throw new ClubNotFoundException(errorMsg);
 
-    return club;
+    return ClubMapper.toResponse(club);
   }
 
   async findClubsByLeague(leagueId: number) {
@@ -63,7 +63,7 @@ export class ClubsService {
     if (!club)
       throw new ClubNotFoundException(`The club "${name}" doesn't exist`);
 
-    return club;
+    return ClubMapper.toResponse(club);
   }
 
   async findClubCurrentLeague(
