@@ -70,6 +70,7 @@ export class CompetitionMapper {
           id: participant.nationalTeamId,
           name: participant.nationalTeam.name,
           confederation: participant.nationalTeam.confederation,
+          countryId: participant.nationalTeam.countryId,
         },
       }),
     );
@@ -90,11 +91,13 @@ export class CompetitionMapper {
       id: cE.winnerNationalTeamId,
       name: cE.winnerNationalTeam?.name,
       confederation: cE.winnerNationalTeam?.confederation,
+      countryId: cE.winnerNationalTeam?.countryId,
     };
     const runnerUpNationalTeam = {
       id: cE.runnerUpNationalTeamId,
       name: cE.runnerUpNationalTeam?.name,
       confederation: cE.runnerUpNationalTeam?.confederation,
+      countryId: cE.runnerUpNationalTeam?.countryId,
     };
 
     return {
@@ -112,6 +115,7 @@ export class CompetitionMapper {
         id: cE.finalStadiumId,
         name: cE.stadium?.name,
         countryId: cE.stadium?.countryId,
+        capacity: cE.stadium?.capacity,
       },
       ...(isANationalTeamsCompetition
         ? {

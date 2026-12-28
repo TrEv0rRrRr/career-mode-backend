@@ -70,6 +70,7 @@ export class ManagerMapper {
       nationalTeam: {
         id: mnt.nationalTeamId,
         name: mnt.nationalTeam.name,
+        countryId: mnt.nationalTeam.countryId,
       },
     };
   }

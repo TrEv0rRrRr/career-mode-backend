@@ -28,6 +28,7 @@ export class StadiumMapper {
           id: nt.id,
           name: nt.name,
           confederation: nt.confederation,
+          countryId: nt.countryId,
         },
       }),
     };

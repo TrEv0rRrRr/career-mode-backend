@@ -123,6 +123,7 @@ export class PlayerMapper {
         id: pnt.nationalTeamId,
         name: pnt.nationalTeam.name,
         confederation: pnt.nationalTeam.confederation,
+        countryId: pnt.nationalTeam.countryId,
       },
     };
   }

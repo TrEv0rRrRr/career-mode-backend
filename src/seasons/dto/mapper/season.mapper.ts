@@ -71,6 +71,7 @@ export class SeasonMapper {
           id: cE.winnerNationalTeamId,
           name: cE.winnerNationalTeam?.name,
           confederation: cE.winnerNationalTeam?.confederation,
+          countryId: cE.winnerNationalTeam?.countryId,
         },
       }));
 

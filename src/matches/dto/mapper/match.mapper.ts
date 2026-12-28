@@ -56,11 +56,13 @@ export class MatchMapper {
         id: match.homeNationalTeam.id,
         name: match.homeNationalTeam.name,
         confederation: match.homeNationalTeam.confederation,
+        countryId: match.homeNationalTeam.countryId,
       },
       awayNationalTeam: match.awayNationalTeam && {
         id: match.awayNationalTeam.id,
         name: match.awayNationalTeam.name,
         confederation: match.awayNationalTeam.confederation,
+        countryId: match.awayNationalTeam.countryId,
       },
       type: match.type,
       finishType: match.finishType,
