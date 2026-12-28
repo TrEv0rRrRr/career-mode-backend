@@ -5,12 +5,19 @@ import { StadiumSummary } from '../../../stadiums/dto/response/stadiums.response
 export class NationalTeamResponseDto {
   id!: number;
   name!: string;
+  shortName!: string;
+  primaryColor!: string;
+  secondaryColor!: string;
   confederation!: Confederation;
   countryId!: number;
+  foundationDate!: Date;
   stadium!: StadiumSummary;
 }
 
-export type NationalTeamSummary = Omit<NationalTeamResponseDto, 'stadium'>;
+export type NationalTeamSummary = Omit<
+  NationalTeamResponseDto,
+  'stadium' | 'foundationDate' | 'shortName' | 'primaryColor' | 'secondaryColor'
+>;
 
 export class CurrentCallUpPlayersResponseDto {
   jerseyNumber!: number;

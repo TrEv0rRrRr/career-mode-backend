@@ -26,6 +26,10 @@ export class NationalTeamMapper {
       name: nt.name,
       countryId: nt.countryId,
       confederation: nt.confederation,
+      shortName: nt.shortName,
+      foundationDate: nt.foundationDate,
+      primaryColor: nt.primaryColor,
+      secondaryColor: nt.secondaryColor,
       stadium: {
         id: nt.stadiumId,
         name: nt.stadium.name,

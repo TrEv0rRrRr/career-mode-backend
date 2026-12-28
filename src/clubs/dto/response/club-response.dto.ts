@@ -12,16 +12,23 @@ export class ClubResponseDto {
   id!: number;
   name!: string;
   countryId!: number;
+  shortName!: string;
   initialLeagueId!: number;
   confederation!: Confederation;
   stadium!: StadiumSummary;
   primaryColor!: string;
   secondaryColor!: string;
+  foundationDate!: Date;
 }
 
 export type ClubSummary = Omit<
   ClubResponseDto,
-  'stadium' | 'initialLeagueId' | 'primaryColor' | 'secondaryColor'
+  | 'foundationDate'
+  | 'stadium'
+  | 'initialLeagueId'
+  | 'primaryColor'
+  | 'secondaryColor'
+  | 'shortName'
 >;
 
 export class ClubPlayersResponseDto {
