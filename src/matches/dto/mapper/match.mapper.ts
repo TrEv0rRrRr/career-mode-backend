@@ -20,6 +20,7 @@ export class MatchMapper {
         id: match.stadium.id,
         name: match.stadium.name,
         countryId: match.stadium.countryId,
+        capacity: match.stadium.capacity,
       },
       competition: {
         id: match.competitionEdition.competitionId,
