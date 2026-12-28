@@ -24,13 +24,14 @@ export class NationalTeamMapper {
     return {
       id: nt.id,
       name: nt.name,
+      countryId: nt.countryId,
+      confederation: nt.confederation,
       stadium: {
         id: nt.stadiumId,
         name: nt.stadium.name,
         countryId: nt.stadium.countryId,
         capacity: nt.stadium.capacity,
       },
-      confederation: nt.confederation,
     };
   }
 

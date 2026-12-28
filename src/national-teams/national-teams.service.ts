@@ -33,7 +33,7 @@ export class NationalTeamsService {
 
     if (!nt) throw new NationalTeamNotFoundException();
 
-    return nt;
+    return NationalTeamMapper.toResponse(nt);
   }
 
   async findNationalTeamByName(name: string) {
@@ -41,15 +41,19 @@ export class NationalTeamsService {
 
     if (!nt) throw new NationalTeamNotFoundException();
 
-    return nt;
+    return NationalTeamMapper.toResponse(nt);
   }
 
   async findAllNationalTeams() {
-    return this.repo.findAll();
+    const nts = await this.repo.findAll();
+
+    return nts.map((nt) => NationalTeamMapper.toResponse(nt));
   }
 
   async findNationalTeamsByConfederation(conf: Confederation) {
-    return this.repo.findByConfederation(conf);
+    const nts = await this.repo.findByConfederation(conf);
+
+    return nts.map((nt) => NationalTeamMapper.toResponse(nt));
   }
 
   async createNationalTeam(data: CreateNationalTeamDto) {

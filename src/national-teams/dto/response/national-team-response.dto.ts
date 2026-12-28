@@ -6,6 +6,7 @@ export class NationalTeamResponseDto {
   id!: number;
   name!: string;
   confederation!: Confederation;
+  countryId!: number;
   stadium!: StadiumSummary;
 }
 
