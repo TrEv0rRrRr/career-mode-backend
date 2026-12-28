@@ -12,12 +12,7 @@ import { UpdateClubDto } from './dto/update-club.dto.ts';
 import { ClubsRepositoryContract } from './interfaces/clubs.repository.contract.ts';
 
 const clubInclude = {
-  managerClubs: {
-    where: { endDate: null },
-    include: { manager: true },
-  },
   stadium: true,
-  competition: true,
 } as const;
 
 export type ClubWithRelations = Prisma.ClubGetPayload<{

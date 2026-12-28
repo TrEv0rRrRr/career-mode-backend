@@ -1,6 +1,7 @@
 import { Confederation, Player } from '@prisma/client';
 import { ManagerSummary } from '../../../managers/dto/response/manager-response.dto.ts';
 import { PlayerResponseDto } from '../../../players/dto/response/player-response.dto.ts';
+import { StadiumSummary } from '../../../stadiums/dto/response/stadiums.response.ts';
 
 type PlayerType = Pick<
   PlayerResponseDto,
@@ -13,7 +14,7 @@ export class ClubResponseDto {
   countryId!: number;
   initialLeagueId!: number;
   confederation!: Confederation;
-  stadium!: string;
+  stadium!: StadiumSummary;
   primaryColor!: string;
   secondaryColor!: string;
 }
