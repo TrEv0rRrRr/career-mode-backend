@@ -51,6 +51,7 @@ export class ManagerMapper {
         id: mc.clubId,
         name: mc.club.name,
         countryId: mc.club.countryId,
+        confederation: mc.club.confederation,
       },
     };
   }
@@ -71,6 +72,7 @@ export class ManagerMapper {
         id: mnt.nationalTeamId,
         name: mnt.nationalTeam.name,
         countryId: mnt.nationalTeam.countryId,
+        confederation: mnt.nationalTeam.confederation,
       },
     };
   }

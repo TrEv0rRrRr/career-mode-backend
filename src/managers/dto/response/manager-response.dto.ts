@@ -17,9 +17,9 @@ class ManagerTeam {
 }
 
 export class ManagerClubResponseDto extends ManagerTeam {
-  club!: Omit<ClubSummary, 'confederation'>;
+  club!: ClubSummary;
 }
 
 export class ManagerNationalTeamResponseDto extends ManagerTeam {
-  nationalTeam!: Omit<NationalTeamSummary, 'confederation'>;
+  nationalTeam!: NationalTeamSummary;
 }
