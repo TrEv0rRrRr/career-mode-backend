@@ -250,19 +250,28 @@ export class PlayersService {
     userId: number,
     playerId: number,
   ) {
-    await this.careerAccessService.assertExists(careerId, userId);
-    await this.findPlayerById(playerId);
-
-    const currentCallUp = await this.repo.findPlayerCurrentCallUp(
-      playerId,
+    const currentCallUp = await this.findPlayerCurrentCallUpIfExists(
       careerId,
+      userId,
+      playerId,
     );
 
     if (!currentCallUp)
       throw new BadRequestException(
-        'This player has not been called up for his national club',
+        'This player has not been called up for his national team',
       );
 
     return PlayerMapper.nationalTeamsToResponse(currentCallUp);
+  }
+
+  async findPlayerCurrentCallUpIfExists(
+    careerId: number,
+    userId: number,
+    playerId: number,
+  ) {
+    await this.careerAccessService.assertExists(careerId, userId);
+    await this.findPlayerById(playerId);
+
+    return this.repo.findPlayerCurrentCallUp(playerId, careerId);
   }
 }
