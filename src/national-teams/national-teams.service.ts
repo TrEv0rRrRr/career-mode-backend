@@ -133,11 +133,12 @@ export class NationalTeamsService {
 
     const nt = await this.findNationalTeamById(nationalTeamId);
 
-    const currentCallUp = await this.playersService.findPlayerCurrentCallUp(
-      careerId,
-      userId,
-      playerId,
-    );
+    const currentCallUp =
+      await this.playersService.findPlayerCurrentCallUpIfExists(
+        careerId,
+        userId,
+        playerId,
+      );
 
     if (currentCallUp)
       throw new BadRequestException(
@@ -165,11 +166,12 @@ export class NationalTeamsService {
   ) {
     await this.careerAccessService.assertExists(careerId, userId);
 
-    const currentCallUp = await this.playersService.findPlayerCurrentCallUp(
-      careerId,
-      userId,
-      playerId,
-    );
+    const currentCallUp =
+      await this.playersService.findPlayerCurrentCallUpIfExists(
+        careerId,
+        userId,
+        playerId,
+      );
 
     if (!currentCallUp)
       throw new BadRequestException(
