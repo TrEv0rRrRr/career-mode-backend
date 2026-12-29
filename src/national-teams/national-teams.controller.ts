@@ -192,7 +192,7 @@ export class NationalTeamsController {
 
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
-  @Get(':nationalTeamId/:careerId/players')
+  @Get(':careerId/:nationalTeamId/players')
   @ApiOperation({
     summary: 'Gets the players that are currently playing for the given nt',
   })
@@ -218,7 +218,7 @@ export class NationalTeamsController {
 
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
-  @Post(':nationalTeamId/:careerId/call-up/:playerId')
+  @Post(':careerId/:nationalTeamId/call-up/:playerId')
   @ApiOperation({
     summary: 'Call Up a player to its national team',
   })
@@ -346,7 +346,7 @@ export class NationalTeamsController {
 
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
-  @Post(':nationalTeamId/:careerId/managers/:managerId/hire')
+  @Post(':careerId/:nationalTeamId/managers/:managerId/hire')
   @ApiOperation({
     summary: 'Hire a new manager',
   })
@@ -388,7 +388,7 @@ export class NationalTeamsController {
 
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
-  @Patch(':nationalTeamId/:careerId/managers/fire')
+  @Patch(':careerId/:nationalTeamId/managers/fire')
   @ApiOperation({
     summary: 'Fire the current manager',
   })
@@ -424,7 +424,7 @@ export class NationalTeamsController {
 
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
-  @Put(':nationalTeamId/:careerId/managers/replace/:managerId')
+  @Put(':careerId/:nationalTeamId/managers/replace/:managerId')
   @ApiOperation({
     summary: 'Fire the current manager and immediately hire a new one',
   })
