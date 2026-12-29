@@ -1,5 +1,5 @@
 import { Confederation, Player } from '@prisma/client';
-import { ManagerSummary } from '../../../managers/dto/response/manager-response.dto.ts';
+import { ManagerResponseDto } from '../../../managers/dto/response/manager-response.dto.ts';
 import { PlayerResponseDto } from '../../../players/dto/response/player-response.dto.ts';
 import { StadiumSummary } from '../../../stadiums/dto/response/stadiums.response.ts';
 
@@ -65,5 +65,5 @@ export class CurrentManagerClubResponseDto {
   clubId!: number;
   startDate!: Date;
   endDate!: Date | null;
-  manager!: ManagerSummary;
+  manager!: ManagerResponseDto;
 }

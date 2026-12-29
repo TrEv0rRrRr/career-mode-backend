@@ -61,6 +61,7 @@ export class NationalTeamMapper {
         id: mnt.managerId,
         name: mnt.manager.name,
         countryId: mnt.manager.countryId,
+        birthDate: mnt.manager.birthDate,
       },
     };
   }

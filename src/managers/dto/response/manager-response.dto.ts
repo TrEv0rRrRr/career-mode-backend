@@ -8,8 +8,6 @@ export class ManagerResponseDto {
   birthDate!: Date;
 }
 
-export type ManagerSummary = Omit<ManagerResponseDto, 'birthDate'>;
-
 class ManagerTeam {
   id!: number;
   startDate!: Date;

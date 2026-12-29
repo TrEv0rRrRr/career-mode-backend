@@ -107,6 +107,7 @@ export class ClubMapper {
         id: mt.managerId,
         name: mt.manager.name,
         countryId: mt.manager.countryId,
+        birthDate: mt.manager.birthDate,
       },
     };
   }
