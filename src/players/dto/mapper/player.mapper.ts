@@ -50,6 +50,7 @@ export class PlayerMapper {
       overall: player.overall,
       weight: player.weight,
       height: Number(player.height),
+      potential: player.potential,
     };
   }
 

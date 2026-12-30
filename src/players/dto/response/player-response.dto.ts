@@ -11,6 +11,7 @@ export class PlayerResponseDto {
   overall!: number;
   height!: number;
   weight!: number;
+  potential!: number;
 }
 
 export class PlayerPositionsResponseDto {
