@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { CareerNotFoundException } from './exceptions/career-not-found.exception.ts';
 import { CareersRepository } from './careers.repository.ts';
+import { CareerNotFoundException } from './exceptions/career-not-found.exception.ts';
 
 @Injectable()
 export class CareerAccessService {
