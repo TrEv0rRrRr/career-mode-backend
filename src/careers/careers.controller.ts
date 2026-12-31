@@ -12,13 +12,16 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { UserRole } from '@prisma/client';
 import type { Request } from 'express';
+import { Roles } from '../auth/decorators/roles.decorator.ts';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.ts';
+import { RolesGuard } from '../auth/guards/roles.guard.ts';
 import { CareersService } from './careers.service.ts';
 import { CreateCareerDto } from './dto/create-career.dto.ts';
 
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, RolesGuard)
 @Controller('careers')
 export class CareersController {
   constructor(private readonly careersService: CareersService) {}
@@ -35,20 +38,6 @@ export class CareersController {
     return this.careersService.findCareers(req.user!.userId);
   }
 
-  @Get('current')
-  @ApiOperation({ summary: 'Get the current career' })
-  @ApiResponse({
-    status: HttpStatus.OK,
-    description: 'Gets the career',
-  })
-  @ApiResponse({
-    status: HttpStatus.NOT_FOUND,
-    description: 'Career not found',
-  })
-  getCurrentCareer(@Req() req: Request) {
-    return this.careersService.findCurrentCareer(req.user!.userId);
-  }
-
   @Get(':id')
   @ApiOperation({ summary: 'Get a career by its id' })
   @ApiResponse({
@@ -61,40 +50,6 @@ export class CareersController {
   })
   getCareerById(@Req() req: Request, @Param('id', ParseIntPipe) id: number) {
     return this.careersService.findCareerById(id, req.user!.userId);
-  }
-
-  @Get('current/club/:clubId')
-  @ApiOperation({ summary: 'Get the current career by club id' })
-  @ApiResponse({
-    status: HttpStatus.OK,
-    description: 'Gets the career',
-  })
-  @ApiResponse({
-    status: HttpStatus.NOT_FOUND,
-    description: 'Career not found',
-  })
-  getCurrentCareerByClubId(
-    @Req() req: Request,
-    @Param('clubId', ParseIntPipe) clubId: number,
-  ) {
-    return this.careersService.findCurrentCareerByClubId(
-      clubId,
-      req.user!.userId,
-    );
-  }
-
-  @Patch('current/complete')
-  @ApiOperation({ summary: 'Complete the current career' })
-  @ApiResponse({
-    status: HttpStatus.OK,
-    description: 'Gets the career',
-  })
-  @ApiResponse({
-    status: HttpStatus.NOT_FOUND,
-    description: 'Career not found',
-  })
-  completeCurrentCareer(@Req() req: Request) {
-    return this.careersService.completeCurrentCareer(req.user!.userId);
   }
 
   @Patch(':careerId/complete')
@@ -124,6 +79,7 @@ export class CareersController {
     return this.careersService.createCareer(createCareerDto, req.user!.userId);
   }
 
+  @Roles(UserRole.ADMIN)
   @Delete(':id')
   @ApiOperation({ summary: 'Delete a career' })
   @ApiResponse({

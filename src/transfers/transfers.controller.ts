@@ -17,9 +17,11 @@ import {
   ApiQuery,
   ApiResponse,
 } from '@nestjs/swagger';
-import { TransferType } from '@prisma/client';
+import { TransferType, UserRole } from '@prisma/client';
 import type { Request } from 'express';
+import { Roles } from '../auth/decorators/roles.decorator.ts';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.ts';
+import { RolesGuard } from '../auth/guards/roles.guard.ts';
 import { CreateTransferDto } from './dto/create-transfer.dto.ts';
 import {
   TransferTypeOptionalQueryDto,
@@ -28,7 +30,7 @@ import {
 import { TransfersService } from './transfers.service.ts';
 
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, RolesGuard)
 @Controller('transfers')
 export class TransfersController {
   constructor(private readonly transfersService: TransfersService) {}
@@ -125,6 +127,7 @@ export class TransfersController {
     );
   }
 
+  @Roles(UserRole.ADMIN)
   @Delete(':careerId/:transferId')
   @ApiOperation({ summary: 'Deletes a transfer. Development purposes only!' })
   @ApiResponse({

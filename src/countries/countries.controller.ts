@@ -18,8 +18,10 @@ import {
   ApiQuery,
   ApiResponse,
 } from '@nestjs/swagger';
-import { Confederation } from '@prisma/client';
+import { Confederation, UserRole } from '@prisma/client';
+import { Roles } from '../auth/decorators/roles.decorator.ts';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.ts';
+import { RolesGuard } from '../auth/guards/roles.guard.ts';
 import { CountriesService } from './countries.service.ts';
 import { CountryQueryDto } from './dto/country-query.dto.ts';
 import { CreateCountryDto } from './dto/create-country.dto.ts';
@@ -95,7 +97,8 @@ export class CountriesController {
 
   // ! Dev only
   @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
   @Post('create/many')
   @ApiOperation({ summary: 'Create as many countries as you want. Dev only!' })
   @ApiResponse({

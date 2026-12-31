@@ -33,6 +33,9 @@ import { ChangePlayerJerseyNumberDto } from './dto/players/change-player-jersey-
 import { ReleasePlayerDto } from './dto/players/release-player.dto.ts';
 import { SignPlayerDto } from './dto/players/sign-player.dto.ts';
 
+import { UserRole } from '@prisma/client';
+import { Roles } from '../auth/decorators/roles.decorator.ts';
+import { RolesGuard } from '../auth/guards/roles.guard.ts';
 import {
   ClubPlayersResponseDto,
   ClubResponseDto,
@@ -119,20 +122,9 @@ export class ClubsController {
     );
   }
 
-  @Post()
-  @ApiOperation({ summary: 'Create a club' })
-  @ApiResponse({
-    status: HttpStatus.CREATED,
-    description: 'Club created!',
-  })
-  @ApiResponse({
-    status: HttpStatus.CONFLICT,
-    description: 'There is a club with that name already',
-  })
-  createClub(@Body() data: CreateClubDto) {
-    return this.clubsService.createClub(data);
-  }
-
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
   @Post('/create-many')
   @ApiOperation({ summary: 'Create as many clubs as you want' })
   @ApiBody({ type: [CreateClubDto] })
@@ -150,6 +142,9 @@ export class ClubsController {
     return this.clubsService.createManyClubs(data);
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
   @Patch(':id')
   @ApiOperation({ summary: 'Update a club' })
   @ApiResponse({
@@ -168,7 +163,8 @@ export class ClubsController {
   }
 
   @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
   @Delete(':id')
   @ApiOperation({ summary: 'Delete a club' })
   @ApiResponse({

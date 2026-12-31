@@ -18,8 +18,11 @@ import {
   ApiOperation,
   ApiResponse,
 } from '@nestjs/swagger';
+import { UserRole } from '@prisma/client';
 import type { Request } from 'express';
+import { Roles } from '../auth/decorators/roles.decorator.ts';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.ts';
+import { RolesGuard } from '../auth/guards/roles.guard.ts';
 import { CreateManagerDto } from './dto/create-manager.dto.ts';
 import { UpdateManagerDto } from './dto/update-manager.dto.ts';
 import { ManagersService } from './managers.service.ts';
@@ -52,20 +55,9 @@ export class ManagersController {
     return this.managersService.findManagerById(id);
   }
 
-  @Post()
-  @ApiOperation({ summary: 'Create a manager' })
-  @ApiResponse({
-    status: HttpStatus.CREATED,
-    description: 'Manager created!',
-  })
-  @ApiResponse({
-    status: HttpStatus.CONFLICT,
-    description: 'There is a manager with that name already',
-  })
-  createManager(@Body() data: CreateManagerDto) {
-    return this.managersService.createManager(data);
-  }
-
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
   @Post('create-many')
   @ApiOperation({ summary: 'Create as many managers as you want' })
   @ApiBody({ type: [CreateManagerDto] })
@@ -84,6 +76,9 @@ export class ManagersController {
     return this.managersService.createManyManagers(data);
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
   @Patch(':id')
   @ApiOperation({ summary: 'Update a manager' })
   @ApiResponse({
@@ -102,7 +97,8 @@ export class ManagersController {
   }
 
   @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
   @Delete(':id')
   @ApiOperation({ summary: 'Delete a manager' })
   @ApiResponse({

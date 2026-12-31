@@ -17,14 +17,17 @@ import {
   ApiOperation,
   ApiResponse,
 } from '@nestjs/swagger';
+import { UserRole } from '@prisma/client';
 import type { Request } from 'express';
+import { Roles } from '../auth/decorators/roles.decorator.ts';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.ts';
+import { RolesGuard } from '../auth/guards/roles.guard.ts';
 import { CreateSeasonDto } from './dto/create-season.dto.ts';
 import { SeasonResponseDto } from './dto/response/season-response.dto.ts';
 import { SeasonsService } from './seasons.service.ts';
 
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, RolesGuard)
 @Controller('seasons')
 export class SeasonsController {
   constructor(private readonly seasonsService: SeasonsService) {}
@@ -107,6 +110,7 @@ export class SeasonsController {
     );
   }
 
+  @Roles(UserRole.ADMIN)
   @Post(':careerId')
   @ApiOperation({ summary: 'Create a season' })
   @ApiResponse({
@@ -141,6 +145,7 @@ export class SeasonsController {
     );
   }
 
+  @Roles(UserRole.ADMIN)
   @Delete(':careerId/season/:id')
   @ApiOperation({ summary: 'Delete a season' })
   @ApiResponse({

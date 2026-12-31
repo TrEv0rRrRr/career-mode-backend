@@ -20,8 +20,11 @@ import {
   ApiOperation,
   ApiResponse,
 } from '@nestjs/swagger';
+import { UserRole } from '@prisma/client';
 import type { Request } from 'express';
+import { Roles } from '../auth/decorators/roles.decorator.ts';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.ts';
+import { RolesGuard } from '../auth/guards/roles.guard.ts';
 import { CreatePlayerDto } from './dto/player/create-player.dto.ts';
 import { UpdatePlayerDto } from './dto/player/update-player.dto.ts';
 import { AssignPositionsDto } from './dto/positions/assign-positions.dto.ts';
@@ -85,20 +88,9 @@ export class PlayersController {
     return this.playersService.findPlayerByName(name);
   }
 
-  @Post()
-  @ApiOperation({ summary: 'Create a player' })
-  @ApiResponse({
-    status: HttpStatus.CREATED,
-    description: 'Player created!',
-  })
-  @ApiResponse({
-    status: HttpStatus.CONFLICT,
-    description: 'There is a player with that name already',
-  })
-  createPlayer(@Body() data: CreatePlayerDto) {
-    return this.playersService.createPlayer(data);
-  }
-
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
   @Post('/many')
   @ApiOperation({ summary: 'Create as many players as you want' })
   @ApiBody({ type: [CreatePlayerDto] })
@@ -117,6 +109,9 @@ export class PlayersController {
     return this.playersService.createManyPlayers(data);
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
   @Patch(':id')
   @ApiOperation({ summary: 'Update a player' })
   @ApiResponse({
@@ -135,7 +130,8 @@ export class PlayersController {
   }
 
   @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
   @Delete(':id')
   @ApiOperation({ summary: 'Delete a player' })
   @ApiResponse({
@@ -169,6 +165,9 @@ export class PlayersController {
     return this.playersService.findPlayerPositions(playerId);
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
   @Post(':playerId/positions')
   @ApiOperation({ summary: 'Assign positions to a player' })
   @ApiResponse({
@@ -186,6 +185,9 @@ export class PlayersController {
     return this.playersService.assignPositions(playerId, data);
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
   @Put(':playerId/positions')
   @ApiOperation({ summary: "Updates all player's position" })
   @ApiResponse({
@@ -217,6 +219,9 @@ export class PlayersController {
     return this.playersService.replacePlayerPositions(playerId, data);
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
   @Patch(':playerId/positions/:positionId')
   @ApiOperation({ summary: "Update a player's position assignment" })
   @ApiResponse({
@@ -235,6 +240,9 @@ export class PlayersController {
     return this.playersService.updatePlayerPosition(playerId, positionId, data);
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
   @Delete(':playerId/positions/:positionId')
   @ApiOperation({ summary: "Deletes a player's position" })
   @ApiResponse({

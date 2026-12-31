@@ -22,9 +22,11 @@ import {
   ApiQuery,
   ApiResponse,
 } from '@nestjs/swagger';
-import { Confederation } from '@prisma/client';
+import { Confederation, UserRole } from '@prisma/client';
 import type { Request } from 'express';
+import { Roles } from '../auth/decorators/roles.decorator.ts';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.ts';
+import { RolesGuard } from '../auth/guards/roles.guard.ts';
 import { FireManagerDto } from '../clubs/dto/managers/fire-manager.dto.ts';
 import { HireManagerDto } from '../clubs/dto/managers/hire-manager.dto.ts';
 import { MatchResponseDto } from '../matches/dto/response/match-response.dto.ts';
@@ -92,20 +94,9 @@ export class NationalTeamsController {
     return this.nationalTeamsService.findNationalTeamByName(name);
   }
 
-  @Post()
-  @ApiOperation({ summary: 'Create a NT' })
-  @ApiResponse({
-    status: HttpStatus.CREATED,
-    description: 'NT created!',
-  })
-  @ApiResponse({
-    status: HttpStatus.CONFLICT,
-    description: 'There is a nt with that name already',
-  })
-  createNationalTeam(@Body() data: CreateNationalTeamDto) {
-    return this.nationalTeamsService.createNationalTeam(data);
-  }
-
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
   @Post('/many')
   @ApiOperation({ summary: 'Create as many nts as you want' })
   @ApiBody({ type: [CreateNationalTeamDto] })
@@ -124,6 +115,9 @@ export class NationalTeamsController {
     return this.nationalTeamsService.createManyNationalTeams(data);
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
   @Patch(':id')
   @ApiOperation({ summary: 'Update a nt' })
   @ApiResponse({
@@ -142,7 +136,8 @@ export class NationalTeamsController {
   }
 
   @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
   @Delete(':id')
   @ApiOperation({ summary: 'Delete a NT' })
   @ApiResponse({

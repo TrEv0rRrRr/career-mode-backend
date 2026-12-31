@@ -28,9 +28,11 @@ import {
   ApiQuery,
   ApiResponse,
 } from '@nestjs/swagger';
-import { ImageEntityType } from '@prisma/client';
+import { ImageEntityType, UserRole } from '@prisma/client';
 import type { Multer } from 'multer';
+import { Roles } from '../auth/decorators/roles.decorator.ts';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.ts';
+import { RolesGuard } from '../auth/guards/roles.guard.ts';
 import { ImageQueryDto } from './dto/image-query.dto.ts';
 import { UpdateImageDto } from './dto/update-image.dto.ts';
 import { ImagesService } from './images.service.ts';
@@ -53,154 +55,6 @@ export class ImagesController {
   })
   getImagesByEntityType(@Query() query: ImageQueryDto) {
     return this.imagesService.findImagesByEntity(query.entityType);
-  }
-
-  @Get('/players/:playerId')
-  @ApiOperation({ summary: "Get a player's image" })
-  @ApiResponse({
-    status: HttpStatus.OK,
-    description: 'Gets the image',
-  })
-  @ApiResponse({
-    status: HttpStatus.BAD_REQUEST,
-    description: 'Player not found',
-  })
-  @ApiResponse({
-    status: HttpStatus.BAD_REQUEST,
-    description: 'Unsupported image entity type',
-  })
-  getPlayerImage(@Param('playerId', ParseIntPipe) playerId: number) {
-    return this.imagesService.findEntityImage(
-      playerId,
-      ImageEntityType.PLAYERS,
-    );
-  }
-
-  @Get('/clubs/:clubId')
-  @ApiOperation({ summary: "Get a club's image" })
-  @ApiResponse({
-    status: HttpStatus.OK,
-    description: 'Gets the image',
-  })
-  @ApiResponse({
-    status: HttpStatus.BAD_REQUEST,
-    description: 'Club not found',
-  })
-  @ApiResponse({
-    status: HttpStatus.BAD_REQUEST,
-    description: 'Unsupported image entity type',
-  })
-  getClubImage(@Param('clubId', ParseIntPipe) clubId: number) {
-    return this.imagesService.findEntityImage(clubId, ImageEntityType.CLUBS);
-  }
-
-  @Get('/national-teams/:nationalTeamId')
-  @ApiOperation({ summary: "Get a nt's image" })
-  @ApiResponse({
-    status: HttpStatus.OK,
-    description: 'Gets the image',
-  })
-  @ApiResponse({
-    status: HttpStatus.BAD_REQUEST,
-    description: 'NT not found',
-  })
-  @ApiResponse({
-    status: HttpStatus.BAD_REQUEST,
-    description: 'Unsupported image entity type',
-  })
-  getNationalTeamImage(
-    @Param('nationalTeamId', ParseIntPipe) nationalTeamId: number,
-  ) {
-    return this.imagesService.findEntityImage(
-      nationalTeamId,
-      ImageEntityType.NATIONAL_TEAMS,
-    );
-  }
-
-  @Get('/competitions/:competitionId')
-  @ApiOperation({ summary: "Get a competition's image" })
-  @ApiResponse({
-    status: HttpStatus.OK,
-    description: 'Gets the image',
-  })
-  @ApiResponse({
-    status: HttpStatus.BAD_REQUEST,
-    description: 'Competition not found',
-  })
-  @ApiResponse({
-    status: HttpStatus.BAD_REQUEST,
-    description: 'Unsupported image entity type',
-  })
-  getCompetitionImage(
-    @Param('competitionId', ParseIntPipe) competitionId: number,
-  ) {
-    return this.imagesService.findEntityImage(
-      competitionId,
-      ImageEntityType.COMPETITIONS,
-    );
-  }
-
-  @Get('/managers/:managerId')
-  @ApiOperation({ summary: "Get a manager's image" })
-  @ApiResponse({
-    status: HttpStatus.OK,
-    description: 'Gets the image',
-  })
-  @ApiResponse({
-    status: HttpStatus.BAD_REQUEST,
-    description: 'Manager not found',
-  })
-  @ApiResponse({
-    status: HttpStatus.BAD_REQUEST,
-    description: 'Unsupported image entity type',
-  })
-  getManagerImage(@Param('managerId', ParseIntPipe) managerId: number) {
-    return this.imagesService.findEntityImage(
-      managerId,
-      ImageEntityType.MANAGERS,
-    );
-  }
-
-  @Get('/stadiums/:stadiumId')
-  @ApiOperation({ summary: "Get a stadium's image" })
-  @ApiResponse({
-    status: HttpStatus.OK,
-    description: 'Gets the image',
-  })
-  @ApiResponse({
-    status: HttpStatus.BAD_REQUEST,
-    description: 'Stadium not found',
-  })
-  @ApiResponse({
-    status: HttpStatus.BAD_REQUEST,
-    description: 'Unsupported image entity type',
-  })
-  getStadiumImage(@Param('stadiumId', ParseIntPipe) stadiumId: number) {
-    return this.imagesService.findEntityImage(
-      stadiumId,
-      ImageEntityType.STADIUMS,
-    );
-  }
-
-  @Get('/countries/:countryId')
-  @ApiOperation({ summary: "Get a country's image" })
-  @ApiResponse({
-    status: HttpStatus.OK,
-    description: 'Gets the image',
-  })
-  @ApiResponse({
-    status: HttpStatus.BAD_REQUEST,
-    description: 'Country not found',
-  })
-  @ApiResponse({
-    status: HttpStatus.BAD_REQUEST,
-    description: 'Unsupported image entity type',
-  })
-  getCountryImage(@Param('countryId', ParseIntPipe) countryId: number) {
-    return this.imagesService.findEntityImage(
-      countryId,
-      ImageEntityType.COUNTRIES,
-    );
   }
 
   @ApiBearerAuth()
@@ -262,7 +116,8 @@ export class ImagesController {
   }
 
   @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
   @Patch('/update/:entityId')
   @ApiOperation({ summary: 'Update the metadata of an image' })
   @ApiResponse({
@@ -292,7 +147,8 @@ export class ImagesController {
   }
 
   @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
   @Delete('/delete/:entityId')
   @ApiOperation({ summary: 'Delete an image' })
   @ApiResponse({

@@ -20,9 +20,11 @@ import {
   ApiQuery,
   ApiResponse,
 } from '@nestjs/swagger';
-import { MatchFinishType, MatchType } from '@prisma/client';
+import { MatchFinishType, MatchType, UserRole } from '@prisma/client';
 import type { Request } from 'express';
+import { Roles } from '../auth/decorators/roles.decorator.ts';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.ts';
+import { RolesGuard } from '../auth/guards/roles.guard.ts';
 import { ChangeMatchStadiumDTO } from './dto/change-match-stadium.dto.ts';
 import { CreateMatchDto } from './dto/create-match.dto.ts';
 import { PlayMatchQueryDto } from './dto/play-match-query.dto.ts';
@@ -34,7 +36,7 @@ import {
 import { MatchesService } from './matches.service.ts';
 
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, RolesGuard)
 @Controller('matches')
 export class MatchesController {
   constructor(private readonly matchesService: MatchesService) {}
@@ -117,7 +119,8 @@ export class MatchesController {
     );
   }
 
-  @Post(':careerId/competition/editions/:competitionEditionId/many')
+  @Roles(UserRole.ADMIN)
+  @Post(':careerId/competition/editions/:competitionEditionId/create-many')
   @ApiOperation({
     summary: 'Create as many matches as you want',
   })

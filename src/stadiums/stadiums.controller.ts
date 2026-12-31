@@ -17,7 +17,10 @@ import {
   ApiOperation,
   ApiResponse,
 } from '@nestjs/swagger';
+import { UserRole } from '@prisma/client';
+import { Roles } from '../auth/decorators/roles.decorator.ts';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.ts';
+import { RolesGuard } from '../auth/guards/roles.guard.ts';
 import { CreateStadiumDto } from './dto/create-stadium.dto.ts';
 import { UpdateStadiumDto } from './dto/update-stadium.dto.ts';
 import { StadiumsService } from './stadiums.service.ts';
@@ -50,21 +53,10 @@ export class StadiumsController {
     return this.stadiumsService.findStadiumById(id);
   }
 
-  @Post()
-  @ApiOperation({ summary: 'Create a stadium' })
-  @ApiResponse({
-    status: HttpStatus.CREATED,
-    description: 'Stadium created!',
-  })
-  @ApiResponse({
-    status: HttpStatus.CONFLICT,
-    description: 'There is a stadium with that name already',
-  })
-  createStadium(@Body() data: CreateStadiumDto) {
-    return this.stadiumsService.createStadium(data);
-  }
-
-  @Post('many')
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
+  @Post('create-many')
   @ApiOperation({ summary: 'Create as many stadiums as you want' })
   @ApiBody({ type: [CreateStadiumDto] })
   @ApiResponse({
@@ -82,6 +74,9 @@ export class StadiumsController {
     return this.stadiumsService.createManyStadiums(data);
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
   @Patch(':id')
   @ApiOperation({ summary: 'Update a stadium' })
   @ApiResponse({
@@ -100,7 +95,8 @@ export class StadiumsController {
   }
 
   @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
   @Delete(':id')
   @ApiOperation({ summary: 'Delete a stadium' })
   @ApiResponse({
