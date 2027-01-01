@@ -137,7 +137,7 @@ export class NationalTeamsRepository implements NationalTeamsRepositoryContract 
       where: {
         nationalTeamId,
         careerId,
-        isActive: false,
+        isActive: true,
       },
       include: {
         manager: true,
@@ -218,7 +218,7 @@ export class NationalTeamsRepository implements NationalTeamsRepositoryContract 
         where: {
           id: managerTeamId,
           careerId,
-          isActive: false,
+          isActive: true,
         },
         data: {
           endDate: data.startDate,

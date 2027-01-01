@@ -227,7 +227,7 @@ export class ClubsRepository implements ClubsRepositoryContract {
       where: {
         clubId,
         careerId,
-        isActive: false,
+        isActive: true,
       },
       include: {
         manager: true,
@@ -308,7 +308,7 @@ export class ClubsRepository implements ClubsRepositoryContract {
         where: {
           id: managerClubId,
           careerId,
-          isActive: false,
+          isActive: true,
         },
         data: {
           endDate: data.startDate,
