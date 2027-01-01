@@ -1,4 +1,8 @@
-import { Manager, ManagerClub, ManagerNationalTeam } from '@prisma/client';
+import {
+  CareerManagerClub,
+  CareerManagerNationalTeam,
+  Manager,
+} from '@prisma/client';
 import { CreateManagerDto } from '../dto/create-manager.dto.ts';
 import { UpdateManagerDto } from '../dto/update-manager.dto.ts';
 
@@ -12,14 +16,22 @@ export interface ManagersRepositoryContract {
   delete(id: number): Promise<unknown>;
 
   // ! Manager Club Queries
-  findManagerCurrentClub(managerId: number): Promise<ManagerClub | null>;
-  findManagerClubHistory(managerId: number): Promise<ManagerClub[]>;
+  findManagerCurrentClub(
+    managerId: number,
+    careerId: number,
+  ): Promise<CareerManagerClub | null>;
+  findManagerClubHistory(
+    managerId: number,
+    careerId: number,
+  ): Promise<CareerManagerClub[]>;
 
   // ! Manager National Club Queries
   findManagerCurrentNationalTeam(
     managerId: number,
-  ): Promise<ManagerNationalTeam | null>;
+    careerId: number,
+  ): Promise<CareerManagerNationalTeam | null>;
   findManagerNationalTeamHistory(
     managerId: number,
-  ): Promise<ManagerNationalTeam[]>;
+    careerId: number,
+  ): Promise<CareerManagerNationalTeam[]>;
 }

@@ -46,11 +46,12 @@ export class ManagersRepository implements ManagersRepositoryContract {
 
   // ! Manager Club Queries
 
-  findManagerCurrentClub(managerId: number) {
-    return this.prisma.managerClub.findFirst({
+  findManagerCurrentClub(managerId: number, careerId: number) {
+    return this.prisma.careerManagerClub.findFirst({
       where: {
         managerId,
-        isActive: false,
+        careerId,
+        isActive: true,
       },
       include: {
         club: true,
@@ -58,10 +59,11 @@ export class ManagersRepository implements ManagersRepositoryContract {
     });
   }
 
-  findManagerClubHistory(managerId: number) {
-    return this.prisma.managerClub.findMany({
+  findManagerClubHistory(managerId: number, careerId: number) {
+    return this.prisma.careerManagerClub.findMany({
       where: {
         managerId,
+        careerId,
       },
       include: {
         club: true,
@@ -74,11 +76,12 @@ export class ManagersRepository implements ManagersRepositoryContract {
 
   // ! Manager National Club Queries
 
-  findManagerCurrentNationalTeam(managerId: number) {
-    return this.prisma.managerNationalTeam.findFirst({
+  findManagerCurrentNationalTeam(managerId: number, careerId: number) {
+    return this.prisma.careerManagerNationalTeam.findFirst({
       where: {
         managerId,
-        isActive: false,
+        careerId,
+        isActive: true,
       },
       include: {
         nationalTeam: true,
@@ -86,10 +89,11 @@ export class ManagersRepository implements ManagersRepositoryContract {
     });
   }
 
-  findManagerNationalTeamHistory(managerId: number) {
-    return this.prisma.managerNationalTeam.findMany({
+  findManagerNationalTeamHistory(managerId: number, careerId: number) {
+    return this.prisma.careerManagerNationalTeam.findMany({
       where: {
         managerId,
+        careerId,
       },
       include: {
         nationalTeam: true,
