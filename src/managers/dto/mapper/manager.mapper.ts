@@ -1,10 +1,4 @@
-import {
-  Club,
-  Manager,
-  ManagerClub,
-  ManagerNationalTeam,
-  NationalTeam,
-} from '@prisma/client';
+import { Manager, Prisma } from '@prisma/client';
 
 import {
   ManagerClubResponseDto,
@@ -17,13 +11,13 @@ type NotFoundDto = {
   notFound: true;
 };
 
-type ManagerClubType = ManagerClub & {
-  club: Club;
-};
+type ManagerClubType = Prisma.ManagerClubGetPayload<{
+  include: { club: true };
+}>;
 
-type ManagerNationalTeamType = ManagerNationalTeam & {
-  nationalTeam: NationalTeam;
-};
+type ManagerNationalTeamType = Prisma.ManagerNationalTeamGetPayload<{
+  include: { nationalTeam: true };
+}>;
 
 export class ManagerMapper {
   static toResponse(m: Manager): ManagerResponseDto {

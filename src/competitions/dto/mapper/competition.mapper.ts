@@ -1,9 +1,4 @@
-import {
-  Club,
-  Competition,
-  CompetitionParticipant,
-  CompetitionType,
-} from '@prisma/client';
+import { Competition, CompetitionType, Prisma } from '@prisma/client';
 import { CompetitionEditionWithRelations } from '../../competitions.repository.ts';
 import {
   CompetitionEditionResponseDto,
@@ -11,9 +6,9 @@ import {
   ParticipantClub,
 } from '../response/competition-response.dto.ts';
 
-type ParticipantClubType = CompetitionParticipant & {
-  club: Club;
-};
+type ParticipantClubType = Prisma.CompetitionParticipantGetPayload<{
+  include: { club: true };
+}>;
 
 export class CompetitionMapper {
   static toResponse(competition: Competition): CompetitionResponseDto {

@@ -1,14 +1,4 @@
-import {
-  Club,
-  NationalTeam,
-  Player,
-  PlayerClub,
-  PlayerNationalTeam,
-  PlayerPosition,
-  PlayerSeasonStats,
-  Position,
-  Season,
-} from '@prisma/client';
+import { Player, Prisma } from '@prisma/client';
 import {
   PlayerClubSeasonStatsResponseDto,
   PlayerClubsResponseDto,
@@ -18,26 +8,25 @@ import {
   PlayerSeasonStatsResponseDto,
 } from '../response/player-response.dto.ts';
 
-type PlayerPositionsType = PlayerPosition & {
-  position: Position;
-};
+type PlayerPositionsType = Prisma.PlayerPositionGetPayload<{
+  include: { position: true };
+}>;
 
-type PlayerClubType = PlayerClub & {
-  club: Club;
-};
+type PlayerClubType = Prisma.PlayerClubGetPayload<{
+  include: { club: true };
+}>;
 
-type PlayerSeasonStatsType = PlayerSeasonStats & {
-  season: Season;
-};
+type PlayerSeasonStatsType = Prisma.PlayerSeasonStatsGetPayload<{
+  include: { season: true };
+}>;
 
-type PlayerClubSeasonStatsType = PlayerSeasonStats & {
-  club: Club;
-  season: Season;
-};
+type PlayerClubSeasonStatsType = Prisma.PlayerSeasonStatsGetPayload<{
+  include: { club: true; season: true };
+}>;
 
-type PlayerNationalTeamType = PlayerNationalTeam & {
-  nationalTeam: NationalTeam;
-};
+type PlayerNationalTeamType = Prisma.PlayerNationalTeamGetPayload<{
+  include: { nationalTeam: true };
+}>;
 
 export class PlayerMapper {
   static toResponse(player: Player): PlayerResponseDto {

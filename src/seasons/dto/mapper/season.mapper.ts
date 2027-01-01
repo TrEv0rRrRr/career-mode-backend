@@ -1,4 +1,4 @@
-import { Club, ClubSeasonStats } from '@prisma/client';
+import { Prisma } from '@prisma/client';
 import { SeasonWithRelations } from '../../seasons.repository.ts';
 import {
   ClubSeasonStatsResponse,
@@ -7,9 +7,9 @@ import {
   TransfersResponse,
 } from '../response/season-response.dto.ts';
 
-type TSS = ClubSeasonStats & {
-  club: Club;
-};
+type TSS = Prisma.ClubSeasonStatsGetPayload<{
+  include: { club: true };
+}>;
 
 export class SeasonMapper {
   static toResponse(season: SeasonWithRelations): SeasonResponseDto {
