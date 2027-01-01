@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { Confederation, Prisma } from '@prisma/client';
 import { FireManagerDto } from '../clubs/dto/managers/fire-manager.dto.ts';
 import { HireManagerDto } from '../clubs/dto/managers/hire-manager.dto.ts';
+import { RenewManagerContractDto } from '../clubs/dto/managers/renew-manager-contract.dto.ts';
 import { matchInclude } from '../matches/matches.repository.ts';
 import { PrismaService } from '../prisma/prisma.service.ts';
 import { CreateNationalTeamDto } from './dto/create-national-team.dto.ts';
@@ -136,7 +137,7 @@ export class NationalTeamsRepository implements NationalTeamsRepositoryContract 
       where: {
         nationalTeamId,
         careerId,
-        endDate: null,
+        isActive: false,
       },
       include: {
         careerManager: true,
@@ -175,10 +176,28 @@ export class NationalTeamsRepository implements NationalTeamsRepositoryContract 
     });
   }
 
-  fireManager(careerId: number, managerTeamId: number, data: FireManagerDto) {
+  fireManager(
+    careerId: number,
+    careerManagerNationalTeamId: number,
+    data: FireManagerDto,
+  ) {
     return this.prisma.careerManagerNationalTeam.updateMany({
       where: {
-        id: managerTeamId,
+        id: careerManagerNationalTeamId,
+        careerId,
+      },
+      data,
+    });
+  }
+
+  renewManagerContract(
+    careerManagerNationalTeamId: number,
+    careerId: number,
+    data: RenewManagerContractDto,
+  ) {
+    return this.prisma.careerManagerNationalTeam.updateMany({
+      where: {
+        id: careerManagerNationalTeamId,
         careerId,
       },
       data,
@@ -197,7 +216,7 @@ export class NationalTeamsRepository implements NationalTeamsRepositoryContract 
         where: {
           id: managerTeamId,
           careerId,
-          endDate: null,
+          isActive: false,
         },
         data: {
           endDate: data.startDate,

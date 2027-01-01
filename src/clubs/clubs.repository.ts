@@ -5,6 +5,7 @@ import { PrismaService } from '../prisma/prisma.service.ts';
 import { CreateClubDto } from './dto/create-club.dto.ts';
 import { FireManagerDto } from './dto/managers/fire-manager.dto.ts';
 import { HireManagerDto } from './dto/managers/hire-manager.dto.ts';
+import { RenewManagerContractDto } from './dto/managers/renew-manager-contract.dto.ts';
 import { ChangePlayerJerseyNumberDto } from './dto/players/change-player-jersey-number.dto.ts';
 import { ReleasePlayerDto } from './dto/players/release-player.dto.ts';
 import { SignPlayerDto } from './dto/players/sign-player.dto.ts';
@@ -226,7 +227,7 @@ export class ClubsRepository implements ClubsRepositoryContract {
       where: {
         clubId,
         careerId,
-        endDate: null,
+        isActive: false,
       },
       include: {
         careerManager: true,
@@ -265,10 +266,28 @@ export class ClubsRepository implements ClubsRepositoryContract {
     });
   }
 
-  fireManager(managerClubId: number, careerId: number, data: FireManagerDto) {
+  fireManager(
+    careerManagerClubId: number,
+    careerId: number,
+    data: FireManagerDto,
+  ) {
     return this.prisma.careerManagerClub.updateMany({
       where: {
-        id: managerClubId,
+        id: careerManagerClubId,
+        careerId,
+      },
+      data,
+    });
+  }
+
+  renewManagerContract(
+    careerManagerClubId: number,
+    careerId: number,
+    data: RenewManagerContractDto,
+  ) {
+    return this.prisma.careerManagerClub.updateMany({
+      where: {
+        id: careerManagerClubId,
         careerId,
       },
       data,
@@ -287,7 +306,7 @@ export class ClubsRepository implements ClubsRepositoryContract {
         where: {
           id: managerClubId,
           careerId,
-          endDate: null,
+          isActive: false,
         },
         data: {
           endDate: data.startDate,

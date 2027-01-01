@@ -21,5 +21,5 @@ export class HireManagerDto {
   @Type(() => Date)
   @IsOptional()
   @IsDate()
-  endDate?: Date;
+  endDate!: Date;
 }

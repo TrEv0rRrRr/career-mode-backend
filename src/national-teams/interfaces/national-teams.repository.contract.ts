@@ -7,6 +7,7 @@ import {
 } from '@prisma/client';
 import { FireManagerDto } from '../../clubs/dto/managers/fire-manager.dto.ts';
 import { HireManagerDto } from '../../clubs/dto/managers/hire-manager.dto.ts';
+import { RenewManagerContractDto } from '../../clubs/dto/managers/renew-manager-contract.dto.ts';
 import { CreateNationalTeamDto } from '../dto/create-national-team.dto.ts';
 import { CallUpPlayerDto } from '../dto/players/callup-player.dto.ts';
 import { DismissPlayerDto } from '../dto/players/dismiss-player.dto.ts';
@@ -68,6 +69,12 @@ export interface NationalTeamsRepositoryContract {
     nationalTeamId: number,
     managerId: number,
     data: HireManagerDto,
+  ): Promise<unknown>;
+
+  renewManagerContract(
+    careerManagerNationalTeamId: number,
+    careerId: number,
+    data: RenewManagerContractDto,
   ): Promise<unknown>;
 
   fireManager(

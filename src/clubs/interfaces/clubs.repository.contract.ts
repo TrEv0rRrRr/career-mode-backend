@@ -10,6 +10,7 @@ import {
 import { CreateClubDto } from '../dto/create-club.dto.ts';
 import { FireManagerDto } from '../dto/managers/fire-manager.dto.ts';
 import { HireManagerDto } from '../dto/managers/hire-manager.dto.ts';
+import { RenewManagerContractDto } from '../dto/managers/renew-manager-contract.dto.ts';
 import { ChangePlayerJerseyNumberDto } from '../dto/players/change-player-jersey-number.dto.ts';
 import { ReleasePlayerDto } from '../dto/players/release-player.dto.ts';
 import { SignPlayerDto } from '../dto/players/sign-player.dto.ts';
@@ -98,6 +99,12 @@ export interface ClubsRepositoryContract {
     managerId: number,
     careerId: number,
     data: HireManagerDto,
+  ): Promise<unknown>;
+
+  renewManagerContract(
+    careerManagerClubId: number,
+    careerId: number,
+    data: RenewManagerContractDto,
   ): Promise<unknown>;
 
   fireManager(
