@@ -1,5 +1,10 @@
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
-import { Image, ImageEntityType } from '@prisma/client';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  Logger,
+} from '@nestjs/common';
+import { Image, ImageEntityType, UserRole } from '@prisma/client';
 import { randomUUID } from 'crypto';
 import { fileTypeFromBuffer } from 'file-type';
 import ipaddr from 'ipaddr.js';
@@ -18,6 +23,7 @@ import { UpdateImageDto } from './dto/update-image.dto.ts';
 import { ImageNotFoundException } from './exceptions/image-not-found.exception.ts';
 import { StorageService } from './external-services/storage.service.ts';
 import { ImagesRepository } from './images.repository.ts';
+
 @Injectable()
 export class ImagesService {
   constructor(
@@ -76,7 +82,10 @@ export class ImagesService {
     entityId: number,
     entityType: ImageEntityType,
     file: Express.Multer.File,
+    user?: Express.User,
   ) {
+    this.validateUserRole(user);
+
     const entityImage = await this.findEntityImage(entityId, entityType);
 
     const storageKey = `${entityType.toLowerCase()}/${entityId}/${randomUUID()}`;
@@ -192,6 +201,11 @@ export class ImagesService {
     await this.repo.deleteImage(entityId, entityType);
 
     return { message: 'Image deleted successfully' };
+  }
+
+  private validateUserRole(user?: Express.User) {
+    if (user?.role !== UserRole.ADMIN)
+      throw new ForbiddenException('You are not allowed to modify this image');
   }
 
   /**
