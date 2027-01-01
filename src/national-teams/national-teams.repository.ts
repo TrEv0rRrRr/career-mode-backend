@@ -174,6 +174,7 @@ export class NationalTeamsRepository implements NationalTeamsRepositoryContract 
         careerManagerId,
         nationalTeamId,
         careerId,
+        isActive: true,
       },
     });
   }
@@ -188,7 +189,10 @@ export class NationalTeamsRepository implements NationalTeamsRepositoryContract 
         id: careerManagerNationalTeamId,
         careerId,
       },
-      data,
+      data: {
+        ...data,
+        isActive: false,
+      },
     });
   }
 
@@ -222,6 +226,7 @@ export class NationalTeamsRepository implements NationalTeamsRepositoryContract 
         },
         data: {
           endDate: data.startDate,
+          isActive: false,
         },
       });
 

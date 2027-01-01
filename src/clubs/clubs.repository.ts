@@ -264,6 +264,7 @@ export class ClubsRepository implements ClubsRepositoryContract {
         clubId,
         careerManagerId,
         careerId,
+        isActive: true,
       },
     });
   }
@@ -278,7 +279,10 @@ export class ClubsRepository implements ClubsRepositoryContract {
         id: careerManagerClubId,
         careerId,
       },
-      data,
+      data: {
+        ...data,
+        isActive: false,
+      },
     });
   }
 
@@ -297,7 +301,7 @@ export class ClubsRepository implements ClubsRepositoryContract {
   }
 
   fireAndHireManager(
-    managerClubId: number,
+    careerManagerClubId: number,
     clubId: number,
     careerManagerId: number,
     careerId: number,
@@ -306,12 +310,13 @@ export class ClubsRepository implements ClubsRepositoryContract {
     return this.prisma.$transaction(async (tx) => {
       const result = await tx.careerManagerClub.updateMany({
         where: {
-          id: managerClubId,
+          id: careerManagerClubId,
           careerId,
           isActive: true,
         },
         data: {
           endDate: data.startDate,
+          isActive: false,
         },
       });
 
