@@ -17,6 +17,8 @@
     "prisma:prod": "dotenv -e .env.production -- prisma",
     "postinstall": "prisma generate",
     "seed": "dotenv -e .env.development -- ts-node --esm prisma/seed.ts",
+    "export-images": "dotenv -e .env.development -- ts-node --esm prisma/scripts/export-images.ts",
+    "restore-images": "dotenv -e .env.development -- ts-node --esm prisma/scripts/restore-images.ts",
     "lint": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix",
     "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js",
     "test:watch": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --watch",
