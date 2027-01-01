@@ -229,7 +229,7 @@ export class ClubsRepository implements ClubsRepositoryContract {
         endDate: null,
       },
       include: {
-        manager: true,
+        careerManager: true,
       },
     });
   }
@@ -241,7 +241,7 @@ export class ClubsRepository implements ClubsRepositoryContract {
         careerId,
       },
       include: {
-        manager: true,
+        careerManager: true,
       },
       orderBy: {
         startDate: 'desc',
@@ -251,7 +251,7 @@ export class ClubsRepository implements ClubsRepositoryContract {
 
   hireManager(
     clubId: number,
-    managerId: number,
+    careerManagerId: number,
     careerId: number,
     data: HireManagerDto,
   ) {
@@ -259,7 +259,7 @@ export class ClubsRepository implements ClubsRepositoryContract {
       data: {
         ...data,
         clubId,
-        managerId,
+        careerManagerId,
         careerId,
       },
     });
@@ -278,7 +278,7 @@ export class ClubsRepository implements ClubsRepositoryContract {
   fireAndHireManager(
     managerClubId: number,
     clubId: number,
-    managerId: number,
+    careerManagerId: number,
     careerId: number,
     data: HireManagerDto,
   ) {
@@ -296,7 +296,7 @@ export class ClubsRepository implements ClubsRepositoryContract {
         data: {
           ...data,
           clubId,
-          managerId,
+          careerManagerId,
           careerId,
         },
       });

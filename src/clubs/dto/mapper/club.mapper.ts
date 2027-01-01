@@ -1,6 +1,6 @@
 import {
+  CareerManager,
   ClubSeasonStats,
-  Manager,
   ManagerClub,
   Player,
   PlayerClub,
@@ -29,7 +29,7 @@ type ClubPlayerType = PlayerClub & {
 };
 
 type ManagerClubType = ManagerClub & {
-  manager: Manager;
+  careerManager: CareerManager;
 };
 
 export class ClubMapper {
@@ -104,10 +104,10 @@ export class ClubMapper {
       startDate: mt.startDate,
       endDate: mt.endDate,
       manager: {
-        id: mt.managerId,
-        name: mt.manager.name,
-        countryId: mt.manager.countryId,
-        birthDate: mt.manager.birthDate,
+        id: mt.careerManagerId,
+        name: mt.careerManager.name,
+        countryId: mt.careerManager.countryId,
+        birthDate: mt.careerManager.birthDate,
       },
     };
   }

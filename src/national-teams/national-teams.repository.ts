@@ -139,7 +139,7 @@ export class NationalTeamsRepository implements NationalTeamsRepositoryContract 
         endDate: null,
       },
       include: {
-        manager: true,
+        careerManager: true,
       },
     });
   }
@@ -151,7 +151,7 @@ export class NationalTeamsRepository implements NationalTeamsRepositoryContract 
         careerId,
       },
       include: {
-        manager: true,
+        careerManager: true,
       },
       orderBy: {
         startDate: 'desc',
@@ -162,14 +162,14 @@ export class NationalTeamsRepository implements NationalTeamsRepositoryContract 
   hireManager(
     careerId: number,
     nationalTeamId: number,
-    managerId: number,
+    careerManagerId: number,
     data: HireManagerDto,
   ) {
     return this.prisma.managerNationalTeam.create({
       data: {
         ...data,
         nationalTeamId,
-        managerId,
+        careerManagerId,
         careerId,
       },
     });
@@ -189,7 +189,7 @@ export class NationalTeamsRepository implements NationalTeamsRepositoryContract 
     careerId: number,
     managerTeamId: number,
     nationalTeamId: number,
-    managerId: number,
+    careerManagerId: number,
     data: HireManagerDto,
   ) {
     return this.prisma.$transaction(async (tx) => {
@@ -209,7 +209,7 @@ export class NationalTeamsRepository implements NationalTeamsRepositoryContract 
         data: {
           ...data,
           nationalTeamId,
-          managerId,
+          careerManagerId,
           careerId,
         },
       });

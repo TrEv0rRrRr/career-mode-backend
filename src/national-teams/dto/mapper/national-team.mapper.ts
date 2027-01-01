@@ -1,5 +1,5 @@
 import {
-  Manager,
+  CareerManager,
   ManagerNationalTeam,
   Player,
   PlayerNationalTeam,
@@ -16,7 +16,7 @@ type NationalTeamPlayerType = PlayerNationalTeam & {
 };
 
 type NationalTeamManagerType = ManagerNationalTeam & {
-  manager: Manager;
+  careerManager: CareerManager;
 };
 
 export class NationalTeamMapper {
@@ -58,10 +58,10 @@ export class NationalTeamMapper {
       startDate: mnt.startDate,
       endDate: mnt.endDate,
       manager: {
-        id: mnt.managerId,
-        name: mnt.manager.name,
-        countryId: mnt.manager.countryId,
-        birthDate: mnt.manager.birthDate,
+        id: mnt.careerManagerId,
+        name: mnt.careerManager.name,
+        countryId: mnt.careerManager.countryId,
+        birthDate: mnt.careerManager.birthDate,
       },
     };
   }
