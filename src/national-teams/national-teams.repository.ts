@@ -140,6 +140,7 @@ export class NationalTeamsRepository implements NationalTeamsRepositoryContract 
         isActive: false,
       },
       include: {
+        manager: true,
         careerManager: true,
       },
     });
@@ -152,6 +153,7 @@ export class NationalTeamsRepository implements NationalTeamsRepositoryContract 
         careerId,
       },
       include: {
+        manager: true,
         careerManager: true,
       },
       orderBy: {

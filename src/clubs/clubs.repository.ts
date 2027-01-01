@@ -230,6 +230,7 @@ export class ClubsRepository implements ClubsRepositoryContract {
         isActive: false,
       },
       include: {
+        manager: true,
         careerManager: true,
       },
     });
@@ -242,6 +243,7 @@ export class ClubsRepository implements ClubsRepositoryContract {
         careerId,
       },
       include: {
+        manager: true,
         careerManager: true,
       },
       orderBy: {

@@ -197,7 +197,10 @@ export class NationalTeamsService {
 
     await this.findNationalTeamById(nationalTeamId);
 
-    const currentManager = await this.repo.findCurrentManager(nationalTeamId);
+    const currentManager = await this.repo.findCurrentManager(
+      nationalTeamId,
+      careerId,
+    );
 
     if (!currentManager) throw new NotFoundException('This nt has no manager');
 
@@ -213,8 +216,10 @@ export class NationalTeamsService {
 
     await this.findNationalTeamById(nationalTeamId);
 
-    const history =
-      await this.repo.findNationalTeamManagerHistory(nationalTeamId);
+    const history = await this.repo.findNationalTeamManagerHistory(
+      nationalTeamId,
+      careerId,
+    );
 
     return history.map((h) => NationalTeamMapper.mapManagers(h));
   }

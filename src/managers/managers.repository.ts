@@ -50,7 +50,7 @@ export class ManagersRepository implements ManagersRepositoryContract {
     return this.prisma.managerClub.findFirst({
       where: {
         managerId,
-        endDate: null,
+        isActive: false,
       },
       include: {
         club: true,
@@ -78,7 +78,7 @@ export class ManagersRepository implements ManagersRepositoryContract {
     return this.prisma.managerNationalTeam.findFirst({
       where: {
         managerId,
-        endDate: null,
+        isActive: false,
       },
       include: {
         nationalTeam: true,
