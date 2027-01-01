@@ -11,11 +11,11 @@ type NotFoundDto = {
   notFound: true;
 };
 
-type ManagerClubType = Prisma.ManagerClubGetPayload<{
+type ManagerClubType = Prisma.CareerManagerClubGetPayload<{
   include: { club: true };
 }>;
 
-type ManagerNationalTeamType = Prisma.ManagerNationalTeamGetPayload<{
+type ManagerNationalTeamType = Prisma.CareerManagerNationalTeamGetPayload<{
   include: { nationalTeam: true };
 }>;
 
