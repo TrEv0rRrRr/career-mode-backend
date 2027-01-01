@@ -357,8 +357,11 @@ export class ClubsService {
     await this.findClubById(clubId);
     await this.managersService.findManagerById(managerId);
 
-    const currentClub =
-      await this.managersService.findManagerCurrentClub(managerId);
+    const currentClub = await this.managersService.findManagerCurrentClub(
+      managerId,
+      careerId,
+      userId,
+    );
 
     if (!('notFound' in currentClub))
       throw new BadRequestException(
@@ -415,8 +418,11 @@ export class ClubsService {
       clubId,
     );
 
-    const currentClub =
-      await this.managersService.findManagerCurrentClub(managerId);
+    const currentClub = await this.managersService.findManagerCurrentClub(
+      managerId,
+      careerId,
+      userId,
+    );
 
     // Manager sacking validations
 

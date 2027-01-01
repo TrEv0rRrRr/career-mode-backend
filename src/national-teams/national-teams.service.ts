@@ -238,7 +238,11 @@ export class NationalTeamsService {
     await this.managersService.findManagerById(managerId);
 
     const currentTeam =
-      await this.managersService.findManagerCurrentNationalTeam(managerId);
+      await this.managersService.findManagerCurrentNationalTeam(
+        managerId,
+        careerId,
+        userId,
+      );
 
     if (!('notFound' in currentTeam))
       throw new BadRequestException(
@@ -297,7 +301,11 @@ export class NationalTeamsService {
     );
 
     const currentTeam =
-      await this.managersService.findManagerCurrentNationalTeam(managerId);
+      await this.managersService.findManagerCurrentNationalTeam(
+        managerId,
+        careerId,
+        userId,
+      );
 
     // Manager sacking validations
 
