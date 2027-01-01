@@ -1,12 +1,4 @@
-import {
-  CareerManager,
-  CareerManagerClub,
-  ClubSeasonStats,
-  Player,
-  PlayerClub,
-  PlayerSeasonStats,
-  Season,
-} from '@prisma/client';
+import { Prisma } from '@prisma/client';
 import { ClubWithRelations } from '../../clubs.repository.ts';
 import {
   ClubPlayersResponseDto,
@@ -16,21 +8,28 @@ import {
   CurrentManagerClubResponseDto,
 } from '../response/club-response.dto.ts';
 
-type ClubSeasonStatsType = ClubSeasonStats & {
-  season: Season;
-};
+type ClubSeasonStatsType = Prisma.ClubSeasonStatsGetPayload<{
+  include: { season: true };
+}>;
 
-type ClubPlayerSquadType = PlayerSeasonStats & {
-  player: Player;
-};
+type ClubPlayerSquadType = Prisma.PlayerSeasonStatsGetPayload<{
+  include: {
+    player: true;
+  };
+}>;
 
-type ClubPlayerType = PlayerClub & {
-  player: Player;
-};
+type ClubPlayerType = Prisma.PlayerClubGetPayload<{
+  include: {
+    player: true;
+  };
+}>;
 
-type ManagerClubType = CareerManagerClub & {
-  careerManager: CareerManager;
-};
+type ManagerClubType = Prisma.CareerManagerClubGetPayload<{
+  include: {
+    manager: true;
+    careerManager: true;
+  };
+}>;
 
 export class ClubMapper {
   static toResponse(club: ClubWithRelations): ClubResponseDto {
@@ -98,16 +97,23 @@ export class ClubMapper {
   }
 
   static mapManagers(mt: ManagerClubType): CurrentManagerClubResponseDto {
+    const manager = mt.careerManager ?? mt.manager;
+
+    if (!manager) {
+      throw new Error('Manager assignment has no associated manager');
+    }
+
     return {
       id: mt.id,
       clubId: mt.clubId,
       startDate: mt.startDate,
       endDate: mt.endDate,
+
       manager: {
-        id: mt.careerManager.id,
-        name: mt.careerManager.name,
-        countryId: mt.careerManager.countryId,
-        birthDate: mt.careerManager.birthDate,
+        id: manager.id,
+        name: manager.name,
+        countryId: manager.countryId,
+        birthDate: manager.birthDate,
       },
     };
   }

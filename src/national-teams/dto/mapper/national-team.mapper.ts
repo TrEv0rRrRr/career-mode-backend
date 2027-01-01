@@ -1,9 +1,4 @@
-import {
-  CareerManager,
-  CareerManagerNationalTeam,
-  Player,
-  PlayerNationalTeam,
-} from '@prisma/client';
+import { Prisma } from '@prisma/client';
 import { NationalTeamWithRelations } from '../../national-teams.repository.ts';
 import {
   CurrentCallUpPlayersResponseDto,
@@ -11,13 +6,18 @@ import {
   NationalTeamResponseDto,
 } from '../response/national-team-response.dto.ts';
 
-type NationalTeamPlayerType = PlayerNationalTeam & {
-  player: Player;
-};
+type NationalTeamPlayerType = Prisma.PlayerNationalTeamGetPayload<{
+  include: {
+    player: true;
+  };
+}>;
 
-type NationalTeamManagerType = CareerManagerNationalTeam & {
-  careerManager: CareerManager;
-};
+type NationalTeamManagerType = Prisma.CareerManagerNationalTeamGetPayload<{
+  include: {
+    manager: true;
+    careerManager: true;
+  };
+}>;
 
 export class NationalTeamMapper {
   static toResponse(nt: NationalTeamWithRelations): NationalTeamResponseDto {
@@ -52,16 +52,22 @@ export class NationalTeamMapper {
   static mapManagers(
     mnt: NationalTeamManagerType,
   ): CurrentNationalTeamManagerResponseDto {
+    const manager = mnt.careerManager ?? mnt.manager;
+
+    if (!manager) {
+      throw new Error('Manager assignment has no associated manager');
+    }
+
     return {
       id: mnt.id,
       nationalTeamId: mnt.nationalTeamId,
       startDate: mnt.startDate,
       endDate: mnt.endDate,
       manager: {
-        id: mnt.careerManager.id,
-        name: mnt.careerManager.name,
-        countryId: mnt.careerManager.countryId,
-        birthDate: mnt.careerManager.birthDate,
+        id: manager.id,
+        name: manager.name,
+        countryId: manager.countryId,
+        birthDate: manager.birthDate,
       },
     };
   }
