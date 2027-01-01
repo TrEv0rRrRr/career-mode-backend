@@ -7,25 +7,6 @@ import { CareersRepositoryContract } from './interfaces/careers.repository.contr
 export class CareersRepository implements CareersRepositoryContract {
   constructor(private prisma: PrismaService) {}
 
-  findCurrentCareer(userId: number) {
-    return this.prisma.career.findFirst({
-      where: {
-        userId,
-        completed: false,
-      },
-    });
-  }
-
-  findCurrentCareerByClubId(clubId: number, userId: number) {
-    return this.prisma.career.findFirst({
-      where: {
-        clubId,
-        userId,
-        completed: false,
-      },
-    });
-  }
-
   findById(id: number, userId: number) {
     return this.prisma.career.findFirst({
       where: {
@@ -51,20 +32,6 @@ export class CareersRepository implements CareersRepositoryContract {
         endDate: null,
         completed: false,
         userId,
-      },
-    });
-  }
-
-  completeCurrentCareer(careerId: number, userId: number) {
-    return this.prisma.career.updateMany({
-      where: {
-        id: careerId,
-        userId,
-        completed: false,
-      },
-      data: {
-        endDate: new Date(),
-        completed: true,
       },
     });
   }
