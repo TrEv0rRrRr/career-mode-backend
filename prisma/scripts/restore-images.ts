@@ -22,7 +22,7 @@ const adapter = new PrismaMariaDb(dbUrl);
 const prisma = new PrismaClient({ adapter });
 
 async function main() {
-  const file = await readFile('./images-backup.json', 'utf-8');
+  const file = await readFile('images-backup.json', 'utf-8');
   const images = JSON.parse(file) as ImageBackup[];
 
   const result = await prisma.image.createMany({

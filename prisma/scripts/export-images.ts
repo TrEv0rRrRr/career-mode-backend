@@ -19,7 +19,7 @@ async function main() {
   });
 
   await writeFile(
-    './images-backup.json',
+    'images-backup.json',
     JSON.stringify(images, null, 2),
     'utf-8',
   );
