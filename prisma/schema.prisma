@@ -129,8 +129,10 @@ model Manager {
   birthDate DateTime @map("birth_date") @db.Date
   countryId Int      @map("country_id")
 
-  country        Country         @relation(fields: [countryId], references: [id])
-  careerManagers CareerManager[]
+  country              Country               @relation(fields: [countryId], references: [id])
+  careerManagers       CareerManager[]
+  managerClubs         ManagerClub[]
+  managerNationalTeams ManagerNationalTeam[]
 
   @@map("manager")
 }
@@ -343,16 +345,16 @@ model Career {
   endDate   DateTime? @map("end_date") @db.Date
   completed Boolean
 
-  club                  Club                   @relation(fields: [clubId], references: [id])
-  seasons               Season[]
-  user                  User                   @relation(fields: [userId], references: [id])
-  managerNationalTeams  ManagerNationalTeam[]
-  managerClubs          ManagerClub[]
-  playerNationalTeams   PlayerNationalTeam[]
-  playerClubs           PlayerClub[]
-  careerPlayers         CareerPlayer[]
-  careerPlayerPositions CareerPlayerPosition[]
-  careerManager         CareerManager?
+  club                       Club                        @relation(fields: [clubId], references: [id])
+  seasons                    Season[]
+  user                       User                        @relation(fields: [userId], references: [id])
+  playerNationalTeams        PlayerNationalTeam[]
+  playerClubs                PlayerClub[]
+  careerPlayers              CareerPlayer[]
+  careerPlayerPositions      CareerPlayerPosition[]
+  careerManager              CareerManager?
+  careerManagerClubs         CareerManagerClub[]
+  careerManagerNationalTeams CareerManagerNationalTeam[]
 
   @@map("career")
 }
@@ -396,6 +398,7 @@ model Club {
   matchPlayerStats   MatchPlayerStats[]
   knockoutRoundClubs KnockoutRoundTeam[]
   managerClubs       ManagerClub[]
+  careerManagerClubs CareerManagerClub[]
 
   @@map("club")
 }
@@ -418,12 +421,13 @@ model NationalTeam {
   awayMatches   Match[] @relation("AwayNationalTeam")
   winnerMatches Match[] @relation("WinnerNationalTeam")
 
-  playerNationalTeams     PlayerNationalTeam[]
-  managerNationalTeams    ManagerNationalTeam[]
-  competitionParticipants NationalTeamCompetitionParticipant[]
-  knockoutRounds          KnockoutRoundNationalTeam[]
-  wonCompetitions         CompetitionEdition[]                 @relation("CompetitionNationalTeamWinner")
-  runnerUpCompetitions    CompetitionEdition[]                 @relation("CompetitionNationalTeamRunnerUp")
+  playerNationalTeams        PlayerNationalTeam[]
+  managerNationalTeams       ManagerNationalTeam[]
+  competitionParticipants    NationalTeamCompetitionParticipant[]
+  knockoutRounds             KnockoutRoundNationalTeam[]
+  wonCompetitions            CompetitionEdition[]                 @relation("CompetitionNationalTeamWinner")
+  runnerUpCompetitions       CompetitionEdition[]                 @relation("CompetitionNationalTeamRunnerUp")
+  careerManagerNationalTeams CareerManagerNationalTeam[]
 
   @@map("national_team")
 }
@@ -654,6 +658,34 @@ model PlayerPosition {
 }
 
 model ManagerClub {
+  id        Int       @id @default(autoincrement())
+  managerId Int       @map("manager_id")
+  clubId    Int       @map("club_id")
+  startDate DateTime  @map("start_date") @db.Date
+  endDate   DateTime? @map("end_date") @db.Date
+
+  manager Manager @relation(fields: [managerId], references: [id])
+  club    Club    @relation(fields: [clubId], references: [id])
+
+  @@unique([managerId, clubId, startDate])
+  @@map("manager_club")
+}
+
+model ManagerNationalTeam {
+  id             Int       @id @default(autoincrement())
+  managerId      Int       @map("manager_id")
+  nationalTeamId Int       @map("national_team_id")
+  startDate      DateTime  @map("start_date") @db.Date
+  endDate        DateTime? @map("end_date") @db.Date
+
+  nationalTeam NationalTeam @relation(fields: [nationalTeamId], references: [id])
+  manager      Manager      @relation(fields: [managerId], references: [id])
+
+  @@unique([managerId, nationalTeamId, startDate])
+  @@map("manager_national_team")
+}
+
+model CareerManagerClub {
   id              Int       @id @default(autoincrement())
   careerManagerId Int       @map("career_manager_id")
   clubId          Int       @map("club_id")
@@ -666,10 +698,10 @@ model ManagerClub {
   career        Career        @relation(fields: [careerId], references: [id])
 
   @@unique([careerManagerId, clubId, careerId, startDate])
-  @@map("manager_club")
+  @@map("career_manager_club")
 }
 
-model ManagerNationalTeam {
+model CareerManagerNationalTeam {
   id              Int       @id @default(autoincrement())
   careerManagerId Int       @map("career_manager_id")
   nationalTeamId  Int       @map("national_team_id")
@@ -677,12 +709,12 @@ model ManagerNationalTeam {
   startDate       DateTime  @map("start_date") @db.Date
   endDate         DateTime? @map("end_date") @db.Date
 
+  careerManager CareerManager @relation(fields: [careerManagerId], references: [id])
   nationalTeam  NationalTeam  @relation(fields: [nationalTeamId], references: [id])
   career        Career        @relation(fields: [careerId], references: [id])
-  careerManager CareerManager @relation(fields: [careerManagerId], references: [id])
 
   @@unique([careerManagerId, nationalTeamId, careerId, startDate])
-  @@map("manager_national_team")
+  @@map("career_manager_national_team")
 }
 
 model CareerManager {
@@ -695,10 +727,10 @@ model CareerManager {
 
   career  Career   @relation(fields: [careerId], references: [id])
   manager Manager? @relation(fields: [managerId], references: [id])
-  country Country? @relation(fields: [countryId], references: [id])
+  country Country  @relation(fields: [countryId], references: [id])
 
-  managerClubs         ManagerClub[]
-  managerNationalTeams ManagerNationalTeam[]
+  careerManagerClubs         CareerManagerClub[]
+  careerManagerNationalTeams CareerManagerNationalTeam[]
 
   @@map("career_manager")
 }
