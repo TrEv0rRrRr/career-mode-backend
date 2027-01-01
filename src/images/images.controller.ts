@@ -13,12 +13,13 @@ import {
   Patch,
   Put,
   Query,
+  Req,
   UploadedFile,
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import type { Express } from 'express';
+import type { Express, Request } from 'express';
 
 import {
   ApiBearerAuth,
@@ -58,7 +59,7 @@ export class ImagesController {
   }
 
   @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Put('/:entityId/create-or-update')
   @ApiOperation({
     summary: 'Upload an image or update an entity image if already exists one',
@@ -94,6 +95,7 @@ export class ImagesController {
     },
   })
   createOrUpdateImage(
+    @Req() req: Request,
     @Param('entityId', ParseIntPipe) entityId: number,
     @UploadedFile(
       new ParseFilePipe({
@@ -112,6 +114,7 @@ export class ImagesController {
       entityId,
       query.entityType,
       file,
+      req.user,
     );
   }
 
