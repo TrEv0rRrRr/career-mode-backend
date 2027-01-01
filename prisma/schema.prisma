@@ -129,10 +129,12 @@ model Manager {
   birthDate DateTime @map("birth_date") @db.Date
   countryId Int      @map("country_id")
 
-  country              Country               @relation(fields: [countryId], references: [id])
-  careerManagers       CareerManager[]
-  managerClubs         ManagerClub[]
-  managerNationalTeams ManagerNationalTeam[]
+  country                    Country                     @relation(fields: [countryId], references: [id])
+  careerManagers             CareerManager[]
+  managerClubs               ManagerClub[]
+  managerNationalTeams       ManagerNationalTeam[]
+  careerManagerClubs         CareerManagerClub[]
+  careerManagerNationalTeams CareerManagerNationalTeam[]
 
   @@map("manager")
 }
@@ -658,11 +660,12 @@ model PlayerPosition {
 }
 
 model ManagerClub {
-  id        Int       @id @default(autoincrement())
-  managerId Int       @map("manager_id")
-  clubId    Int       @map("club_id")
-  startDate DateTime  @map("start_date") @db.Date
-  endDate   DateTime? @map("end_date") @db.Date
+  id        Int      @id @default(autoincrement())
+  managerId Int      @map("manager_id")
+  clubId    Int      @map("club_id")
+  startDate DateTime @map("start_date") @db.Date
+  endDate   DateTime @map("end_date") @db.Date
+  isActive  Boolean  @default(true) @map("is_active")
 
   manager Manager @relation(fields: [managerId], references: [id])
   club    Club    @relation(fields: [clubId], references: [id])
@@ -672,11 +675,12 @@ model ManagerClub {
 }
 
 model ManagerNationalTeam {
-  id             Int       @id @default(autoincrement())
-  managerId      Int       @map("manager_id")
-  nationalTeamId Int       @map("national_team_id")
-  startDate      DateTime  @map("start_date") @db.Date
-  endDate        DateTime? @map("end_date") @db.Date
+  id             Int      @id @default(autoincrement())
+  managerId      Int      @map("manager_id")
+  nationalTeamId Int      @map("national_team_id")
+  startDate      DateTime @map("start_date") @db.Date
+  endDate        DateTime @map("end_date") @db.Date
+  isActive       Boolean  @default(true) @map("is_active")
 
   nationalTeam NationalTeam @relation(fields: [nationalTeamId], references: [id])
   manager      Manager      @relation(fields: [managerId], references: [id])
@@ -686,33 +690,41 @@ model ManagerNationalTeam {
 }
 
 model CareerManagerClub {
-  id              Int       @id @default(autoincrement())
-  careerManagerId Int       @map("career_manager_id")
-  clubId          Int       @map("club_id")
-  careerId        Int       @map("career_id")
-  startDate       DateTime  @map("start_date") @db.Date
-  endDate         DateTime? @map("end_date") @db.Date
+  id              Int      @id @default(autoincrement())
+  managerId       Int?     @map("manager_id")
+  careerManagerId Int?     @map("career_manager_id")
+  clubId          Int      @map("club_id")
+  careerId        Int      @map("career_id")
+  startDate       DateTime @map("start_date") @db.Date
+  endDate         DateTime @map("end_date") @db.Date
+  isActive        Boolean  @default(true) @map("is_active")
 
-  careerManager CareerManager @relation(fields: [careerManagerId], references: [id])
-  club          Club          @relation(fields: [clubId], references: [id])
-  career        Career        @relation(fields: [careerId], references: [id])
+  careerManager CareerManager? @relation(fields: [careerManagerId], references: [id])
+  manager       Manager?       @relation(fields: [managerId], references: [id])
+  club          Club           @relation(fields: [clubId], references: [id])
+  career        Career         @relation(fields: [careerId], references: [id])
 
+  @@unique([managerId, clubId, careerId, startDate])
   @@unique([careerManagerId, clubId, careerId, startDate])
   @@map("career_manager_club")
 }
 
 model CareerManagerNationalTeam {
-  id              Int       @id @default(autoincrement())
-  careerManagerId Int       @map("career_manager_id")
-  nationalTeamId  Int       @map("national_team_id")
-  careerId        Int       @map("career_id")
-  startDate       DateTime  @map("start_date") @db.Date
-  endDate         DateTime? @map("end_date") @db.Date
+  id              Int      @id @default(autoincrement())
+  managerId       Int?     @map("manager_id")
+  careerManagerId Int?     @map("career_manager_id")
+  nationalTeamId  Int      @map("national_team_id")
+  careerId        Int      @map("career_id")
+  startDate       DateTime @map("start_date") @db.Date
+  endDate         DateTime @map("end_date") @db.Date
+  isActive        Boolean  @default(true) @map("is_active")
 
-  careerManager CareerManager @relation(fields: [careerManagerId], references: [id])
-  nationalTeam  NationalTeam  @relation(fields: [nationalTeamId], references: [id])
-  career        Career        @relation(fields: [careerId], references: [id])
+  careerManager CareerManager? @relation(fields: [careerManagerId], references: [id])
+  manager       Manager?       @relation(fields: [managerId], references: [id])
+  nationalTeam  NationalTeam   @relation(fields: [nationalTeamId], references: [id])
+  career        Career         @relation(fields: [careerId], references: [id])
 
+  @@unique([managerId, nationalTeamId, careerId, startDate])
   @@unique([careerManagerId, nationalTeamId, careerId, startDate])
   @@map("career_manager_national_team")
 }
