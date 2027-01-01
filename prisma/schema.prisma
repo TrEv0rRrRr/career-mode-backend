@@ -686,12 +686,12 @@ model ManagerNationalTeam {
 }
 
 model CareerManager {
-  id        Int       @id @default(autoincrement())
-  careerId  Int       @unique @map("career_id")
-  managerId Int?      @map("manager_id")
+  id        Int      @id @default(autoincrement())
+  careerId  Int      @unique @map("career_id")
+  managerId Int?     @map("manager_id")
   name      String
-  birthDate DateTime? @map("birth_date") @db.Date
-  countryId Int?      @map("country_id")
+  birthDate DateTime @map("birth_date") @db.Date
+  countryId Int      @map("country_id")
 
   career  Career   @relation(fields: [careerId], references: [id])
   manager Manager? @relation(fields: [managerId], references: [id])
