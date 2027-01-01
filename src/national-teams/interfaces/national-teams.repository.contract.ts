@@ -1,6 +1,6 @@
 import {
+  CareerManagerNationalTeam,
   Confederation,
-  ManagerNationalTeam,
   Match,
   NationalTeam,
   PlayerNationalTeam,
@@ -56,12 +56,12 @@ export interface NationalTeamsRepositoryContract {
   findCurrentManager(
     nationalTeamId: number,
     careerId: number,
-  ): Promise<ManagerNationalTeam | null>;
+  ): Promise<CareerManagerNationalTeam | null>;
 
   findNationalTeamManagerHistory(
     nationalTeamId: number,
     careerId: number,
-  ): Promise<ManagerNationalTeam[]>;
+  ): Promise<CareerManagerNationalTeam[]>;
 
   hireManager(
     careerId: number,

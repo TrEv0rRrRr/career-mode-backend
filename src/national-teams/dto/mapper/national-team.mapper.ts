@@ -1,6 +1,6 @@
 import {
   CareerManager,
-  ManagerNationalTeam,
+  CareerManagerNationalTeam,
   Player,
   PlayerNationalTeam,
 } from '@prisma/client';
@@ -15,7 +15,7 @@ type NationalTeamPlayerType = PlayerNationalTeam & {
   player: Player;
 };
 
-type NationalTeamManagerType = ManagerNationalTeam & {
+type NationalTeamManagerType = CareerManagerNationalTeam & {
   careerManager: CareerManager;
 };
 
@@ -58,7 +58,7 @@ export class NationalTeamMapper {
       startDate: mnt.startDate,
       endDate: mnt.endDate,
       manager: {
-        id: mnt.careerManagerId,
+        id: mnt.careerManager.id,
         name: mnt.careerManager.name,
         countryId: mnt.careerManager.countryId,
         birthDate: mnt.careerManager.birthDate,

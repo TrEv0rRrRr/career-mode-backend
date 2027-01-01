@@ -197,10 +197,7 @@ export class NationalTeamsService {
 
     await this.findNationalTeamById(nationalTeamId);
 
-    const currentManager = await this.repo.findCurrentManager(
-      nationalTeamId,
-      careerId,
-    );
+    const currentManager = await this.repo.findCurrentManager(nationalTeamId);
 
     if (!currentManager) throw new NotFoundException('This nt has no manager');
 
@@ -216,10 +213,8 @@ export class NationalTeamsService {
 
     await this.findNationalTeamById(nationalTeamId);
 
-    const history = await this.repo.findNationalTeamManagerHistory(
-      nationalTeamId,
-      careerId,
-    );
+    const history =
+      await this.repo.findNationalTeamManagerHistory(nationalTeamId);
 
     return history.map((h) => NationalTeamMapper.mapManagers(h));
   }
@@ -238,11 +233,7 @@ export class NationalTeamsService {
     await this.managersService.findManagerById(managerId);
 
     const currentTeam =
-      await this.managersService.findManagerCurrentNationalTeam(
-        managerId,
-        careerId,
-        userId,
-      );
+      await this.managersService.findManagerCurrentNationalTeam(managerId);
 
     if (!('notFound' in currentTeam))
       throw new BadRequestException(
@@ -301,11 +292,7 @@ export class NationalTeamsService {
     );
 
     const currentTeam =
-      await this.managersService.findManagerCurrentNationalTeam(
-        managerId,
-        careerId,
-        userId,
-      );
+      await this.managersService.findManagerCurrentNationalTeam(managerId);
 
     // Manager sacking validations
 

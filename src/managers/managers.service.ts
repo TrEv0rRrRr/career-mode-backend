@@ -65,61 +65,33 @@ export class ManagersService {
   }
 
   // ! Manager Club Service Methods
-  async findManagerCurrentClub(
-    managerId: number,
-    careerId: number,
-    userId: number,
-  ) {
-    await this.careerAccessService.assertExists(careerId, userId);
+  async findManagerCurrentClub(managerId: number) {
     await this.findManagerById(managerId);
 
-    const currentClub = await this.repo.findManagerCurrentClub(
-      managerId,
-      careerId,
-    );
+    const currentClub = await this.repo.findManagerCurrentClub(managerId);
 
     return ManagerMapper.mapClubs(currentClub);
   }
 
-  async findManagerClubHistory(
-    managerId: number,
-    careerId: number,
-    userId: number,
-  ) {
-    await this.careerAccessService.assertExists(careerId, userId);
+  async findManagerClubHistory(managerId: number) {
     await this.findManagerById(managerId);
-    const history = await this.repo.findManagerClubHistory(managerId, careerId);
+    const history = await this.repo.findManagerClubHistory(managerId);
     return history.map((h) => ManagerMapper.mapClubs(h));
   }
 
   // ! Manager National Club Service Methods
-  async findManagerCurrentNationalTeam(
-    managerId: number,
-    careerId: number,
-    userId: number,
-  ) {
-    await this.careerAccessService.assertExists(careerId, userId);
+  async findManagerCurrentNationalTeam(managerId: number) {
     await this.findManagerById(managerId);
 
-    const currentNationalTeam = await this.repo.findManagerCurrentNationalTeam(
-      managerId,
-      careerId,
-    );
+    const currentNationalTeam =
+      await this.repo.findManagerCurrentNationalTeam(managerId);
 
     return ManagerMapper.mapNationalTeams(currentNationalTeam);
   }
 
-  async findManagerNationalTeamHistory(
-    managerId: number,
-    careerId: number,
-    userId: number,
-  ) {
-    await this.careerAccessService.assertExists(careerId, userId);
+  async findManagerNationalTeamHistory(managerId: number) {
     await this.findManagerById(managerId);
-    const history = await this.repo.findManagerNationalTeamHistory(
-      managerId,
-      careerId,
-    );
+    const history = await this.repo.findManagerNationalTeamHistory(managerId);
     return history.map((h) => ManagerMapper.mapNationalTeams(h));
   }
 }

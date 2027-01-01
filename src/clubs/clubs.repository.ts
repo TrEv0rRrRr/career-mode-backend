@@ -222,7 +222,7 @@ export class ClubsRepository implements ClubsRepositoryContract {
 
   // ! Manager Club Queries
   findCurrentManager(clubId: number, careerId: number) {
-    return this.prisma.managerClub.findFirst({
+    return this.prisma.careerManagerClub.findFirst({
       where: {
         clubId,
         careerId,
@@ -235,7 +235,7 @@ export class ClubsRepository implements ClubsRepositoryContract {
   }
 
   findClubManagerHistory(clubId: number, careerId: number) {
-    return this.prisma.managerClub.findMany({
+    return this.prisma.careerManagerClub.findMany({
       where: {
         clubId,
         careerId,
@@ -255,7 +255,7 @@ export class ClubsRepository implements ClubsRepositoryContract {
     careerId: number,
     data: HireManagerDto,
   ) {
-    return this.prisma.managerClub.create({
+    return this.prisma.careerManagerClub.create({
       data: {
         ...data,
         clubId,
@@ -266,7 +266,7 @@ export class ClubsRepository implements ClubsRepositoryContract {
   }
 
   fireManager(managerClubId: number, careerId: number, data: FireManagerDto) {
-    return this.prisma.managerClub.updateMany({
+    return this.prisma.careerManagerClub.updateMany({
       where: {
         id: managerClubId,
         careerId,
@@ -283,16 +283,20 @@ export class ClubsRepository implements ClubsRepositoryContract {
     data: HireManagerDto,
   ) {
     return this.prisma.$transaction(async (tx) => {
-      await tx.managerClub.update({
+      const result = await tx.careerManagerClub.updateMany({
         where: {
           id: managerClubId,
+          careerId,
+          endDate: null,
         },
         data: {
           endDate: data.startDate,
         },
       });
 
-      return tx.managerClub.create({
+      if (result.count !== 1) throw new Error('Manager assignment not found');
+
+      return tx.careerManagerClub.create({
         data: {
           ...data,
           clubId,

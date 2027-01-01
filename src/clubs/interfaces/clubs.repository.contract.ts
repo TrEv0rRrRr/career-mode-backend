@@ -1,8 +1,8 @@
 import {
+  CareerManagerClub,
   Club,
   ClubSeasonStats,
   Competition,
-  ManagerClub,
   Match,
   PlayerClub,
   PlayerSeasonStats,
@@ -86,12 +86,12 @@ export interface ClubsRepositoryContract {
   findCurrentManager(
     clubId: number,
     careerId: number,
-  ): Promise<ManagerClub | null>;
+  ): Promise<CareerManagerClub | null>;
 
   findClubManagerHistory(
     clubId: number,
     careerId: number,
-  ): Promise<ManagerClub[]>;
+  ): Promise<CareerManagerClub[]>;
 
   hireManager(
     clubId: number,

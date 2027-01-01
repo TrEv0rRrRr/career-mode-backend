@@ -132,7 +132,7 @@ export class NationalTeamsRepository implements NationalTeamsRepositoryContract 
   // ! Manager National Team Queries
 
   findCurrentManager(nationalTeamId: number, careerId: number) {
-    return this.prisma.managerNationalTeam.findFirst({
+    return this.prisma.careerManagerNationalTeam.findFirst({
       where: {
         nationalTeamId,
         careerId,
@@ -145,7 +145,7 @@ export class NationalTeamsRepository implements NationalTeamsRepositoryContract 
   }
 
   findNationalTeamManagerHistory(nationalTeamId: number, careerId: number) {
-    return this.prisma.managerNationalTeam.findMany({
+    return this.prisma.careerManagerNationalTeam.findMany({
       where: {
         nationalTeamId,
         careerId,
@@ -165,18 +165,18 @@ export class NationalTeamsRepository implements NationalTeamsRepositoryContract 
     careerManagerId: number,
     data: HireManagerDto,
   ) {
-    return this.prisma.managerNationalTeam.create({
+    return this.prisma.careerManagerNationalTeam.create({
       data: {
         ...data,
-        nationalTeamId,
         careerManagerId,
+        nationalTeamId,
         careerId,
       },
     });
   }
 
   fireManager(careerId: number, managerTeamId: number, data: FireManagerDto) {
-    return this.prisma.managerNationalTeam.updateMany({
+    return this.prisma.careerManagerNationalTeam.updateMany({
       where: {
         id: managerTeamId,
         careerId,
@@ -193,10 +193,11 @@ export class NationalTeamsRepository implements NationalTeamsRepositoryContract 
     data: HireManagerDto,
   ) {
     return this.prisma.$transaction(async (tx) => {
-      const result = await tx.managerNationalTeam.updateMany({
+      const result = await tx.careerManagerNationalTeam.updateMany({
         where: {
           id: managerTeamId,
           careerId,
+          endDate: null,
         },
         data: {
           endDate: data.startDate,
@@ -205,7 +206,7 @@ export class NationalTeamsRepository implements NationalTeamsRepositoryContract 
 
       if (result.count !== 1) throw new Error('Manager assignment not found');
 
-      return tx.managerNationalTeam.create({
+      return tx.careerManagerNationalTeam.create({
         data: {
           ...data,
           nationalTeamId,

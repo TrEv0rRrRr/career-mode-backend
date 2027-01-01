@@ -12,22 +12,14 @@ export interface ManagersRepositoryContract {
   delete(id: number): Promise<unknown>;
 
   // ! Manager Club Queries
-  findManagerCurrentClub(
-    managerId: number,
-    careerId: number,
-  ): Promise<ManagerClub | null>;
-  findManagerClubHistory(
-    managerId: number,
-    careerId: number,
-  ): Promise<ManagerClub[]>;
+  findManagerCurrentClub(managerId: number): Promise<ManagerClub | null>;
+  findManagerClubHistory(managerId: number): Promise<ManagerClub[]>;
 
   // ! Manager National Club Queries
   findManagerCurrentNationalTeam(
     managerId: number,
-    careerId: number,
   ): Promise<ManagerNationalTeam | null>;
   findManagerNationalTeamHistory(
     managerId: number,
-    careerId: number,
   ): Promise<ManagerNationalTeam[]>;
 }
