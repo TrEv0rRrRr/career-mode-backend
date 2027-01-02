@@ -132,7 +132,6 @@ export class ManagersRepository implements ManagersRepositoryContract {
       where: {
         careerManagerId,
         careerId,
-        isActive: true,
       },
       include: {
         club: true,
@@ -167,7 +166,6 @@ export class ManagersRepository implements ManagersRepositoryContract {
       where: {
         careerManagerId,
         careerId,
-        isActive: true,
       },
       include: {
         nationalTeam: true,
