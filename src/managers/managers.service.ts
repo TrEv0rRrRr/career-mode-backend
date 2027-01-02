@@ -1,4 +1,8 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { CareerAccessService } from '../careers/career-access.service.ts';
 import { CreateManagerDto } from './dto/create-manager.dto.ts';
 import { ManagerMapper } from './dto/mapper/manager.mapper.ts';
@@ -125,5 +129,67 @@ export class ManagersService {
       careerId,
     );
     return history.map((h) => ManagerMapper.mapNationalTeams(h));
+  }
+
+  // ! Career Manager Queries
+  async findCareerManager(
+    careerManagerId: number,
+    careerId: number,
+    userId: number,
+  ) {
+    await this.careerAccessService.assertExists(careerId, userId);
+    const manager = await this.repo.findCareerManager(
+      careerManagerId,
+      careerId,
+    );
+    if (!manager) throw new NotFoundException('Career Manager not found');
+
+    return manager;
+  }
+
+  async findCareerManagerCurrentClub(
+    careerManagerId: number,
+    careerId: number,
+    userId: number,
+  ) {
+    await this.findCareerManager(careerManagerId, careerId, userId);
+
+    return this.repo.findCareerManagerCurrentClub(careerManagerId, careerId);
+  }
+
+  async findCareerManagerClubHistory(
+    careerManagerId: number,
+    careerId: number,
+    userId: number,
+  ) {
+    await this.findCareerManager(careerManagerId, careerId, userId);
+
+    return this.repo.findCareerManagerClubHistory(careerManagerId, careerId);
+  }
+
+  async findCareerManagerCurrentNationalTeam(
+    careerManagerId: number,
+    careerId: number,
+    userId: number,
+  ) {
+    await this.findCareerManager(careerManagerId, careerId, userId);
+
+    return this.repo.findCareerManagerCurrentNationalTeam(
+      careerManagerId,
+      careerId,
+    );
+  }
+
+  async findCareerManagerNationalTeamHistory(
+    careerManagerId: number,
+    careerId: number,
+    userId: number,
+  ) {
+    await this.findCareerManager(careerManagerId, careerId, userId);
+
+    return this.repo.findCareerManagerNationalTeamHistory(
+      careerManagerId,
+      careerId,
+    );
   }
 }

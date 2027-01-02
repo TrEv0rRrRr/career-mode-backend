@@ -103,4 +103,78 @@ export class ManagersRepository implements ManagersRepositoryContract {
       },
     });
   }
+
+  // ! Career Manager Queries
+  findCareerManager(careerManagerId: number, careerId: number) {
+    return this.prisma.careerManager.findUnique({
+      where: {
+        id: careerManagerId,
+        careerId,
+      },
+    });
+  }
+
+  findCareerManagerCurrentClub(careerManagerId: number, careerId: number) {
+    return this.prisma.careerManagerClub.findFirst({
+      where: {
+        careerManagerId,
+        careerId,
+        isActive: true,
+      },
+      include: {
+        club: true,
+      },
+    });
+  }
+
+  findCareerManagerClubHistory(careerManagerId: number, careerId: number) {
+    return this.prisma.careerManagerClub.findMany({
+      where: {
+        careerManagerId,
+        careerId,
+        isActive: true,
+      },
+      include: {
+        club: true,
+      },
+      orderBy: {
+        startDate: 'desc',
+      },
+    });
+  }
+
+  findCareerManagerCurrentNationalTeam(
+    careerManagerId: number,
+    careerId: number,
+  ) {
+    return this.prisma.careerManagerNationalTeam.findFirst({
+      where: {
+        careerManagerId,
+        careerId,
+        isActive: true,
+      },
+      include: {
+        nationalTeam: true,
+      },
+    });
+  }
+
+  findCareerManagerNationalTeamHistory(
+    careerManagerId: number,
+    careerId: number,
+  ) {
+    return this.prisma.careerManagerNationalTeam.findMany({
+      where: {
+        careerManagerId,
+        careerId,
+        isActive: true,
+      },
+      include: {
+        nationalTeam: true,
+      },
+      orderBy: {
+        startDate: 'desc',
+      },
+    });
+  }
 }

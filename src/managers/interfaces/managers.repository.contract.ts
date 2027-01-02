@@ -1,4 +1,5 @@
 import {
+  CareerManager,
   CareerManagerClub,
   CareerManagerNationalTeam,
   Manager,
@@ -32,6 +33,32 @@ export interface ManagersRepositoryContract {
   ): Promise<CareerManagerNationalTeam | null>;
   findManagerNationalTeamHistory(
     managerId: number,
+    careerId: number,
+  ): Promise<CareerManagerNationalTeam[]>;
+
+  // ! Career Manager Queries
+  findCareerManager(
+    careerManagerId: number,
+    careerId: number,
+  ): Promise<CareerManager | null>;
+
+  findCareerManagerCurrentClub(
+    careerManagerId: number,
+    careerId: number,
+  ): Promise<CareerManagerClub | null>;
+
+  findCareerManagerClubHistory(
+    careerManagerId: number,
+    careerId: number,
+  ): Promise<CareerManagerClub[]>;
+
+  findCareerManagerCurrentNationalTeam(
+    careerManagerId: number,
+    careerId: number,
+  ): Promise<CareerManagerNationalTeam | null>;
+
+  findCareerManagerNationalTeamHistory(
+    careerManagerId: number,
     careerId: number,
   ): Promise<CareerManagerNationalTeam[]>;
 }
